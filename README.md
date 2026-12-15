@@ -27,6 +27,8 @@ Der Ordner `tests/` wird für den Betrieb nicht benötigt.
 | `musik.css` | Layout, responsive Darstellung und Farbpaletten |
 | `groups.js` | Reihenfolge, Beschriftungen und Zählertexte der Musikrichtungen |
 | `stations.js` | Die 130 Sender mit Beschreibungen, Tags und Stream-URLs |
+| `station-store.js` | IndexedDB, Initiallisten, validierte und atomare Änderungen |
+| `station-manager.js` | Senderformular, Importmenü, JSON-Export und Wiederherstellung |
 | `theme.js` | Theme, gespeicherter Start-Tab und Theme-Schalter |
 | `app.js` | Senderkarten, Suche, Tabs und animierte Farbwechsel |
 | `player.js` | Wiedergabestatus, Pause/Stop, Lautstärke, RTA und Ersatzwege |
@@ -39,6 +41,50 @@ Der Ordner `tests/` wird für den Betrieb nicht benötigt.
 Theme vor dem ersten Paint gilt. Die übrigen Skripte laden mit `defer` in der
 angegebenen Reihenfolge und initialisieren sich nach dem Aufbau des Dokuments.
 Klassische Skripte halten die Anwendung ohne Bundler nutzbar.
+
+## Eigene Senderlisten
+
+„Sender hinzufügen“ legt einen Sender im gerade geöffneten Genre an. Über
+„Bearbeiten“ an einer Senderkarte lassen sich Name, Genre, Stream-Adresse,
+Audioformat, Land, Website, Stichwörter und Beschreibung ändern. Im selben
+Dialog kann der Sender nach Bestätigung gelöscht werden. Ein geändertes Genre
+verschiebt den Sender in den entsprechenden Tab.
+
+Die Listen liegen in IndexedDB: Datenbank `klangtapete`, Version 1, Object Store
+`stationLists`, je ein Datensatz pro Genre. Die 130 Einträge aus `stations.js`
+initialisieren einen neuen Browser; später zählen die gespeicherten Listen.
+Auch absichtlich leere Listen bleiben nach einem Neustart leer. Jede Änderung
+wird erst nach Abschluss der Schreibtransaktion angezeigt. Bei gesperrtem
+IndexedDB bleibt eine Sitzungsliste nutzbar und ein Hinweis auf die fehlende
+dauerhafte Speicherung sichtbar. Änderungen in anderen Tabs werden synchronisiert.
+
+„JSON exportieren“ sichert alle vier Genres in `klangtapete-sender.json`.
+Das Menü „JSON importieren“ bietet „JSON-Datei auswählen“ und „Voreingestellte
+Sender wiederherstellen“. Vor dem Ersetzen werden die importierten Anzahlen
+bzw. die Wiederherstellung aller 130 ursprünglichen Sender bestätigt. Beide
+Vorgänge ersetzen die Listen gemeinsam in einer Transaktion und behalten die
+Equalizereinstellungen. Ungültige Dateien verändern keine gespeicherten Daten.
+
+Das Exportformat lautet:
+
+```json
+{
+  "format": "klangtapete-stations",
+  "version": 1,
+  "genres": { "klassik": [], "house": [], "salsa": [], "jazz": [] }
+}
+```
+
+Sender enthalten eine stabile `id`, `name`, `url`, `type` (`mp3`/`aac`) und
+optional `country`, `note`, `tags`, `site`, `strict` und `analysisUrl`.
+Alle vier Genre-Arrays müssen vorhanden sein. Erlaubt sind bis zu 2000 Sender
+und maximal 5 MB JSON. Stream-/Website-Adressen müssen HTTP(S) ohne eingebettete
+Zugangsdaten verwenden. Fehlende IDs werden beim Import erzeugt; doppelte IDs
+sind ungültig. Der WALM-Eintrag behält seine lokale Analyse-Adresse beim Export.
+
+Das Bearbeiten anderer Sender unterbricht die Wiedergabe nicht. Beim Umbenennen
+eines laufenden Senders aktualisiert sich der Player. Wird seine Stream-Adresse
+oder sein Audioformat geändert oder wird er entfernt, stoppt die Wiedergabe.
 
 Beim Wechsel der Musikrichtungen spielt der gewählte Sender weiter. Der
 gemeinsame Player bleibt sichtbar; Pause und Stop funktionieren in jedem Tab.
@@ -75,7 +121,9 @@ Farbe zurück. Stop oder ein Senderwechsel setzt die Überlaufanzeige zurück.
 
 ## Wartung
 
-Sender in `stations.js` bearbeiten. `type` ist `mp3` oder `aac`; `site` ist ein
+Voreingestellte Sender in `stations.js` bearbeiten. Bereits gespeicherte lokale
+Listen ändern sich dadurch nicht automatisch; dafür das Importmenü verwenden.
+`type` ist `mp3` oder `aac`; `site` ist ein
 optionaler Link zur Senderwebsite. Bei Klassik kennzeichnet `strict: false`
 einen Sender im aufklappbaren Bereich mit Moderation. Suche und Zähler entstehen
 aus diesen Daten. Neue Musikrichtungen benötigen zusätzlich HTML-Panel und Tab,
@@ -95,8 +143,10 @@ die ursprüngliche Adresse. Dann bleibt der Ton verfügbar, der RTA aber ohne Pe
 Der Proxy benötigt während der Wiedergabe eine laufende PHP-Verbindung pro Hörer.
 
 `equalizer.js` lädt vor `player.js` und stellt dessen Filtereingang bereit.
-`player.js` stellt der Oberfläche nur `RadioPlayer.toggle(card)` und
-`RadioPlayer.stop()` bereit. AudioContext und Wiedergabestatus bleiben intern.
+`player.js` stellt der Oberfläche `RadioPlayer.toggle(card)`, `stop()`,
+`reconcileStations(groups)` und `rebindCard(card)` bereit. Die beiden letzten
+Methoden gleichen Listenänderungen mit dem laufenden Sender ab. AudioContext
+und Wiedergabestatus bleiben intern.
 Die WebKit-Ersatzwiedergabe und ihre Grenzen sind in [vendor/README.md](vendor/README.md)
 beschrieben. Browsertests stehen unter [tests/README.md](tests/README.md).
 

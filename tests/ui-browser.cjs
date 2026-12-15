@@ -15,6 +15,7 @@ async function run() {
     });
 
     await page.goto(server.base + '/#jazz');
+    await page.waitForFunction(() => document.documentElement.dataset.stationsReady === "true");
     assert.equal(await page.locator('html').getAttribute('data-group'), 'jazz');
     assert.equal(await page.locator('html').getAttribute('data-effective-theme'), 'dark');
     assert.equal(await page.locator('#theme-dark').getAttribute('aria-pressed'), 'true');
@@ -44,17 +45,20 @@ async function run() {
     await page.emulateMedia({ colorScheme: 'light' });
     assert.equal(await page.locator('html').getAttribute('data-effective-theme'), 'dark');
     await page.reload();
+    await page.waitForFunction(() => document.documentElement.dataset.stationsReady === "true");
     assert.equal(await page.locator('#theme-dark').getAttribute('aria-pressed'), 'true');
     await page.evaluate(() => {
       localStorage.removeItem('theme');
       localStorage.setItem('music-tab', 'house');
     });
     await page.goto(server.base);
+    await page.waitForFunction(() => document.documentElement.dataset.stationsReady === "true");
     assert.equal(await page.locator('html').getAttribute('data-group'), 'house');
     assert.equal(await page.locator('html').getAttribute('data-effective-theme'), 'light');
     await page.emulateMedia({ colorScheme: 'dark' });
     await page.waitForFunction(() => document.documentElement.dataset.effectiveTheme === 'dark');
     await page.goto(server.base + '/#salsa');
+    await page.waitForFunction(() => document.documentElement.dataset.stationsReady === "true");
     await page.waitForFunction(() => document.documentElement.dataset.group === 'salsa');
     assert.equal(await page.locator('html').getAttribute('data-group'), 'salsa');
 
@@ -73,6 +77,7 @@ async function run() {
             baseline = await visual.screenshot();
           }
           await visual.goto(server.base + '/#' + group);
+          await visual.waitForFunction(() => document.documentElement.dataset.stationsReady === "true");
           assert.equal(await visual.locator('#panel-' + group).isVisible(), true);
           assert.equal(await visual.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
           if (baseline) {
@@ -117,6 +122,7 @@ async function run() {
     const blockedPage = await blocked.newPage();
     blockedPage.on('pageerror', error => errors.push(error.message));
     await blockedPage.goto(server.base);
+    await blockedPage.waitForFunction(() => document.documentElement.dataset.stationsReady === "true");
     assert.equal(await blockedPage.locator('#panel-klassik').isVisible(), true);
     await blockedPage.locator('#theme-dark').click();
     assert.equal(await blockedPage.locator('html').getAttribute('data-theme'), 'dark');

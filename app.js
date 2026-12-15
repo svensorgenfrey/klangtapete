@@ -1,8 +1,9 @@
 /* Senderkarten, Suche, Tabs und Farbwechsel. */
-(function () {
+(async function () {
   "use strict";
 
-  var DATA = window.STATIONS_GROUPS || {};
+  await window.StationStore.ready;
+  var DATA = window.STATIONS_GROUPS;
   var META = window.GROUPS_META;
   var GROUPS = Object.keys(META);
   var radioPlayer = window.RadioPlayer;
@@ -43,6 +44,15 @@
     head.appendChild(h3);
     head.appendChild(country);
     top.appendChild(head);
+    var edit = document.createElement("button");
+    edit.type = "button";
+    edit.className = "card__edit";
+    edit.textContent = "Bearbeiten";
+    edit.setAttribute("aria-label", "Sender bearbeiten: " + station.name);
+    edit.addEventListener("click", function () {
+      document.dispatchEvent(new CustomEvent("editstation", { detail: station.id }));
+    });
+    top.appendChild(edit);
     card.appendChild(top);
 
     var note = document.createElement("p");
@@ -80,6 +90,7 @@
 
     var c = { el: card, btn: btn, status: status, station: station };
     btn.addEventListener("click", function () { radioPlayer.toggle(c); });
+    radioPlayer.rebindCard(c);
 
     return c;
   }
@@ -91,7 +102,7 @@
              (secondary != null ? " · " + secondary + (m.mod_suffix || " weitere mit Moderation") : "");
     }
     var total = strict + (secondary || 0);
-    return total + (m.suffix || " Sender");
+    return total + " " + m.label + "-Sender";
   }
 
   function renderGroup(group) {
@@ -150,6 +161,7 @@
     });
 
     panel.empty.hidden = !(q !== "" && shownStrict === 0 && shownSecondary === 0);
+    panel.emptyList.hidden = panel.cards.length > 0;
 
     // Treffer nur im Zweitbereich: aufklappen
     if (panel.more && q !== "" && shownSecondary > 0 && shownStrict === 0) {
@@ -316,6 +328,7 @@
       gridSecondary: panel.querySelector("[data-grid-secondary]"),
       count: panel.querySelector("[data-count]"),
       empty: panel.querySelector("[data-empty]"),
+      emptyList: panel.querySelector("[data-empty-list]"),
       more: panel.querySelector("[data-more]"),
       moreCount: panel.querySelector("[data-more-count]"),
       cards: [],
@@ -341,9 +354,15 @@
   });
 
   /* ---------- Init ---------- */
+  document.addEventListener("stationschange", function () {
+    DATA = window.STATIONS_GROUPS;
+    radioPlayer.reconcileStations(DATA);
+    GROUPS.forEach(renderGroup);
+  });
   GROUPS.forEach(renderGroup);
 
   var initial = rootEl.getAttribute("data-group") || "klassik";
   if (GROUPS.indexOf(initial) === -1) initial = "klassik";
   activate(initial, { silent: true });
+  rootEl.dataset.stationsReady = "true";
 })();

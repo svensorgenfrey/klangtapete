@@ -9,12 +9,14 @@
   <!-- Theme und aktiven Tab vor dem ersten Paint anwenden. -->
   <script src="groups.js"></script>
   <script src="theme.js"></script>
-  <link rel="stylesheet" href="musik.css?v=20261215-eq6" />
+  <link rel="stylesheet" href="musik.css?v=20261215-stations" />
   <script src="stations.js?v=20261215-walm" defer></script>
+  <script src="station-store.js?v=20261215-stations" defer></script>
   <script src="radio-stream.js" defer></script>
   <script src="equalizer.js?v=20261215-eq6" defer></script>
-  <script src="player.js?v=20261215-eq6" defer></script>
-  <script src="app.js?v=20261215-tabs" defer></script>
+  <script src="player.js?v=20261215-stations" defer></script>
+  <script src="app.js?v=20261215-stations" defer></script>
+  <script src="station-manager.js?v=20261215-stations" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#tabs">Zur Tab-Leiste springen</a>
@@ -52,6 +54,15 @@
     <button type="button" class="tab" role="tab" id="tab-jazz"    aria-controls="panel-jazz"    aria-selected="false" tabindex="-1">Jazz</button>
   </div>
 
+  <div class="station-tools" aria-label="Senderverwaltung">
+    <button class="manage-button" id="station-add" type="button" disabled>Sender hinzufügen</button>
+    <button class="manage-button" id="station-export" type="button" disabled>JSON exportieren</button>
+    <button class="manage-button" id="station-import" type="button" disabled>JSON importieren</button>
+    <input id="station-import-file" type="file" accept=".json,application/json" hidden />
+    <p id="station-notice" class="station-notice" role="status">Lade Senderlisten …</p>
+    <p id="station-storage-note" class="station-notice" hidden>Senderlisten können nicht dauerhaft gespeichert werden. Änderungen gelten nur für diese Sitzung. Bitte vor dem Schließen als JSON exportieren.</p>
+  </div>
+
   <main>
     <section class="tabpanel" role="tabpanel" id="panel-klassik" aria-labelledby="tab-klassik" tabindex="0">
       <h2 class="sr-only">Sender ohne Sprechbeiträge</h2>
@@ -67,6 +78,7 @@
       </div>
       <p class="panel-count" data-count></p>
       <div class="stations" data-grid aria-live="polite"></div>
+      <p class="empty" data-empty-list hidden>Noch keine Sender in diesem Genre. Über „Sender hinzufügen“ kannst du deine Liste anlegen.</p>
       <p class="empty" data-empty hidden>
         Kein Sender passt zu deiner Suche. <button type="button" class="linklike" data-reset>Suche zurücksetzen</button>
       </p>
@@ -81,7 +93,7 @@
     </section>
 
     <section class="tabpanel" role="tabpanel" id="panel-house" aria-labelledby="tab-house" tabindex="0" hidden>
-      <h2 class="sr-only">House-Sender ohne Moderation</h2>
+      <h2 class="sr-only">House-Sender</h2>
       <div class="toolbar" aria-label="House-Sender suchen">
         <div class="search">
           <svg class="search__icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -94,13 +106,14 @@
       </div>
       <p class="panel-count" data-count></p>
       <div class="stations" data-grid aria-live="polite"></div>
+      <p class="empty" data-empty-list hidden>Noch keine Sender in diesem Genre. Über „Sender hinzufügen“ kannst du deine Liste anlegen.</p>
       <p class="empty" data-empty hidden>
         Kein Sender passt zu deiner Suche. <button type="button" class="linklike" data-reset>Suche zurücksetzen</button>
       </p>
     </section>
 
     <section class="tabpanel" role="tabpanel" id="panel-salsa" aria-labelledby="tab-salsa" tabindex="0" hidden>
-      <h2 class="sr-only">Latin-Sender ohne Moderation</h2>
+      <h2 class="sr-only">Latin-Sender</h2>
       <div class="toolbar" aria-label="Salsa-Sender suchen">
         <div class="search">
           <svg class="search__icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -113,13 +126,14 @@
       </div>
       <p class="panel-count" data-count></p>
       <div class="stations" data-grid aria-live="polite"></div>
+      <p class="empty" data-empty-list hidden>Noch keine Sender in diesem Genre. Über „Sender hinzufügen“ kannst du deine Liste anlegen.</p>
       <p class="empty" data-empty hidden>
         Kein Sender passt zu deiner Suche. <button type="button" class="linklike" data-reset>Suche zurücksetzen</button>
       </p>
     </section>
 
     <section class="tabpanel" role="tabpanel" id="panel-jazz" aria-labelledby="tab-jazz" tabindex="0" hidden>
-      <h2 class="sr-only">Jazz-Sender ohne Moderation</h2>
+      <h2 class="sr-only">Jazz-Sender</h2>
       <div class="toolbar" aria-label="Jazz-Sender suchen">
         <div class="search">
           <svg class="search__icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -132,11 +146,59 @@
       </div>
       <p class="panel-count" data-count></p>
       <div class="stations" data-grid aria-live="polite"></div>
+      <p class="empty" data-empty-list hidden>Noch keine Sender in diesem Genre. Über „Sender hinzufügen“ kannst du deine Liste anlegen.</p>
       <p class="empty" data-empty hidden>
         Kein Sender passt zu deiner Suche. <button type="button" class="linklike" data-reset>Suche zurücksetzen</button>
       </p>
     </section>
   </main>
+
+  <dialog class="station-dialog" id="station-editor" aria-labelledby="station-editor-title">
+    <form id="station-form">
+      <h2 id="station-editor-title">Sender hinzufügen</h2>
+      <p class="form-error" id="station-form-error" role="alert" tabindex="-1" hidden></p>
+      <fieldset id="station-fields" class="station-fields">
+        <div class="station-form-row">
+          <label>Name <input id="station-name" name="name" required maxlength="150" autocomplete="off" /></label>
+          <label>Genre <select id="station-genre" name="genre" required></select></label>
+        </div>
+        <label>Stream-Adresse <input id="station-url" name="url" type="url" required maxlength="2048" placeholder="https://…" /></label>
+        <div class="station-form-row">
+          <label>Audioformat <select id="station-type" name="type"><option value="mp3">MP3</option><option value="aac">AAC</option></select></label>
+          <label>Land <input id="station-country" name="country" maxlength="100" /></label>
+        </div>
+        <label>Website (optional) <input id="station-site" name="site" type="url" maxlength="2048" placeholder="https://…" /></label>
+        <label>Stichwörter (mit Komma trennen) <input id="station-tags" name="tags" maxlength="1200" placeholder="Klavier, ruhig, Klassik" /></label>
+        <label>Beschreibung <textarea id="station-note" name="note" rows="3" maxlength="2000"></textarea></label>
+        <label class="station-checkbox"><input id="station-strict" name="strict" type="checkbox" checked /> Sender ohne Moderation</label>
+      </fieldset>
+      <div class="station-dialog-actions">
+        <button class="manage-button is-danger" id="station-delete" type="button" hidden>Sender löschen</button>
+        <button class="manage-button" id="station-cancel" type="button">Abbrechen</button>
+        <button class="manage-button is-primary" id="station-save" type="submit">Speichern</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="station-dialog station-dialog--confirm" id="station-confirm" aria-labelledby="station-confirm-title">
+    <form method="dialog">
+      <h2 id="station-confirm-title"></h2>
+      <p id="station-confirm-text"></p>
+      <div class="station-dialog-actions">
+        <button class="manage-button" value="cancel" autofocus>Abbrechen</button>
+        <button class="manage-button is-danger" id="station-confirm-accept" value="confirm">Bestätigen</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="station-dialog station-dialog--confirm" id="station-import-menu" aria-labelledby="station-import-title">
+    <h2 id="station-import-title">Senderlisten importieren</h2>
+    <div class="station-import-options">
+      <button class="manage-button" id="station-import-json" type="button">JSON-Datei auswählen</button>
+      <button class="manage-button" id="station-restore-defaults" type="button">Voreingestellte Sender wiederherstellen</button>
+    </div>
+    <div class="station-dialog-actions"><button class="manage-button" id="station-import-cancel" type="button">Abbrechen</button></div>
+  </dialog>
 
   <footer class="colophon">
     <p>

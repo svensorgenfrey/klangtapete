@@ -29,6 +29,7 @@ const aac = !!process.env.AAC_FIXTURE;
     }});
    });
    await page.goto(base);
+   await page.waitForFunction(() => document.documentElement.dataset.stationsReady === "true");
    await page.evaluate(base=>{
     window.STATIONS_GROUPS.klassik.forEach(s=>s.url=base+'/stream.'+s.type);
    },base);
@@ -36,7 +37,7 @@ const aac = !!process.env.AAC_FIXTURE;
    const count=await cards.count();
    console.log({direct,cards:count});
    assert(count>2);
-   await cards.nth(1).locator('button').click();
+   await cards.nth(1).locator('.btn-play').click();
    await page.waitForFunction(()=>Array.from(document.querySelectorAll('.rta__fill')).some(x=>parseFloat(x.style.getPropertyValue('--level'))>0.1),{},{timeout:10000});
    const measured=await page.evaluate(()=>({levels:Array.from(document.querySelectorAll('.rta__fill')).map(x=>x.style.getPropertyValue('--level')),streams:window.__streams.length,contexts:window.__contexts.length}));
    assert.equal(measured.streams,direct?1:0); assert(await page.evaluate(()=>__contexts[0].resumeCalls>=2),'gesture must retry pending resume');
@@ -53,24 +54,24 @@ const aac = !!process.env.AAC_FIXTURE;
    // AAC, rapid station switches, and stop.
    const supportsAAC=await page.evaluate(()=>!!window.AudioDecoder); console.log({supportsAAC}); const aacIndex=await page.evaluate(()=>window.STATIONS_GROUPS.klassik.filter(s=>s.strict).findIndex(s=>s.type==='aac'));
    if(aac && aacIndex>=0 && (!direct || supportsAAC)) {
-    await cards.nth(aacIndex).locator('button').click();
+    await cards.nth(aacIndex).locator('.btn-play').click();
     await page.waitForFunction(()=>Array.from(document.querySelectorAll('.rta__fill')).some(x=>parseFloat(x.style.getPropertyValue('--level'))>0.01),{},{timeout:10000});
     console.log('AAC signal',await page.evaluate(()=>({streams:__streams.length,levels:Array.from(document.querySelectorAll('.rta__fill')).map(x=>x.style.getPropertyValue('--level'))})));
    }
-   await cards.nth(2).locator('button').click();
-   await cards.nth(3).locator('button').click();
+   await cards.nth(2).locator('.btn-play').click();
+   await cards.nth(3).locator('.btn-play').click();
    await page.locator('#stop').click();
    assert(await page.locator('#player').isHidden());
    if(direct) assert(await page.evaluate(()=>__streams.every(s=>s.session===null)));
    // Cancellation before the first network chunk must not trigger fallback.
-   await cards.nth(4).locator('button').click();
+   await cards.nth(4).locator('.btn-play').click();
    await page.locator('#pause').click();
    await page.waitForTimeout(300);
    assert(await page.locator('#player').evaluate(el=>el.classList.contains('is-paused')));
    if(direct) assert(await page.evaluate(()=>__streams.every(s=>s.session===null)));
    await page.locator('#stop').click();
    // Tabwechsel per Klick, Tastatur und Hash lässt denselben Stream laufen.
-   await cards.nth(3).locator('button').click();
+   await cards.nth(3).locator('.btn-play').click();
    await page.waitForFunction(()=>Array.from(document.querySelectorAll('.rta__fill')).some(x=>parseFloat(x.style.getPropertyValue('--level'))>0.01));
    const stationName = await page.locator('#player-name').textContent();
    await page.evaluate(direct=>{
@@ -89,19 +90,19 @@ const aac = !!process.env.AAC_FIXTURE;
    await page.locator('#pause').click();
    await page.locator('#tab-klassik').click();
    assert(await page.locator('#player').evaluate(el=>el.classList.contains('is-paused')));
-   assert.equal(await cards.nth(3).locator('button').getAttribute('aria-pressed'),'true');
+   assert.equal(await cards.nth(3).locator('.btn-play').getAttribute('aria-pressed'),'true');
    await page.locator('#pause').click();
    await page.waitForFunction(()=>Array.from(document.querySelectorAll('.rta__fill')).some(x=>parseFloat(x.style.getPropertyValue('--level'))>0.01));
    // Die Auswahl eines anderen Senders beendet weiterhin den bisherigen.
-   await cards.nth(2).locator('button').click();
-   assert.equal(await cards.nth(3).locator('button').getAttribute('aria-pressed'),'false');
+   await cards.nth(2).locator('.btn-play').click();
+   assert.equal(await cards.nth(3).locator('.btn-play').getAttribute('aria-pressed'),'false');
    if(direct) assert(await page.evaluate(()=>__tabAudio.session===null));
    await page.locator('#stop').click();
    assert(await page.locator('#player').isHidden());
    // Unknown CORS failure: the unlocked native element must still play.
    if(direct) {
     await page.evaluate(base=>{window.STATIONS_GROUPS.klassik[5].url=base.replace('127.0.0.1','localhost')+'/stream.no-cors';},base);
-    await cards.nth(5).locator('button').click();
+    await cards.nth(5).locator('.btn-play').click();
     await page.waitForFunction(()=>document.querySelectorAll('#panel-klassik [data-grid] .card .status-text')[5].textContent==='läuft',{},{timeout:10000});
     assert(await page.locator('#player').isVisible());
     assert(await page.evaluate(()=>__streams.every(s=>s.session===null)));

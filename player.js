@@ -504,5 +504,24 @@
   pauseBtn.addEventListener("click", pauseToggle);
   volumeEl.addEventListener("input", syncVolume);
 
-  window.RadioPlayer = { toggle: toggle, stop: stop };
+  function reconcileStations(groups) {
+    if (!playingCard) return;
+    var updated;
+    Object.keys(groups).some(function (group) {
+      updated = groups[group].find(function (station) { return station.id === playingCard.station.id; });
+      return !!updated;
+    });
+    if (!updated || updated.url !== playingCard.station.url || updated.type !== playingCard.station.type ||
+        updated.analysisUrl !== playingCard.station.analysisUrl) stop();
+  }
+
+  function rebindCard(card) {
+    if (!playingCard || playingCard.station.id !== card.station.id) return;
+    playingCard = card;
+    playerName.textContent = card.station.name;
+    setPlayingUI(card, true);
+    if (paused) card.status.querySelector(".status-text").textContent = "pausiert";
+  }
+
+  window.RadioPlayer = { toggle: toggle, stop: stop, reconcileStations: reconcileStations, rebindCard: rebindCard };
 })();

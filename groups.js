@@ -8,17 +8,14 @@ window.GROUPS_META = {
   },
   house: {
     label: "House",
-    counter: "single",
-    suffix: " House-Sender · durchgehend Musik, keine Moderation"
+    counter: "single"
   },
   salsa: {
     label: "Salsa",
-    counter: "single",
-    suffix: " Sender · durchgehend Musik, keine Moderation"
+    counter: "single"
   },
   jazz: {
     label: "Jazz",
-    counter: "single",
-    suffix: " Sender · durchgehend Musik, keine Moderation"
+    counter: "single"
   }
 };

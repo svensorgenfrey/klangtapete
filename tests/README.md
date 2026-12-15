@@ -13,6 +13,8 @@ node tests/equalizer-browser.cjs
 BROWSER=webkit node tests/equalizer-browser.cjs
 node tests/rta-overload-browser.cjs
 BROWSER=webkit node tests/rta-overload-browser.cjs
+node tests/stations-browser.cjs
+BROWSER=webkit node tests/stations-browser.cjs
 ```
 
 `PLAYWRIGHT_MODULE` und `CHROMIUM_EXECUTABLE` können auf vorhandene Installationen
@@ -49,6 +51,14 @@ deaktivierte Equalizer bei Ersatzwiedergabe geprüft.
 ein und prüft Überschreitung statt bloßer Vollaussteuerung, rote Balken in
 allen sieben Bändern, Rückkehr zur normalen Farbe, die einsekündige Haltezeit
 samt Erneuerung sowie getrennten Bandstatus, Pause und Stop.
+
+`stations-browser.cjs` prüft die tatsächlichen IndexedDB-Datensätze, Anlegen,
+Bearbeiten, Genrewechsel und Löschen einschließlich Abbrechen. Es testet die
+Wiedergabe beim Bearbeiten, JSON-Download/-Import, ungültige Dateien, leere
+Listen nach Reload, Wiederherstellung der 130 Voreinstellungen, parallele
+Änderungen in zwei Tabs, Schreibfehler und den Fall gesperrter IndexedDB.
+Die übrigen Tests warten auf `data-stations-ready="true"`, bevor sie Sender
+verwenden, da die Listen nun asynchron aus IndexedDB geladen werden.
 
 ## WALM-Proxy
 

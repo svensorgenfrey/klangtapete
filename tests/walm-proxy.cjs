@@ -97,8 +97,9 @@ async function run() {
           const requests = [];
           page.on('request', request => requests.push(request.url()));
           await page.goto(base);
+          await page.waitForFunction(() => document.documentElement.dataset.stationsReady === "true");
           assert.equal(await page.evaluate(() => STATIONS_GROUPS.klassik[0].url), originalURL);
-          await page.locator('#panel-klassik [data-grid] .card').first().locator('button').click();
+          await page.locator('#panel-klassik [data-grid] .card').first().locator('.btn-play').click();
           await page.waitForFunction(() => Array.from(document.querySelectorAll('.rta__fill')).some(fill => parseFloat(fill.style.getPropertyValue('--level')) > 0.1));
           assert(requests.includes(base + '/walm-stream.php'));
           assert(!requests.includes(originalURL), 'Analyse darf nicht direkt zum CORS-gesperrten Host gehen');
@@ -129,7 +130,8 @@ async function run() {
           return route.fulfill({ status: 200, contentType: 'audio/mpeg', body: Buffer.concat(Array(10).fill(fixture)) });
         });
         await page.goto(base);
-        await page.locator('#panel-klassik [data-grid] .card').first().locator('button').click();
+        await page.waitForFunction(() => document.documentElement.dataset.stationsReady === "true");
+        await page.locator('#panel-klassik [data-grid] .card').first().locator('.btn-play').click();
         await page.waitForFunction(() => document.querySelector('#panel-klassik .card .status-text').textContent === 'läuft');
         assert(usedOriginal);
         assert(await page.locator('#player').isVisible());

@@ -6,6 +6,7 @@ const preset = [-3, -2, -1, 0, 1, 2, 3];
 
 async function prepare(page, base) {
   await page.goto(base);
+  await page.waitForFunction(() => document.documentElement.dataset.stationsReady === "true");
   await page.evaluate(base => {
     STATIONS_GROUPS.klassik[1].url = base + '/stream.mp3';
     STATIONS_GROUPS.klassik[2].url = base + '/stream.mp3?other';
@@ -54,7 +55,7 @@ async function run() {
       assert.deepEqual(await page.locator('.eq-knob').evaluateAll(knobs => knobs.map(knob => knob.style.getPropertyValue('--eq-angle'))), preset.map(value => value / 6 * 135 + 'deg'));
 
       const cards = page.locator('#panel-klassik [data-grid] .card');
-      await cards.nth(1).locator('button').click();
+      await cards.nth(1).locator('.btn-play').click();
       await signal(page);
       assert.equal(await page.locator('#eq-note').isHidden(), true);
       assert.deepEqual(await page.evaluate(() => __eqFilters.map(filter => Math.round(filter.gain.value * 10) / 10)), preset);
@@ -105,7 +106,7 @@ async function run() {
       await page.locator('#pause').click();
       await signal(page);
       await page.locator('#tab-klassik').click();
-      await cards.nth(2).locator('button').click();
+      await cards.nth(2).locator('.btn-play').click();
       await signal(page);
       assert.equal(await page.evaluate(() => __eqFilters.length), 7, 'Senderwechsel darf die Filter nicht doppelt anlegen');
       assert.deepEqual(await page.evaluate(() => __eqFilters.map(filter => Math.round(filter.gain.value * 10) / 10)), changed);
@@ -113,7 +114,7 @@ async function run() {
       // Gespeicherte Einstellungen drehen nach Reload die Regler erneut.
       await prepare(page, server.base);
       assert.deepEqual(await values(page), changed);
-      await cards.nth(1).locator('button').click();
+      await cards.nth(1).locator('.btn-play').click();
       await signal(page);
       assert.deepEqual(await page.evaluate(() => __eqFilters.map(filter => Math.round(filter.gain.value * 10) / 10)), changed);
 
@@ -144,6 +145,7 @@ async function run() {
     const audioContext = await browser.newContext();
     const audioPage = await audioContext.newPage();
     await audioPage.goto(server.base);
+    await audioPage.waitForFunction(() => document.documentElement.dataset.stationsReady === "true");
     const measurements = await audioPage.evaluate(async key => {
       async function render(index, gain) {
         const gains = RadioEqualizer.bands.map((band, i) => i === index ? gain : 0);
@@ -182,10 +184,12 @@ async function run() {
     for (const raw of ['{broken', JSON.stringify({ version: 99, gains: preset })]) {
       await audioPage.evaluate(({ key, raw }) => localStorage.setItem(key, raw), { key, raw });
       await audioPage.reload();
+      await audioPage.waitForFunction(() => document.documentElement.dataset.stationsReady === "true");
       assert.deepEqual(await values(audioPage), [0, 0, 0, 0, 0, 0, 0]);
     }
     await audioPage.evaluate(key => localStorage.setItem(key, JSON.stringify({ version: 1, gains: [20, -20, null, '2', 0.27, 1, -1] })), key);
     await audioPage.reload();
+    await audioPage.waitForFunction(() => document.documentElement.dataset.stationsReady === "true");
     assert.deepEqual(await values(audioPage), [6, -6, 0, 0, 0.3, 1, -1]);
     await audioContext.close();
 
@@ -193,13 +197,14 @@ async function run() {
     const fallbackContext = await browser.newContext();
     const fallbackPage = await fallbackContext.newPage();
     await fallbackPage.goto(server.base);
+    await fallbackPage.waitForFunction(() => document.documentElement.dataset.stationsReady === "true");
     await fallbackPage.evaluate(() => {
       const station = STATIONS_GROUPS.klassik[0];
       delete station.analysisUrl;
       station.url = 'https://icecast.walmradio.com:8443/walm2';
     });
     await fallbackPage.route('https://icecast.walmradio.com:8443/walm2', route => route.fulfill({ contentType: 'audio/mpeg', body: require('fs').readFileSync(__dirname + '/fixtures/tones.mp3') }));
-    await fallbackPage.locator('#panel-klassik [data-grid] .card').first().locator('button').click();
+    await fallbackPage.locator('#panel-klassik [data-grid] .card').first().locator('.btn-play').click();
     assert.equal(await fallbackPage.locator('#eq-note').isVisible(), true);
     assert(await fallbackPage.locator('.eq-knob__input').evaluateAll(inputs => inputs.every(input => input.disabled)));
     await fallbackContext.close();
@@ -213,10 +218,10 @@ async function run() {
     const errors = [];
     blockedPage.on('pageerror', error => errors.push(error.message));
     await prepare(blockedPage, server.base);
-    await blockedPage.locator('#panel-klassik [data-grid] .card').nth(1).locator('button').click();
+    await blockedPage.locator('#panel-klassik [data-grid] .card').nth(1).locator('.btn-play').click();
     await signal(blockedPage);
     await blockedPage.locator('#eq-gain-3').fill('2.5');
-    await blockedPage.locator('#panel-klassik [data-grid] .card').nth(2).locator('button').click();
+    await blockedPage.locator('#panel-klassik [data-grid] .card').nth(2).locator('.btn-play').click();
     assert.equal(await blockedPage.locator('#eq-gain-3').inputValue(), '2.5');
     assert.deepEqual(errors, []);
     await blocked.close();
