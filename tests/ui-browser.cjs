@@ -1,0 +1,133 @@
+const assert = require('assert/strict');
+const { startTestServer, launchBrowser } = require('./test-server.cjs');
+
+async function run() {
+  const server = await startTestServer();
+  let browser;
+  try {
+    browser = await launchBrowser();
+    const context = await browser.newContext({ reducedMotion: 'reduce', colorScheme: 'dark' });
+    const page = await context.newPage();
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    page.on('response', response => {
+      if (response.status() >= 400) errors.push('HTTP ' + response.status() + ': ' + response.url());
+    });
+
+    await page.goto(server.base + '/#jazz');
+    assert.equal(await page.locator('html').getAttribute('data-group'), 'jazz');
+    assert.equal(await page.locator('html').getAttribute('data-effective-theme'), 'dark');
+    assert.equal(await page.locator('#theme-dark').getAttribute('aria-pressed'), 'true');
+    assert.equal(await page.locator('.card').count(), 130);
+    assert.equal(await page.locator('#panel-jazz').isVisible(), true);
+
+    await page.locator('#q-jazz').fill('kein-sender-mit-diesem-namen');
+    assert.equal(await page.locator('#panel-jazz [data-empty]').isVisible(), true);
+    await page.locator('#panel-jazz [data-reset]').click();
+    assert.equal(await page.locator('#q-jazz').inputValue(), '');
+    assert.equal(await page.locator('#panel-jazz [data-empty]').isHidden(), true);
+
+    await page.locator('#q-jazz').fill('Piano');
+    await page.locator('#tab-klassik').click();
+    await page.locator('#tab-jazz').click();
+    assert.equal(await page.locator('#q-jazz').inputValue(), 'Piano');
+    assert.equal(await page.locator('#panel-jazz .card:visible').count() > 0, true);
+    await page.locator('#tab-jazz').press('ArrowRight');
+    assert.equal(await page.locator('#tab-klassik').getAttribute('aria-selected'), 'true');
+    assert.equal(await page.locator('#tab-klassik').evaluate(element => element === document.activeElement), true);
+
+    // Theme, Tastatursteuerung und gespeicherte Auswahl.
+    await page.locator('#theme-light').click();
+    assert.equal(await page.locator('html').getAttribute('data-theme'), 'light');
+    await page.locator('#theme-light').press('ArrowRight');
+    assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
+    await page.emulateMedia({ colorScheme: 'light' });
+    assert.equal(await page.locator('html').getAttribute('data-effective-theme'), 'dark');
+    await page.reload();
+    assert.equal(await page.locator('#theme-dark').getAttribute('aria-pressed'), 'true');
+    await page.evaluate(() => {
+      localStorage.removeItem('theme');
+      localStorage.setItem('music-tab', 'house');
+    });
+    await page.goto(server.base);
+    assert.equal(await page.locator('html').getAttribute('data-group'), 'house');
+    assert.equal(await page.locator('html').getAttribute('data-effective-theme'), 'light');
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.waitForFunction(() => document.documentElement.dataset.effectiveTheme === 'dark');
+    await page.goto(server.base + '/#salsa');
+    await page.waitForFunction(() => document.documentElement.dataset.group === 'salsa');
+    assert.equal(await page.locator('html').getAttribute('data-group'), 'salsa');
+
+    // Alle Paletten in beiden Themes auf Desktop und schmalem Bildschirm.
+    // Optional pixelgenauer Vergleich gegen die HTML-Datei vor der Änderung.
+    const visualContext = await browser.newContext({ reducedMotion: 'reduce' });
+    const visual = await visualContext.newPage();
+    for (const width of [1280, 390]) {
+      await visual.setViewportSize({ width, height: 900 });
+      for (const theme of ['light', 'dark']) {
+        await visual.emulateMedia({ colorScheme: theme });
+        for (const group of ['klassik', 'house', 'salsa', 'jazz']) {
+          let baseline;
+          if (process.env.BASELINE_HTML) {
+            await visual.goto(server.base + '/before#' + group);
+            baseline = await visual.screenshot();
+          }
+          await visual.goto(server.base + '/#' + group);
+          assert.equal(await visual.locator('#panel-' + group).isVisible(), true);
+          assert.equal(await visual.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+          if (baseline) {
+            const current = await visual.screenshot();
+            // Zweistufig prüfen: meist sind die PNGs identisch. Bei Abweichung
+            // maximal zwei RGB-Stufen Rundung bei der Kantenglättung zulassen.
+            const maxDelta = current.equals(baseline) ? 0 : await visual.evaluate(async images => {
+              const pixels = await Promise.all(images.map(async source => {
+                const image = new Image();
+                image.src = source;
+                await image.decode();
+                const canvas = document.createElement('canvas');
+                canvas.width = image.width;
+                canvas.height = image.height;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(image, 0, 0);
+                return ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+              }));
+              if (pixels[0].length !== pixels[1].length) return 255;
+              let max = 0;
+              for (let i = 0; i < pixels[0].length; i++) max = Math.max(max, Math.abs(pixels[0][i] - pixels[1][i]));
+              return max;
+            }, [baseline, current].map(buffer => 'data:image/png;base64,' + buffer.toString('base64')));
+            if (maxDelta > 2) {
+              const fs = require('fs');
+              const prefix = require('path').join(require('os').tmpdir(), `music-ui-${group}-${theme}-${width}`);
+              fs.writeFileSync(prefix + '-before.png', baseline);
+              fs.writeFileSync(prefix + '-after.png', current);
+              assert.fail(`${group}/${theme}/${width} changed visually; screenshots: ${prefix}-before.png and ${prefix}-after.png`);
+            }
+          }
+        }
+      }
+    }
+    await visualContext.close();
+
+    // Gesperrter Speicher darf weder Start noch Theme-Schalter verhindern.
+    const blocked = await browser.newContext();
+    await blocked.addInitScript(() => {
+      Object.defineProperty(window, 'localStorage', { get() { throw new Error('Storage disabled'); } });
+    });
+    const blockedPage = await blocked.newPage();
+    blockedPage.on('pageerror', error => errors.push(error.message));
+    await blockedPage.goto(server.base);
+    assert.equal(await blockedPage.locator('#panel-klassik').isVisible(), true);
+    await blockedPage.locator('#theme-dark').click();
+    assert.equal(await blockedPage.locator('html').getAttribute('data-theme'), 'dark');
+    await blocked.close();
+    assert.deepEqual(errors, []);
+    await context.close();
+    console.log('UI passed: tabs, search, themes, storage, responsive layout' + (process.env.BASELINE_HTML ? ', 16 visual comparisons' : ''));
+  } finally {
+    if (browser) await browser.close();
+    await server.close();
+  }
+}
+
+run().catch(error => { console.error(error); process.exitCode = 1; });
