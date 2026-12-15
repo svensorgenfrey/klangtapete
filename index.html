@@ -10,12 +10,13 @@
   <!-- Theme und aktiven Tab vor dem ersten Paint anwenden. -->
   <script src="groups.js"></script>
   <script src="theme.js"></script>
-  <link rel="stylesheet" href="musik.css?v=20261215-menu" />
+  <link rel="stylesheet" href="musik.css?v=20261215-titles" />
   <script src="stations.js?v=20261215-walm" defer></script>
   <script src="station-store.js?v=20261215-stations" defer></script>
   <script src="radio-stream.js" defer></script>
-  <script src="equalizer.js?v=20261215-eq6" defer></script>
-  <script src="player.js?v=20261215-stations" defer></script>
+  <script src="equalizer.js?v=20261215-eq10" defer></script>
+  <script src="stream-metadata.js?v=20261215-titles" defer></script>
+  <script src="player.js?v=20261215-titles" defer></script>
   <script src="app.js?v=20261215-stations" defer></script>
   <script src="station-manager.js?v=20261215-menu" defer></script>
 </head>
@@ -240,8 +241,8 @@
       </button>
     </div>
     <div class="eq-toolbar">
-      <span>Equalizer <span class="eq-toolbar__range">−6 bis +6 dB</span></span>
-      <button type="button" class="eq-reset" id="eq-reset" aria-label="Alle Frequenzbänder auf 0 Dezibel zurücksetzen">Neutral</button>
+      <span class="player__title" id="player-title" role="status" aria-live="polite" aria-atomic="true"></span>
+      <button type="button" class="eq-reset" id="eq-reset" aria-label="Neutrale Equalizer-Einstellung" aria-pressed="true">Neutral</button>
     </div>
     <div class="rta" id="rta" role="group" aria-label="Siebenband-Equalizer"></div>
     <p class="eq-note" id="eq-note" role="status" hidden>Klangregler für diesen Sender nicht verfügbar.</p>
@@ -252,7 +253,7 @@
       <div class="rta__band" aria-hidden="true"><span class="rta__fill"></span></div>
       <span class="eq-band__label" aria-hidden="true"><span class="eq-band__frequency"></span><span class="eq-band__unit"></span></span>
       <label class="eq-knob" title="Nach oben oder rechts ziehen zum Anheben; nach unten oder links zum Absenken. Doppelklick: 0 dB.">
-        <input class="eq-knob__input" type="range" min="-6" max="6" step="0.1" value="0" />
+        <input class="eq-knob__input" type="range" min="-10" max="10" step="0.1" value="0" />
         <span class="eq-knob__face" aria-hidden="true"><span class="eq-knob__indicator"></span></span>
         <span class="eq-knob__drag" aria-hidden="true"></span>
       </label>

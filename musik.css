@@ -640,8 +640,14 @@ main {
   gap: 12px;
   font-size: .75rem;
 }
-.eq-toolbar__range { margin-left: 6px; color: var(--volume-ink); }
+.player__title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .eq-reset {
+  flex-shrink: 0;
   padding: 3px 9px;
   border: 1px solid rgba(255, 255, 255, .3);
   border-radius: 999px;
@@ -651,6 +657,7 @@ main {
   cursor: pointer;
 }
 .eq-reset:hover { background: rgba(255, 255, 255, .1); }
+.eq-reset[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--gold); color: var(--ink); }
 .eq-reset:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 .eq-reset:disabled { opacity: .45; cursor: default; }
 .eq-band {

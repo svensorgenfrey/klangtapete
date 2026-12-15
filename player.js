@@ -14,6 +14,7 @@
   var volumeEl = $("volume");
   var equalizer = window.RadioEqualizer;
   var equalizerInput = null;
+  var metadata = window.RadioMetadata;
 
   var audio = new Audio();
   audio.preload = "none";
@@ -303,6 +304,7 @@
 
   function stop() {
     playToken++;                       // laufende play()-Promises entwerten
+    metadata.stop();
     resetPlayback();
     if (playingCard) setPlayingUI(playingCard, false);
     playingCard = null;
@@ -403,6 +405,7 @@
     setPlayingUI(card, true);
     player.hidden = false;
     playerName.textContent = card.station.name;   // nur der Sendername
+    metadata.start(card.station.url);
     card.status.querySelector(".status-text").textContent = "verbindet …";
 
     var directPCM = usePCMStream && window.RadioPCMStream &&
@@ -445,6 +448,7 @@
     if (!paused) {
       playToken++;
       paused = true;
+      metadata.pause();
       activeAudio.pause();
       syncPauseUI();
       playingCard.status.querySelector(".status-text").textContent = "pausiert";
@@ -453,6 +457,7 @@
     }
     var token = ++playToken;
     paused = false;
+    metadata.resume();
     equalizer.refresh();
     syncPauseUI();
     playingCard.status.querySelector(".status-text").textContent = "läuft";
@@ -467,6 +472,7 @@
       }).catch(function (err) {
         if (token !== playToken) return;
         paused = true;
+        metadata.pause();
         syncPauseUI();
         if (playingCard) playingCard.status.querySelector(".status-text").textContent = "pausiert";
         announcer.textContent = "Stream konnte nicht fortgesetzt werden (" + (err && err.name ? err.name : "Fehler") + ").";

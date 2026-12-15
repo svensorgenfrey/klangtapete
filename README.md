@@ -1,7 +1,7 @@
 # Klangtapete
 
 Radioplayer für Klassik, House, Salsa und Jazz. Kein Build-Schritt erforderlich.
-Für die RTA-Analyse von WALM 2 HD wird PHP auf dem Webspace benötigt.
+Für die RTA-Analyse von WALM 2 HD und die ICY-Titelanzeige wird PHP auf dem Webspace benötigt.
 
 Zum lokalen Starten im Projektordner:
 
@@ -10,10 +10,11 @@ python3 -m http.server 8000
 ```
 
 Anschließend `http://localhost:8000/index.html` öffnen.
-Für den WALM-Proxy stattdessen einen PHP-Server verwenden: `php -S localhost:8000`.
+Für PHP-Funktionen stattdessen einen PHP-Server verwenden. Unter Linux/macOS
+erlaubt `PHP_CLI_SERVER_WORKERS=4 php -S localhost:8000` gleichzeitige Audio- und Titelabrufe.
 
 Auf der Website `index.html`, `musik.css`, `favicon.svg`, `favicon.ico`, alle JavaScript-Dateien im Projektstamm
-und `vendor/` sowie `walm-stream.php` zusammen in den Ordner `/klangtapete/` hochladen. Die separate
+und `vendor/` sowie alle PHP-Dateien im Projektstamm zusammen in den Ordner `/klangtapete/` hochladen. Die separate
 `musik.html` gehört ins Hauptverzeichnis der Website: Sie leitet sofort auf
 `/klangtapete/index.html` weiter und enthält zusätzlich einen anklickbaren Link.
 Der Ordner `tests/` wird für den Betrieb nicht benötigt.
@@ -34,6 +35,8 @@ Der Ordner `tests/` wird für den Betrieb nicht benötigt.
 | `app.js` | Senderkarten, Suche, Tabs und animierte Farbwechsel |
 | `player.js` | Wiedergabestatus, Pause/Stop, Lautstärke, RTA und Ersatzwege |
 | `equalizer.js` | Siebenband-Equalizer, Drehregler, Audiofilter und gespeicherte Pegel |
+| `stream-metadata.js` | ICY-Titelanzeige und abbrechbare Aktualisierung passend zum Playerstatus |
+| `stream-metadata.php`, `metadata-reader.php` | Begrenzter serverseitiger ICY-Abruf und Parser |
 | `radio-stream.js` | Direkte MP3-/AAC-Decodierung für WebKit |
 | `walm-stream.php` | Fester WALM-2-Proxy für Audioanalyse über die eigene Website |
 | `vendor/` | Lokal gespeicherter MP3-Decoder und Lizenzhinweise |
@@ -93,17 +96,48 @@ gemeinsame Player bleibt sichtbar; Pause und Stop funktionieren in jedem Tab.
 Erst die Auswahl eines anderen Senders wechselt die Wiedergabe. Auch eine
 bereits pausierte Wiedergabe bleibt beim Tabwechsel pausiert.
 
+## Aktueller Titel
+
+Die Zeile neben „Neutral“ zeigt den `StreamTitle` aus den ICY-Daten des laufenden
+Senders. PHP fragt dafür mit `Icy-MetaData: 1` einen kurzen Streamausschnitt ab,
+liest die Metadaten nach dem vom Sender gelieferten `icy-metaint` und schließt
+die Verbindung. Audio und Titelabruf bleiben getrennt; die Audioverbindung und
+die WebKit-Analyse werden dadurch nicht verändert. Metadaten werden alle
+20 Sekunden abgefragt, bei fehlenden Angaben oder Fehlern alle 60 Sekunden.
+Die tatsächliche Anzeige kann entsprechend gegenüber dem gepufferten Ton abweichen.
+
+Beim Pausieren und Stoppen werden Titelabrufe abgebrochen, beim Fortsetzen neu
+gestartet. Senderwechsel löschen den alten Titel sofort; verspätete Antworten
+werden ignoriert. Ohne ICY-Angaben erscheint „Keine Titelinformationen verfügbar.“
+Lange Titel werden optisch gekürzt und bleiben über den Tooltip vollständig lesbar.
+Sendername und Neutral-Umschalter bleiben sichtbar. Die ursprüngliche EQ-Beschriftung
+entfällt; der Regelbereich beträgt weiterhin −10 bis +10 dB.
+
+Der Titelabruf benötigt PHP mit cURL oder `allow_url_fopen` und ausgehenden
+Verbindungen zu den Streamhosts. Er unterstützt MP3- und AAC-Streams mit ICY,
+UTF-8 sowie ältere Latin-1-Titel. Es werden nur öffentliche HTTP(S)-Ziele
+zugelassen, auch nach Weiterleitungen. Die geprüfte IP wird für die Verbindung
+festgehalten. Laufzeit, gelesene Daten und Weiterleitungen sind begrenzt;
+der Endpunkt liefert ausschließlich JSON-Titelinformationen, kein Audio.
+Ohne PHP bleibt die Audiowiedergabe nutzbar, die Titelanzeige aber ohne Angaben.
+
 ## Equalizer
 
-Unter jedem RTA-Band sitzt ein Drehregler für −6 bis +6 dB in 0,1-dB-Schritten.
+Unter jedem RTA-Band sitzt ein Drehregler für −10 bis +10 dB in 0,1-dB-Schritten.
 Nach oben/rechts ziehen hebt das Band an, nach unten/links senkt es ab.
-Die Regler sind auch per Pfeiltasten bedienbar; Pos1/Ende wählen −6/+6 dB.
-Ein Doppelklick setzt ein Band auf 0 dB, „Neutral“ setzt alle sieben zurück.
+Die Regler sind auch per Pfeiltasten bedienbar; Pos1/Ende wählen −10/+10 dB.
+Ein Doppelklick setzt ein Band auf 0 dB. „Neutral“ schaltet zwischen der letzten
+EQ-Einstellung und 0 dB auf allen sieben Bändern um. Der aktive neutrale Modus
+wird hervorgehoben. Erneutes Klicken stellt die gemerkte Einstellung wieder her.
+Wer im neutralen Modus einen Regler verändert, erstellt damit eine neue
+EQ-Einstellung. Reines Antippen ohne Wertänderung verwirft die gemerkten Werte nicht.
 
 Die Werte werden unter `music-equalizer-v1` im lokalen Browserspeicher abgelegt.
 Beim Laden, vor jeder Wiedergabe und beim Fortsetzen werden sie übernommen;
 Zeigerstellung und dB-Anzeige entsprechen immer den geladenen Werten.
-Bereits gespeicherte Einstellungen aus dem früheren ±3-dB-Bereich behalten
+Neutralzustand und letzte EQ-Einstellung werden ebenfalls gespeichert, sodass
+der Umschalter auch nach einem Neustart oder Senderwechsel funktioniert.
+Bereits gespeicherte Einstellungen aus dem früheren ±3-/±6-dB-Bereich behalten
 ihre dB-Werte; die Zeiger nutzen die neue Skala von −135 bis +135 Grad.
 Ein gesperrter Speicher verhindert die Bedienung nicht, erlaubt aber nur Werte
 für die laufende Sitzung. Andere geöffnete Player-Tabs übernehmen Änderungen

@@ -3,7 +3,7 @@
   "use strict";
 
   var STORAGE_KEY = "music-equalizer-v1";
-  var MAX_GAIN = 6;
+  var MAX_GAIN = 10;
   var BANDS = [
     { low: 20, high: 60, label: "20–60", unit: "Hz" },
     { low: 60, high: 250, label: "60–250", unit: "Hz" },
@@ -14,11 +14,13 @@
     { low: 6000, high: 16000, label: "6–16", unit: "kHz" }
   ];
   var gains = BANDS.map(function () { return 0; });
+  var lastGains = gains.slice();
+  var neutral = true;
   var controls = [];
   var filters = [];
   var context = null;
   var storageFailed = false;
-  var resetButton = document.getElementById("eq-reset");
+  var neutralButton = document.getElementById("eq-reset");
   var note = document.getElementById("eq-note");
 
   function normalize(value) {
@@ -33,14 +35,17 @@
     try {
       var saved = JSON.parse(raw);
       if (saved && saved.version === 1 && Array.isArray(saved.gains) && saved.gains.length === BANDS.length) {
-        return saved.gains.map(normalize);
+        var restored = saved.gains.map(normalize);
+        var previous = Array.isArray(saved.lastGains) && saved.lastGains.length === BANDS.length ? saved.lastGains.map(normalize) : restored.slice();
+        var flat = typeof saved.neutral === "boolean" ? saved.neutral : restored.every(function (value) { return value === 0; });
+        return { gains: flat ? BANDS.map(function () { return 0; }) : restored, lastGains: previous, neutral: flat };
       }
     } catch (err) { /* Ungültige gespeicherte Daten ergeben einen neutralen EQ. */ }
-    return BANDS.map(function () { return 0; });
+    return { gains: BANDS.map(function () { return 0; }), lastGains: BANDS.map(function () { return 0; }), neutral: true };
   }
 
   function saveSettings() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 1, gains: gains })); }
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 1, gains: gains, lastGains: lastGains, neutral: neutral })); }
     catch (err) { storageFailed = true; /* Regler bleiben für diese Sitzung nutzbar. */ }
   }
 
@@ -55,6 +60,16 @@
     control.input.setAttribute("aria-valuetext", formatGain(value) + " Dezibel");
     control.knob.style.setProperty("--eq-angle", (value / MAX_GAIN * 135) + "deg");
     control.output.textContent = formatGain(value) + " dB";
+  }
+
+  function paintNeutralButton() {
+    neutralButton.setAttribute("aria-pressed", neutral ? "true" : "false");
+    neutralButton.title = neutral ? "Letzte EQ-Einstellung wiederherstellen" : "Equalizer neutral schalten";
+  }
+
+  function paintAll() {
+    controls.forEach(function (control, index) { paintControl(index); applyGain(index); });
+    paintNeutralButton();
   }
 
   function applyGain(index) {
@@ -72,16 +87,25 @@
   }
 
   function changeGain(index, value) {
-    gains[index] = normalize(value);
+    var next = normalize(value);
+    if (gains[index] === next) return;
+    gains[index] = next;
+    neutral = false;
+    lastGains = gains.slice();
     paintControl(index);
     applyGain(index);
+    paintNeutralButton();
     saveSettings();
   }
 
   function refresh() {
     var saved = storageFailed ? null : readSettings();
-    if (saved) gains = saved;
-    controls.forEach(function (control, index) { paintControl(index); applyGain(index); });
+    if (saved) {
+      gains = saved.gains;
+      lastGains = saved.lastGains;
+      neutral = saved.neutral;
+    }
+    paintAll();
   }
 
   var container = document.getElementById("rta");
@@ -124,9 +148,16 @@
     knob.addEventListener("lostpointercapture", finishDrag);
   });
 
-  resetButton.addEventListener("click", function () {
-    gains = BANDS.map(function () { return 0; });
-    controls.forEach(function (control, index) { paintControl(index); applyGain(index); });
+  neutralButton.addEventListener("click", function () {
+    if (neutral) {
+      gains = lastGains.slice();
+      neutral = false;
+    } else {
+      lastGains = gains.slice();
+      gains = BANDS.map(function () { return 0; });
+      neutral = true;
+    }
+    paintAll();
     saveSettings();
   });
 
@@ -158,7 +189,7 @@
       control.input.disabled = !available;
       control.element.classList.toggle("is-unavailable", !available);
     });
-    resetButton.disabled = !available;
+    neutralButton.disabled = !available;
     note.hidden = available;
   }
 
