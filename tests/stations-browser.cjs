@@ -43,6 +43,7 @@ async function run() {
     await page.evaluate(() => localStorage.setItem('music-equalizer-v1', JSON.stringify({ version: 1, gains: [1, 2, 3, 0, -1, -2, -3] })));
     const eqBefore = await page.evaluate(() => localStorage.getItem('music-equalizer-v1'));
     await page.locator('#tab-house').click();
+    await page.locator('#station-menu-toggle').click();
     await page.locator('#station-add').click();
     await page.setViewportSize({ width: 390, height: 720 });
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
@@ -87,6 +88,7 @@ async function run() {
 
     // Export ist eine vollständige, wieder importierbare Sicherung.
     const downloading = page.waitForEvent('download');
+    await page.locator('#station-menu-toggle').click();
     await page.locator('#station-export').click();
     const download = await downloading;
     assert.equal(download.suggestedFilename(), 'klangtapete-sender.json');
@@ -134,6 +136,7 @@ async function run() {
     assert(await page.locator('#panel-jazz [data-empty-list]').isVisible());
 
     // Die gewünschte Wiederherstellung sitzt im Importmenü und ist atomar.
+    await page.locator('#station-menu-toggle').click();
     await page.locator('#station-import').click();
     await page.locator('#station-restore-defaults').click();
     await page.locator('#station-confirm button[value="cancel"]').click();
@@ -162,6 +165,7 @@ async function run() {
       window.__put = IDBObjectStore.prototype.put;
       IDBObjectStore.prototype.put = function () { throw new DOMException('Quota test', 'QuotaExceededError'); };
     });
+    await page.locator('#station-menu-toggle').click();
     await page.locator('#station-add').click();
     await page.locator('#station-name').fill('Nicht gespeichert');
     await page.locator('#station-url').fill(server.base + '/stream.mp3');

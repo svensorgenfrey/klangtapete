@@ -1,9 +1,35 @@
 /* Senderformular, Löschbestätigung und JSON-Sicherung der lokalen Listen. */
 (async function () {
   "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var menu = $("station-menu");
+  var menuToggle = $("station-menu-toggle");
+  function closeMenu(focusToggle) {
+    menu.open = false;
+    if (focusToggle) menuToggle.focus();
+  }
+  document.addEventListener("pointerdown", function (event) {
+    if (menu.open && !menu.contains(event.target)) closeMenu(false);
+  });
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape" && menu.open) {
+      event.preventDefault();
+      closeMenu(true);
+    }
+  });
+  menu.addEventListener("focusout", function (event) {
+    if (!menu.contains(event.relatedTarget)) closeMenu(false);
+  });
+  menuToggle.addEventListener("keydown", function (event) {
+    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+    var buttons = menu.querySelectorAll("button:not(:disabled)");
+    if (!buttons.length) return;
+    event.preventDefault();
+    menu.open = true;
+    buttons[event.key === "ArrowDown" ? 0 : buttons.length - 1].focus();
+  });
   var store = window.StationStore;
   await store.ready;
-  var $ = function (id) { return document.getElementById(id); };
   var editor = $("station-editor"), form = $("station-form");
   var confirmation = $("station-confirm");
   var selectedId = null, busy = false;
@@ -71,7 +97,7 @@
   Object.keys(window.GROUPS_META).forEach(function (genre) {
     $("station-genre").add(new Option(window.GROUPS_META[genre].label, genre));
   });
-  $("station-add").addEventListener("click", function () { openEditor(); });
+  $("station-add").addEventListener("click", function () { closeMenu(true); openEditor(); });
   document.addEventListener("editstation", function (event) { openEditor(event.detail); });
   $("station-cancel").addEventListener("click", function () { editor.close(); });
   editor.addEventListener("cancel", function (event) { if (busy) event.preventDefault(); });
@@ -115,6 +141,7 @@
   });
 
   $("station-export").addEventListener("click", async function () {
+    closeMenu(true);
     $("station-export").disabled = true;
     try {
       var data = await store.exportJSON();
@@ -132,7 +159,7 @@
     finally { $("station-export").disabled = false; }
   });
 
-  $("station-import").addEventListener("click", function () { $("station-import-menu").showModal(); });
+  $("station-import").addEventListener("click", function () { closeMenu(true); $("station-import-menu").showModal(); });
   $("station-import-json").addEventListener("click", function () { $("station-import-file").click(); });
   $("station-import-cancel").addEventListener("click", function () { $("station-import-menu").close(); });
   $("station-restore-defaults").addEventListener("click", async function () {

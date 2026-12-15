@@ -44,7 +44,8 @@ Klassische Skripte halten die Anwendung ohne Bundler nutzbar.
 
 ## Eigene Senderlisten
 
-„Sender hinzufügen“ legt einen Sender im gerade geöffneten Genre an. Über
+Im Drei-Punkte-Menü neben dem Hell-/Dunkel-Umschalter liegen „Sender hinzufügen“,
+„Sender exportieren“ und „Sender importieren“. „Sender hinzufügen“ legt einen Sender im gerade geöffneten Genre an. Über
 „Bearbeiten“ an einer Senderkarte lassen sich Name, Genre, Stream-Adresse,
 Audioformat, Land, Website, Stichwörter und Beschreibung ändern. Im selben
 Dialog kann der Sender nach Bestätigung gelöscht werden. Ein geändertes Genre
@@ -58,8 +59,8 @@ wird erst nach Abschluss der Schreibtransaktion angezeigt. Bei gesperrtem
 IndexedDB bleibt eine Sitzungsliste nutzbar und ein Hinweis auf die fehlende
 dauerhafte Speicherung sichtbar. Änderungen in anderen Tabs werden synchronisiert.
 
-„JSON exportieren“ sichert alle vier Genres in `klangtapete-sender.json`.
-Das Menü „JSON importieren“ bietet „JSON-Datei auswählen“ und „Voreingestellte
+„Sender exportieren“ sichert alle vier Genres in `klangtapete-sender.json`.
+Das Menü „Sender importieren“ bietet „JSON-Datei auswählen“ und „Voreingestellte
 Sender wiederherstellen“. Vor dem Ersetzen werden die importierten Anzahlen
 bzw. die Wiederherstellung aller 130 ursprünglichen Sender bestätigt. Beide
 Vorgänge ersetzen die Listen gemeinsam in einer Transaktion und behalten die

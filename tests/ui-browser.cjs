@@ -22,6 +22,42 @@ async function run() {
     assert.equal(await page.locator('.card').count(), 130);
     assert.equal(await page.locator('#panel-jazz').isVisible(), true);
 
+    // Senderaktionen liegen im Drei-Punkte-Menü neben dem Theme-Schalter.
+    assert(await page.locator('#station-add').isHidden());
+    assert.equal(await page.locator('#station-export').textContent(), 'Sender exportieren');
+    assert.equal(await page.locator('#station-import').textContent(), 'Sender importieren');
+    for (const width of [1280, 390, 320]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      await page.locator('#station-menu-toggle').click();
+      assert(await page.locator('#station-add').isVisible());
+      const position = await page.evaluate(() => {
+        const theme = document.querySelector('#theme-switch').getBoundingClientRect();
+        const toggle = document.querySelector('#station-menu-toggle').getBoundingClientRect();
+        const panel = document.querySelector('.station-menu__panel').getBoundingClientRect();
+        return { nextToTheme: toggle.left >= theme.right && Math.abs(toggle.top - theme.top) < 3,
+          fits: panel.left >= 0 && panel.right <= innerWidth && document.documentElement.scrollWidth <= innerWidth };
+      });
+      assert(position.nextToTheme, 'Menü muss neben Hell/Dunkel liegen');
+      assert(position.fits, 'Menü muss bei ' + width + ' px im Bildschirm bleiben');
+      if (width === 390 && process.env.MENU_SCREENSHOT) await page.screenshot({ path: process.env.MENU_SCREENSHOT });
+      await page.locator('h1').click();
+      assert(await page.locator('#station-add').isHidden());
+    }
+    await page.locator('#station-menu-toggle').focus();
+    await page.locator('#station-menu-toggle').press('ArrowDown');
+    assert(await page.locator('#station-add').evaluate(element => element === document.activeElement));
+    await page.keyboard.press('Escape');
+    assert(await page.locator('#station-add').isHidden());
+    assert(await page.locator('#station-menu-toggle').evaluate(element => element === document.activeElement));
+    await page.locator('#station-menu-toggle').press('Enter');
+    await page.locator('#station-import').click();
+    assert(await page.locator('#station-add').isHidden());
+    assert(await page.locator('#station-import-menu').isVisible());
+    await page.locator('#station-import-cancel').click();
+    assert(await page.locator('#station-menu-toggle').evaluate(element => element === document.activeElement));
+    await page.setViewportSize({ width: 1280, height: 900 });
+
     await page.locator('#q-jazz').fill('kein-sender-mit-diesem-namen');
     assert.equal(await page.locator('#panel-jazz [data-empty]').isVisible(), true);
     await page.locator('#panel-jazz [data-reset]').click();
@@ -129,7 +165,7 @@ async function run() {
     await blocked.close();
     assert.deepEqual(errors, []);
     await context.close();
-    console.log('UI passed: tabs, search, themes, storage, responsive layout' + (process.env.BASELINE_HTML ? ', 16 visual comparisons' : ''));
+    console.log('UI passed: station menu, keyboard/focus, tabs, search, themes, storage, responsive layout' + (process.env.BASELINE_HTML ? ', 16 visual comparisons' : ''));
   } finally {
     if (browser) await browser.close();
     await server.close();

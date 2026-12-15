@@ -69,10 +69,52 @@ body {
 
 .masthead__row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
 }
+.masthead__actions { display: flex; align-items: center; gap: 8px; margin-left: auto; flex: none; }
+.station-menu { position: relative; z-index: 30; }
+.station-menu > summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--accent-ink);
+  list-style: none;
+  cursor: pointer;
+}
+.station-menu > summary::-webkit-details-marker { display: none; }
+.station-menu > summary::marker { content: ""; }
+.station-menu > summary:hover, .station-menu[open] > summary { background: var(--accent-soft); }
+.station-menu > summary:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.station-menu__panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  width: 248px;
+  max-width: calc(100vw - 32px);
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .2);
+}
+.station-menu__panel .manage-button {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  text-align: left;
+}
+.station-menu__panel .manage-button:hover { background: var(--accent-soft); }
 
 .masthead h1 {
   margin: 0;
@@ -288,12 +330,9 @@ main {
 .card__name, .card__note { overflow-wrap: anywhere; }
 
 /* ---- Lokale Senderverwaltung ---- */
-.station-tools {
+.station-messages {
   max-width: var(--maxw);
-  margin: 18px auto 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  margin: 0 auto;
 }
 .manage-button {
   padding: 8px 13px;
@@ -312,6 +351,7 @@ main {
 .manage-button.is-danger { color: light-dark(#96301f, #f09586); }
 .station-notice { flex-basis: 100%; margin: 0; color: var(--muted); font-size: .85rem; }
 .station-notice:empty { display: none; }
+.station-notice:not(:empty) { margin-top: 12px; }
 .station-notice.is-error, .form-error { color: light-dark(#96301f, #f09586); }
 .station-dialog {
   --dialog-padding: 24px;

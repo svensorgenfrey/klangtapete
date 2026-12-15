@@ -9,14 +9,14 @@
   <!-- Theme und aktiven Tab vor dem ersten Paint anwenden. -->
   <script src="groups.js"></script>
   <script src="theme.js"></script>
-  <link rel="stylesheet" href="musik.css?v=20261215-stations" />
+  <link rel="stylesheet" href="musik.css?v=20261215-menu" />
   <script src="stations.js?v=20261215-walm" defer></script>
   <script src="station-store.js?v=20261215-stations" defer></script>
   <script src="radio-stream.js" defer></script>
   <script src="equalizer.js?v=20261215-eq6" defer></script>
   <script src="player.js?v=20261215-stations" defer></script>
   <script src="app.js?v=20261215-stations" defer></script>
-  <script src="station-manager.js?v=20261215-stations" defer></script>
+  <script src="station-manager.js?v=20261215-menu" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#tabs">Zur Tab-Leiste springen</a>
@@ -24,25 +24,37 @@
   <header class="masthead">
     <div class="masthead__row">
       <h1>Klangtapete</h1>
-      <div class="theme-switch" id="theme-switch" role="group" aria-label="Anzeigemodus">
-        <button type="button" class="theme-switch__btn" id="theme-light"
-                data-mode="light" aria-label="Heller Modus" aria-pressed="true">
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8" />
-            <g stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
-              <path d="M12 2.6v2.2" /><path d="M12 19.2v2.2" />
-              <path d="M2.6 12h2.2" /><path d="M19.2 12h2.2" />
-              <path d="M5.3 5.3l1.6 1.6" /><path d="M17.1 17.1l1.6 1.6" />
-              <path d="M18.7 5.3l-1.6 1.6" /><path d="M6.9 17.1l-1.6 1.6" />
-            </g>
-          </svg>
-        </button>
-        <button type="button" class="theme-switch__btn" id="theme-dark"
-                data-mode="dark" aria-label="Dunkler Modus" aria-pressed="false">
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <path d="M20 14.2A7.6 7.6 0 1 1 9.8 4 6 6 0 0 0 20 14.2z" fill="currentColor" />
-          </svg>
-        </button>
+      <div class="masthead__actions">
+        <div class="theme-switch" id="theme-switch" role="group" aria-label="Anzeigemodus">
+          <button type="button" class="theme-switch__btn" id="theme-light"
+                  data-mode="light" aria-label="Heller Modus" aria-pressed="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8" />
+              <g stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                <path d="M12 2.6v2.2" /><path d="M12 19.2v2.2" />
+                <path d="M2.6 12h2.2" /><path d="M19.2 12h2.2" />
+                <path d="M5.3 5.3l1.6 1.6" /><path d="M17.1 17.1l1.6 1.6" />
+                <path d="M18.7 5.3l-1.6 1.6" /><path d="M6.9 17.1l-1.6 1.6" />
+              </g>
+            </svg>
+          </button>
+          <button type="button" class="theme-switch__btn" id="theme-dark"
+                  data-mode="dark" aria-label="Dunkler Modus" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M20 14.2A7.6 7.6 0 1 1 9.8 4 6 6 0 0 0 20 14.2z" fill="currentColor" />
+            </svg>
+          </button>
+        </div>
+        <details class="station-menu" id="station-menu">
+          <summary id="station-menu-toggle" aria-label="Sendermenü" title="Sendermenü">
+            <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2" fill="currentColor" /><circle cx="12" cy="12" r="2" fill="currentColor" /><circle cx="19" cy="12" r="2" fill="currentColor" /></svg>
+          </summary>
+          <div class="station-menu__panel" role="group" aria-label="Senderverwaltung">
+            <button class="manage-button" id="station-add" type="button" disabled>Sender hinzufügen</button>
+            <button class="manage-button" id="station-export" type="button" disabled>Sender exportieren</button>
+            <button class="manage-button" id="station-import" type="button" disabled>Sender importieren</button>
+          </div>
+        </details>
       </div>
     </div>
   </header>
@@ -54,13 +66,10 @@
     <button type="button" class="tab" role="tab" id="tab-jazz"    aria-controls="panel-jazz"    aria-selected="false" tabindex="-1">Jazz</button>
   </div>
 
-  <div class="station-tools" aria-label="Senderverwaltung">
-    <button class="manage-button" id="station-add" type="button" disabled>Sender hinzufügen</button>
-    <button class="manage-button" id="station-export" type="button" disabled>JSON exportieren</button>
-    <button class="manage-button" id="station-import" type="button" disabled>JSON importieren</button>
+  <div class="station-messages">
     <input id="station-import-file" type="file" accept=".json,application/json" hidden />
     <p id="station-notice" class="station-notice" role="status">Lade Senderlisten …</p>
-    <p id="station-storage-note" class="station-notice" hidden>Senderlisten können nicht dauerhaft gespeichert werden. Änderungen gelten nur für diese Sitzung. Bitte vor dem Schließen als JSON exportieren.</p>
+    <p id="station-storage-note" class="station-notice" hidden>Senderlisten können nicht dauerhaft gespeichert werden. Änderungen gelten nur für diese Sitzung. Bitte vor dem Schließen über „Sender exportieren“ sichern.</p>
   </div>
 
   <main>

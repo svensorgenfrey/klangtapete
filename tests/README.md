@@ -38,6 +38,8 @@ vier Paletten in hell/dunkel bei 1280 und 390 Pixel Breite. Optional ermöglicht
 älteren, in sich vollständigen HTML-Datei (deren externe Dateien erreichbar sind).
 Dabei sind maximal zwei RGB-Stufen Rundungsabweichung bei der Kantenglättung erlaubt.
 Beide Tests verwenden denselben lokalen Server aus `test-server.cjs`.
+Das Drei-Punkte-Menü wird auch bei 320 Pixel Breite auf Position, Beschriftungen,
+Tastatur-/Escape-Bedienung, Schließen bei Außenklick und Fokus-Rückgabe geprüft.
 
 `equalizer-browser.cjs` misst die tatsächliche Verstärkung/Absenkung aller
 sieben Bänder mit `OfflineAudioContext` und prüft ±6 dB an den Bandmitten.
