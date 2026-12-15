@@ -5,8 +5,6 @@ House, Salsa und Jazz, eine durchsuchbare Auswahl und ein gemeinsamer Player
 mit Frequenzanzeige und Equalizer. Die App funktioniert auf Desktop, Tablet
 und Smartphone, ohne Anmeldung und ohne Build-Schritt.
 
-[**Klangtapete öffnen**](https://sorgenfrey.de/klangtapete/)
-
 ![Klangtapete im dunklen Design mit House-Sendern, Suche und Sendermenü](docs/klangtapete.png)
 
 ## Sender finden und verwalten
