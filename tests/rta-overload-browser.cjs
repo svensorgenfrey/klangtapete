@@ -41,8 +41,9 @@ async function run() {
       };
     });
     await page.goto(server.base);
+    await page.waitForFunction(() => document.documentElement.dataset.stationsReady === "true");
     await page.evaluate(base => { STATIONS_GROUPS.klassik[1].url = base + '/stream.mp3'; }, server.base);
-    const play = page.locator('#panel-klassik [data-grid] .card').nth(1).locator('button');
+    const play = page.locator('#panel-klassik [data-grid] .card').nth(1).locator('.btn-play');
     await play.click();
     await page.waitForFunction(() => parseFloat(document.querySelector('.rta__fill').style.getPropertyValue('--level')) > 0.9);
     assert.deepEqual(await overloaded(page), Array(7).fill(false));

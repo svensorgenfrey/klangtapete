@@ -900,6 +900,18 @@ window.STATIONS_GROUPS = {
       ],
       "type": "mp3",
       "url": "https://radio.musicradio.ai/listen/music_radio_chillout_deep_house/radio.mp3"
+    },
+    {
+      "id": "seed-house-wfmu",
+      "name": "WFMU",
+      "country": "USA",
+      "note": "Unabhängiges Freeform-Radio aus Jersey City mit einer vielseitigen Musikauswahl.",
+      "site": "https://wfmu.org/",
+      "tags": [
+        "Freeform"
+      ],
+      "type": "mp3",
+      "url": "https://stream0.wfmu.org/freeform-128k"
     }
   ],
   salsa: [

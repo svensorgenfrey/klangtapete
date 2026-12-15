@@ -5,16 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Klangtapete</title>
   <meta name="description" content="Eine Seite, vier Senderlisten: Klassik, House, Salsa &amp; Bossa Nova und Jazz als Tabs – mit kurzer Beschreibung und Play-/Stop-Button." />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f1c18'/%3E%3Cpath d='M19 7v12.2a3.6 3.6 0 1 1-2-3.2V10l-6 1.4v9.6a3.6 3.6 0 1 1-2-3.2V9.2z' fill='%23d9a86c'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/vnd.microsoft.icon" sizes="16x16 32x32 48x48" href="favicon.ico?v=20261215-rta" />
+  <link rel="icon" type="image/svg+xml" sizes="any" href="favicon.svg?v=20261215-rta" />
   <!-- Theme und aktiven Tab vor dem ersten Paint anwenden. -->
   <script src="groups.js"></script>
   <script src="theme.js"></script>
-  <link rel="stylesheet" href="musik.css?v=20261215-eq6" />
-  <script src="stations.js?v=20261215-walm" defer></script>
+  <link rel="stylesheet" href="musik.css?v=20261215-titles" />
+  <script src="stations.js?v=20261215-wfmu2" defer></script>
+  <script src="station-store.js?v=20261215-wfmu2" defer></script>
   <script src="radio-stream.js" defer></script>
-  <script src="equalizer.js?v=20261215-eq6" defer></script>
-  <script src="player.js?v=20261215-eq6" defer></script>
-  <script src="app.js?v=20261215-tabs" defer></script>
+  <script src="equalizer.js?v=20261215-eq10" defer></script>
+  <script src="stream-metadata.js?v=20261215-titles" defer></script>
+  <script src="player.js?v=20261215-titles" defer></script>
+  <script src="app.js?v=20261215-stations" defer></script>
+  <script src="station-manager.js?v=20261215-wfmu" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#tabs">Zur Tab-Leiste springen</a>
@@ -22,25 +26,37 @@
   <header class="masthead">
     <div class="masthead__row">
       <h1>Klangtapete</h1>
-      <div class="theme-switch" id="theme-switch" role="group" aria-label="Anzeigemodus">
-        <button type="button" class="theme-switch__btn" id="theme-light"
-                data-mode="light" aria-label="Heller Modus" aria-pressed="true">
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8" />
-            <g stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
-              <path d="M12 2.6v2.2" /><path d="M12 19.2v2.2" />
-              <path d="M2.6 12h2.2" /><path d="M19.2 12h2.2" />
-              <path d="M5.3 5.3l1.6 1.6" /><path d="M17.1 17.1l1.6 1.6" />
-              <path d="M18.7 5.3l-1.6 1.6" /><path d="M6.9 17.1l-1.6 1.6" />
-            </g>
-          </svg>
-        </button>
-        <button type="button" class="theme-switch__btn" id="theme-dark"
-                data-mode="dark" aria-label="Dunkler Modus" aria-pressed="false">
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <path d="M20 14.2A7.6 7.6 0 1 1 9.8 4 6 6 0 0 0 20 14.2z" fill="currentColor" />
-          </svg>
-        </button>
+      <div class="masthead__actions">
+        <div class="theme-switch" id="theme-switch" role="group" aria-label="Anzeigemodus">
+          <button type="button" class="theme-switch__btn" id="theme-light"
+                  data-mode="light" aria-label="Heller Modus" aria-pressed="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8" />
+              <g stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                <path d="M12 2.6v2.2" /><path d="M12 19.2v2.2" />
+                <path d="M2.6 12h2.2" /><path d="M19.2 12h2.2" />
+                <path d="M5.3 5.3l1.6 1.6" /><path d="M17.1 17.1l1.6 1.6" />
+                <path d="M18.7 5.3l-1.6 1.6" /><path d="M6.9 17.1l-1.6 1.6" />
+              </g>
+            </svg>
+          </button>
+          <button type="button" class="theme-switch__btn" id="theme-dark"
+                  data-mode="dark" aria-label="Dunkler Modus" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M20 14.2A7.6 7.6 0 1 1 9.8 4 6 6 0 0 0 20 14.2z" fill="currentColor" />
+            </svg>
+          </button>
+        </div>
+        <details class="station-menu" id="station-menu">
+          <summary id="station-menu-toggle" aria-label="Sendermenü" title="Sendermenü">
+            <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2" fill="currentColor" /><circle cx="12" cy="12" r="2" fill="currentColor" /><circle cx="19" cy="12" r="2" fill="currentColor" /></svg>
+          </summary>
+          <div class="station-menu__panel" role="group" aria-label="Senderverwaltung">
+            <button class="manage-button" id="station-add" type="button" disabled>Sender hinzufügen</button>
+            <button class="manage-button" id="station-export" type="button" disabled>Sender exportieren</button>
+            <button class="manage-button" id="station-import" type="button" disabled>Sender importieren</button>
+          </div>
+        </details>
       </div>
     </div>
   </header>
@@ -50,6 +66,12 @@
     <button type="button" class="tab" role="tab" id="tab-house"   aria-controls="panel-house"   aria-selected="false" tabindex="-1">House</button>
     <button type="button" class="tab" role="tab" id="tab-salsa"   aria-controls="panel-salsa"   aria-selected="false" tabindex="-1">Salsa</button>
     <button type="button" class="tab" role="tab" id="tab-jazz"    aria-controls="panel-jazz"    aria-selected="false" tabindex="-1">Jazz</button>
+  </div>
+
+  <div class="station-messages">
+    <input id="station-import-file" type="file" accept=".json,application/json" hidden />
+    <p id="station-notice" class="station-notice" role="status">Lade Senderlisten …</p>
+    <p id="station-storage-note" class="station-notice" hidden>Senderlisten können nicht dauerhaft gespeichert werden. Änderungen gelten nur für diese Sitzung. Bitte vor dem Schließen über „Sender exportieren“ sichern.</p>
   </div>
 
   <main>
@@ -67,6 +89,7 @@
       </div>
       <p class="panel-count" data-count></p>
       <div class="stations" data-grid aria-live="polite"></div>
+      <p class="empty" data-empty-list hidden>Noch keine Sender in diesem Genre. Über „Sender hinzufügen“ kannst du deine Liste anlegen.</p>
       <p class="empty" data-empty hidden>
         Kein Sender passt zu deiner Suche. <button type="button" class="linklike" data-reset>Suche zurücksetzen</button>
       </p>
@@ -81,7 +104,7 @@
     </section>
 
     <section class="tabpanel" role="tabpanel" id="panel-house" aria-labelledby="tab-house" tabindex="0" hidden>
-      <h2 class="sr-only">House-Sender ohne Moderation</h2>
+      <h2 class="sr-only">House-Sender</h2>
       <div class="toolbar" aria-label="House-Sender suchen">
         <div class="search">
           <svg class="search__icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -94,13 +117,14 @@
       </div>
       <p class="panel-count" data-count></p>
       <div class="stations" data-grid aria-live="polite"></div>
+      <p class="empty" data-empty-list hidden>Noch keine Sender in diesem Genre. Über „Sender hinzufügen“ kannst du deine Liste anlegen.</p>
       <p class="empty" data-empty hidden>
         Kein Sender passt zu deiner Suche. <button type="button" class="linklike" data-reset>Suche zurücksetzen</button>
       </p>
     </section>
 
     <section class="tabpanel" role="tabpanel" id="panel-salsa" aria-labelledby="tab-salsa" tabindex="0" hidden>
-      <h2 class="sr-only">Latin-Sender ohne Moderation</h2>
+      <h2 class="sr-only">Latin-Sender</h2>
       <div class="toolbar" aria-label="Salsa-Sender suchen">
         <div class="search">
           <svg class="search__icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -113,13 +137,14 @@
       </div>
       <p class="panel-count" data-count></p>
       <div class="stations" data-grid aria-live="polite"></div>
+      <p class="empty" data-empty-list hidden>Noch keine Sender in diesem Genre. Über „Sender hinzufügen“ kannst du deine Liste anlegen.</p>
       <p class="empty" data-empty hidden>
         Kein Sender passt zu deiner Suche. <button type="button" class="linklike" data-reset>Suche zurücksetzen</button>
       </p>
     </section>
 
     <section class="tabpanel" role="tabpanel" id="panel-jazz" aria-labelledby="tab-jazz" tabindex="0" hidden>
-      <h2 class="sr-only">Jazz-Sender ohne Moderation</h2>
+      <h2 class="sr-only">Jazz-Sender</h2>
       <div class="toolbar" aria-label="Jazz-Sender suchen">
         <div class="search">
           <svg class="search__icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -132,11 +157,59 @@
       </div>
       <p class="panel-count" data-count></p>
       <div class="stations" data-grid aria-live="polite"></div>
+      <p class="empty" data-empty-list hidden>Noch keine Sender in diesem Genre. Über „Sender hinzufügen“ kannst du deine Liste anlegen.</p>
       <p class="empty" data-empty hidden>
         Kein Sender passt zu deiner Suche. <button type="button" class="linklike" data-reset>Suche zurücksetzen</button>
       </p>
     </section>
   </main>
+
+  <dialog class="station-dialog" id="station-editor" aria-labelledby="station-editor-title">
+    <form id="station-form">
+      <h2 id="station-editor-title">Sender hinzufügen</h2>
+      <p class="form-error" id="station-form-error" role="alert" tabindex="-1" hidden></p>
+      <fieldset id="station-fields" class="station-fields">
+        <div class="station-form-row">
+          <label>Name <input id="station-name" name="name" required maxlength="150" autocomplete="off" /></label>
+          <label>Genre <select id="station-genre" name="genre" required></select></label>
+        </div>
+        <label>Stream-Adresse <input id="station-url" name="url" type="url" required maxlength="2048" placeholder="https://…" /></label>
+        <div class="station-form-row">
+          <label>Audioformat <select id="station-type" name="type"><option value="mp3">MP3</option><option value="aac">AAC</option></select></label>
+          <label>Land <input id="station-country" name="country" maxlength="100" /></label>
+        </div>
+        <label>Website (optional) <input id="station-site" name="site" type="url" maxlength="2048" placeholder="https://…" /></label>
+        <label>Stichwörter (mit Komma trennen) <input id="station-tags" name="tags" maxlength="1200" placeholder="Klavier, ruhig, Klassik" /></label>
+        <label>Beschreibung <textarea id="station-note" name="note" rows="3" maxlength="2000"></textarea></label>
+        <label class="station-checkbox"><input id="station-strict" name="strict" type="checkbox" checked /> Sender ohne Moderation</label>
+      </fieldset>
+      <div class="station-dialog-actions">
+        <button class="manage-button is-danger" id="station-delete" type="button" hidden>Sender löschen</button>
+        <button class="manage-button" id="station-cancel" type="button">Abbrechen</button>
+        <button class="manage-button is-primary" id="station-save" type="submit">Speichern</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="station-dialog station-dialog--confirm" id="station-confirm" aria-labelledby="station-confirm-title">
+    <form method="dialog">
+      <h2 id="station-confirm-title"></h2>
+      <p id="station-confirm-text"></p>
+      <div class="station-dialog-actions">
+        <button class="manage-button" value="cancel" autofocus>Abbrechen</button>
+        <button class="manage-button is-danger" id="station-confirm-accept" value="confirm">Bestätigen</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="station-dialog station-dialog--confirm" id="station-import-menu" aria-labelledby="station-import-title">
+    <h2 id="station-import-title">Senderlisten importieren</h2>
+    <div class="station-import-options">
+      <button class="manage-button" id="station-import-json" type="button">JSON-Datei auswählen</button>
+      <button class="manage-button" id="station-restore-defaults" type="button">Voreingestellte Sender wiederherstellen</button>
+    </div>
+    <div class="station-dialog-actions"><button class="manage-button" id="station-import-cancel" type="button">Abbrechen</button></div>
+  </dialog>
 
   <footer class="colophon">
     <p>
@@ -168,8 +241,8 @@
       </button>
     </div>
     <div class="eq-toolbar">
-      <span>Equalizer <span class="eq-toolbar__range">−6 bis +6 dB</span></span>
-      <button type="button" class="eq-reset" id="eq-reset" aria-label="Alle Frequenzbänder auf 0 Dezibel zurücksetzen">Neutral</button>
+      <span class="player__title" id="player-title" role="status" aria-live="polite" aria-atomic="true"></span>
+      <button type="button" class="eq-reset" id="eq-reset" aria-label="Neutrale Equalizer-Einstellung" aria-pressed="true">Neutral</button>
     </div>
     <div class="rta" id="rta" role="group" aria-label="Siebenband-Equalizer"></div>
     <p class="eq-note" id="eq-note" role="status" hidden>Klangregler für diesen Sender nicht verfügbar.</p>
@@ -180,7 +253,7 @@
       <div class="rta__band" aria-hidden="true"><span class="rta__fill"></span></div>
       <span class="eq-band__label" aria-hidden="true"><span class="eq-band__frequency"></span><span class="eq-band__unit"></span></span>
       <label class="eq-knob" title="Nach oben oder rechts ziehen zum Anheben; nach unten oder links zum Absenken. Doppelklick: 0 dB.">
-        <input class="eq-knob__input" type="range" min="-6" max="6" step="0.1" value="0" />
+        <input class="eq-knob__input" type="range" min="-10" max="10" step="0.1" value="0" />
         <span class="eq-knob__face" aria-hidden="true"><span class="eq-knob__indicator"></span></span>
         <span class="eq-knob__drag" aria-hidden="true"></span>
       </label>

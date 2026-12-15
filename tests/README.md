@@ -11,8 +11,13 @@ node tests/ui-browser.cjs
 BROWSER=webkit node tests/ui-browser.cjs
 node tests/equalizer-browser.cjs
 BROWSER=webkit node tests/equalizer-browser.cjs
+node tests/metadata-browser.cjs
+BROWSER=webkit node tests/metadata-browser.cjs
+node tests/metadata-php.cjs
 node tests/rta-overload-browser.cjs
 BROWSER=webkit node tests/rta-overload-browser.cjs
+node tests/stations-browser.cjs
+BROWSER=webkit node tests/stations-browser.cjs
 ```
 
 `PLAYWRIGHT_MODULE` und `CHROMIUM_EXECUTABLE` können auf vorhandene Installationen
@@ -36,12 +41,16 @@ vier Paletten in hell/dunkel bei 1280 und 390 Pixel Breite. Optional ermöglicht
 älteren, in sich vollständigen HTML-Datei (deren externe Dateien erreichbar sind).
 Dabei sind maximal zwei RGB-Stufen Rundungsabweichung bei der Kantenglättung erlaubt.
 Beide Tests verwenden denselben lokalen Server aus `test-server.cjs`.
+Das Drei-Punkte-Menü wird auch bei 320 Pixel Breite auf Position, Beschriftungen,
+Tastatur-/Escape-Bedienung, Schließen bei Außenklick und Fokus-Rückgabe geprüft.
 
 `equalizer-browser.cjs` misst die tatsächliche Verstärkung/Absenkung aller
-sieben Bänder mit `OfflineAudioContext` und prüft ±6 dB an den Bandmitten.
+sieben Bänder mit `OfflineAudioContext` und prüft ±10 dB an den Bandmitten.
 Zusätzlich werden Speicherung, Wiederherstellung und Zeigerwinkel, Maus und
 Tastatur, Sender-/Tabwechsel, Pause/Fortsetzen, mobile Reglergeometrie,
-Neutralstellung, fehlerhafte gespeicherte Werte, gesperrter Speicher und der
+Umschalten zwischen Neutralstellung und letzter EQ-Einstellung, gemerktes Profil
+nach Reload/Senderwechsel, neue Profile nach Regleränderungen, unveränderte
+neutrale Regler, fehlerhafte gespeicherte Werte, gesperrter Speicher und der
 deaktivierte Equalizer bei Ersatzwiedergabe geprüft.
 `EQ_SCREENSHOT=/absoluter/pfad/player.png` speichert eine mobile Vorschau.
 
@@ -49,6 +58,33 @@ deaktivierte Equalizer bei Ersatzwiedergabe geprüft.
 ein und prüft Überschreitung statt bloßer Vollaussteuerung, rote Balken in
 allen sieben Bändern, Rückkehr zur normalen Farbe, die einsekündige Haltezeit
 samt Erneuerung sowie getrennten Bandstatus, Pause und Stop.
+
+`stations-browser.cjs` prüft die tatsächlichen IndexedDB-Datensätze, Anlegen,
+Bearbeiten, Genrewechsel und Löschen einschließlich Abbrechen. Es testet die
+Wiedergabe beim Bearbeiten, JSON-Download/-Import, ungültige Dateien, leere
+Listen nach Reload, Wiederherstellung der 131 Voreinstellungen, parallele
+Änderungen in zwei Tabs, Schreibfehler und den Fall gesperrter IndexedDB.
+Die übrigen Tests warten auf `data-stations-ready="true"`, bevor sie Sender
+verwenden, da die Listen nun asynchron aus IndexedDB geladen werden.
+Der Upgrade-Test von Datenbankversion 1 und 2 auf 3 prüft WFMU am Ende der House-Liste,
+erhaltene eigene Sender, leere Genres, vorhandene WFMU-Einträge ohne Duplikate
+und dauerhaftes Entfernen nach der einmaligen Ergänzung. Ein zeitversetzter Upload
+(neuer Store mit alter Senderdatei) prüft, dass WFMU beim nächsten Laden mit aktuellen
+Senderdaten ergänzt wird, ohne zwischenzeitlich angelegte Sender zu verlieren.
+
+## ICY-Metadaten
+
+`metadata-browser.cjs` prüft Titelwechsel während hörbarer Wiedergabe,
+sichere Textdarstellung, lange Titel bei 320 Pixel Breite, Pause/Fortsetzen,
+Tab-/Senderwechsel, Stop und verspätete Antworten alter Sender. Die JSON-Antworten
+werden gezielt simuliert; der Audioweg läuft mit dem lokalen Teststream.
+
+`metadata-php.cjs` benötigt PHP (`PHP_BINARY` optional). Es prüft den echten
+PHP-Endpunkt mit einem lokalen ICY-Testsender, UTF-8/Latin-1, fragmentierten
+Blöcken, leeren Titeln, fehlenden ICY-Headern, HTTP-Fehlern und Weiterleitungen.
+Die Produktionsprüfung öffentlicher Zieladressen wird separat geprüft; nur
+die temporäre Testkopie erlaubt den lokalen Upstream. `PHP_CURL_MODULE=/pfad/curl.so`
+aktiviert zusätzlich zum `fopen`-Weg einen separaten cURL-Durchlauf.
 
 ## WALM-Proxy
 

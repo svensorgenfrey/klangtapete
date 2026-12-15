@@ -14,6 +14,7 @@
   var volumeEl = $("volume");
   var equalizer = window.RadioEqualizer;
   var equalizerInput = null;
+  var metadata = window.RadioMetadata;
 
   var audio = new Audio();
   audio.preload = "none";
@@ -303,6 +304,7 @@
 
   function stop() {
     playToken++;                       // laufende play()-Promises entwerten
+    metadata.stop();
     resetPlayback();
     if (playingCard) setPlayingUI(playingCard, false);
     playingCard = null;
@@ -403,6 +405,7 @@
     setPlayingUI(card, true);
     player.hidden = false;
     playerName.textContent = card.station.name;   // nur der Sendername
+    metadata.start(card.station.url);
     card.status.querySelector(".status-text").textContent = "verbindet …";
 
     var directPCM = usePCMStream && window.RadioPCMStream &&
@@ -445,6 +448,7 @@
     if (!paused) {
       playToken++;
       paused = true;
+      metadata.pause();
       activeAudio.pause();
       syncPauseUI();
       playingCard.status.querySelector(".status-text").textContent = "pausiert";
@@ -453,6 +457,7 @@
     }
     var token = ++playToken;
     paused = false;
+    metadata.resume();
     equalizer.refresh();
     syncPauseUI();
     playingCard.status.querySelector(".status-text").textContent = "läuft";
@@ -467,6 +472,7 @@
       }).catch(function (err) {
         if (token !== playToken) return;
         paused = true;
+        metadata.pause();
         syncPauseUI();
         if (playingCard) playingCard.status.querySelector(".status-text").textContent = "pausiert";
         announcer.textContent = "Stream konnte nicht fortgesetzt werden (" + (err && err.name ? err.name : "Fehler") + ").";
@@ -504,5 +510,24 @@
   pauseBtn.addEventListener("click", pauseToggle);
   volumeEl.addEventListener("input", syncVolume);
 
-  window.RadioPlayer = { toggle: toggle, stop: stop };
+  function reconcileStations(groups) {
+    if (!playingCard) return;
+    var updated;
+    Object.keys(groups).some(function (group) {
+      updated = groups[group].find(function (station) { return station.id === playingCard.station.id; });
+      return !!updated;
+    });
+    if (!updated || updated.url !== playingCard.station.url || updated.type !== playingCard.station.type ||
+        updated.analysisUrl !== playingCard.station.analysisUrl) stop();
+  }
+
+  function rebindCard(card) {
+    if (!playingCard || playingCard.station.id !== card.station.id) return;
+    playingCard = card;
+    playerName.textContent = card.station.name;
+    setPlayingUI(card, true);
+    if (paused) card.status.querySelector(".status-text").textContent = "pausiert";
+  }
+
+  window.RadioPlayer = { toggle: toggle, stop: stop, reconcileStations: reconcileStations, rebindCard: rebindCard };
 })();
