@@ -55,7 +55,7 @@ Audioformat, Land, Website, Stichwörter und Beschreibung ändern. Im selben
 Dialog kann der Sender nach Bestätigung gelöscht werden. Ein geändertes Genre
 verschiebt den Sender in den entsprechenden Tab.
 
-Die Listen liegen in IndexedDB: Datenbank `klangtapete`, Version 2, Object Store
+Die Listen liegen in IndexedDB: Datenbank `klangtapete`, Version 3, Object Store
 `stationLists`, je ein Datensatz pro Genre. Die 131 Einträge aus `stations.js`
 initialisieren einen neuen Browser; später zählen die gespeicherten Listen.
 Auch absichtlich leere Listen bleiben nach einem Neustart leer. Jede Änderung
@@ -63,10 +63,15 @@ wird erst nach Abschluss der Schreibtransaktion angezeigt. Bei gesperrtem
 IndexedDB bleibt eine Sitzungsliste nutzbar und ein Hinweis auf die fehlende
 dauerhafte Speicherung sichtbar. Änderungen in anderen Tabs werden synchronisiert.
 
-WFMU steht als letzter voreingestellter Sender im House-Tab. Beim einmaligen
-Upgrade von Datenbankversion 1 auf 2 wird er auch bestehenden House-Listen
-angehängt; vorhandene WFMU-Einträge und eigene Änderungen bleiben erhalten.
-Wer WFMU anschließend entfernt, bekommt ihn beim Neuladen nicht erneut hinzugefügt.
+WFMU steht als letzter voreingestellter Sender im House-Tab. Er wird einmalig
+auch bestehenden House-Listen angehängt, einschließlich Version-2-Datenbanken,
+bei denen der ursprüngliche Upload keine Ergänzung ausgelöst hatte.
+Vorhandene WFMU-Einträge und eigene Änderungen bleiben erhalten. Die erfolgreiche
+Ergänzung wird im zusätzlichen Object Store `defaultUpdates` atomar quittiert.
+Solange eine alte `stations.js` ohne WFMU geladen wird, bleibt die Ergänzung offen
+und wird beim nächsten Laden mit aktuellen Senderdaten nachgeholt. Datenbankversion
+und Einspielen neuer Sender sind damit unabhängig. Wer WFMU nach dieser Reparatur
+entfernt, bekommt ihn beim Neuladen nicht erneut hinzugefügt.
 Der WFMU-Stream beschränkt die CORS-Freigabe; er spielt über den Ersatzweg ohne RTA/EQ.
 
 „Sender exportieren“ sichert alle vier Genres in `klangtapete-sender.json`.

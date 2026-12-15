@@ -118,34 +118,55 @@
     var value = await transaction();
     publish(value);
   }
+  function addWFMUOnce() {
+    var wfmu = seededDefaults.house.find(function (item) { return item.id === "seed-house-wfmu"; });
+    // Ein alter stations.js-Cache darf die Ergänzung nicht als erledigt markieren.
+    if (!wfmu) return Promise.resolve();
+    return new Promise(function (resolve, reject) {
+      var tx = db.transaction(["stationLists", "defaultUpdates"], "readwrite");
+      var updates = tx.objectStore("defaultUpdates");
+      var store = tx.objectStore("stationLists");
+      var applied = updates.get(wfmu.id);
+      var failure;
+      applied.onsuccess = function () {
+        if (applied.result) return;
+        var records = store.getAll();
+        records.onsuccess = function () {
+          try {
+            var current = recordsToLists(records.result);
+            var idExists = GENRES.some(function (genre) {
+              return current[genre].some(function (item) { return item.id === wfmu.id; });
+            });
+            if (!idExists && !current.house.some(function (item) {
+              return item.url === wfmu.url || item.name.trim().toLowerCase() === "wfmu";
+            })) {
+              current.house.push(clone(wfmu));
+              store.put({ genre: "house", stations: current.house });
+            }
+            // Atomar mit dem Sender speichern; spätere Löschungen bleiben erhalten.
+            updates.put({ id: wfmu.id });
+          } catch (err) { failure = err; tx.abort(); }
+        };
+      };
+      tx.oncomplete = function () { resolve(); };
+      tx.onabort = function () { reject(failure || tx.error || new Error("WFMU konnte nicht ergänzt werden.")); };
+      tx.onerror = function () { /* onabort liefert den endgültigen Fehler. */ };
+    });
+  }
   async function initialize() {
     seededDefaults = validate(defaults, true);
     lists = clone(seededDefaults);
     try {
       db = await new Promise(function (resolve, reject) {
         var settled = false;
-        var request = indexedDB.open("klangtapete", 2);
+        var request = indexedDB.open("klangtapete", 3);
         var timeout = setTimeout(function () { settled = true; reject(new Error("IndexedDB antwortet nicht.")); }, 5000);
-        request.onupgradeneeded = function (event) {
-          if (event.oldVersion === 0) {
+        request.onupgradeneeded = function () {
+          if (!request.result.objectStoreNames.contains("stationLists")) {
             request.result.createObjectStore("stationLists", { keyPath: "genre" });
-          } else if (event.oldVersion < 2) {
-            // WFMU einmalig ergänzen, ohne gespeicherte Senderlisten zu ersetzen.
-            var store = request.transaction.objectStore("stationLists");
-            var records = store.getAll();
-            records.onsuccess = function () {
-              var house = records.result.find(function (record) { return record.genre === "house"; });
-              var wfmu = seededDefaults.house.find(function (item) { return item.id === "seed-house-wfmu"; });
-              var idExists = records.result.some(function (record) {
-                return record.stations.some(function (item) { return item.id === wfmu.id; });
-              });
-              if (house && !idExists && !house.stations.some(function (item) {
-                return item.url === wfmu.url || item.name.trim().toLowerCase() === "wfmu";
-              })) {
-                house.stations.push(clone(wfmu));
-                store.put(house);
-              }
-            };
+          }
+          if (!request.result.objectStoreNames.contains("defaultUpdates")) {
+            request.result.createObjectStore("defaultUpdates", { keyPath: "id" });
           }
         };
         request.onsuccess = function () {
@@ -157,6 +178,8 @@
       db.onversionchange = function () { db.close(); db = null; publish(lists); };
       // Vorhandene (auch leere) Listen erhalten; nur fehlende Genres initialisieren.
       lists = await transaction(function (current) { return current; });
+      await addWFMUOnce();
+      lists = await transaction();
     } catch (err) {
       if (db) db.close();
       db = null;

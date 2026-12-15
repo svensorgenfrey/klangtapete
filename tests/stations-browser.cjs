@@ -193,8 +193,8 @@ async function run() {
     assert.deepEqual(errors, []);
     await blocked.close();
 
-    // Datenbankversion 1 einmalig ergänzen; eigene Sender und spätere Löschungen erhalten.
-    for (const existingWFMU of [false, true]) {
+    // Auch Version 2 ohne WFMU muss repariert werden (zeitversetzter Upload).
+    for (const version of [1, 2]) for (const existingWFMU of [false, true]) {
       const legacy = await browser.newContext();
       const legacyPage = await legacy.newPage();
       await legacyPage.route('**/tests/no-app', route => route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>Migration setup</title>' }));
@@ -206,15 +206,15 @@ async function run() {
         jazz: [{ id: 'my-jazz', name: 'Eigener Jazz-Sender', url: server.base + '/stream.mp3', type: 'mp3', tags: [] }]
       };
       if (existingWFMU) saved.house.push({ id: 'my-wfmu', name: 'WFMU', url: 'https://stream0.wfmu.org/freeform-128k', type: 'mp3', note: 'Meine Beschreibung', tags: [] });
-      await legacyPage.evaluate(groups => new Promise((resolve, reject) => {
-        const request = indexedDB.open('klangtapete', 1);
+      await legacyPage.evaluate(({ groups, version }) => new Promise((resolve, reject) => {
+        const request = indexedDB.open('klangtapete', version);
         request.onupgradeneeded = () => {
           const store = request.result.createObjectStore('stationLists', { keyPath: 'genre' });
           for (const [genre, stations] of Object.entries(groups)) store.put({ genre, stations });
         };
         request.onerror = () => reject(request.error);
         request.onsuccess = () => { request.result.close(); resolve(); };
-      }), saved);
+      }), { groups: saved, version });
       await open(legacyPage, server.base);
       const migrated = await legacyPage.evaluate(() => StationStore.lists);
       assert.equal(migrated.house.length, 2);
@@ -229,6 +229,27 @@ async function run() {
       assert.deepEqual(await legacyPage.evaluate(() => StationStore.lists.house.map(item => item.name)), ['Eigener House-Sender']);
       await legacy.close();
     }
+
+    // Neuer Store mit alter stations.js: Ergänzung erst bei verfügbaren Daten quittieren.
+    const delayed = await browser.newContext();
+    const delayedPage = await delayed.newPage();
+    const stationSource = fs.readFileSync(require('path').join(__dirname, '../stations.js'), 'utf8');
+    await delayedPage.route('**/stations.js?*', route => route.fulfill({ contentType: 'application/javascript',
+      body: stationSource + '\nwindow.STATIONS_GROUPS.house = window.STATIONS_GROUPS.house.filter(station => station.id !== "seed-house-wfmu");' }));
+    await open(delayedPage, server.base);
+    assert.equal(await delayedPage.locator('.card').count(), 130);
+    assert(await delayedPage.evaluate(() => StationStore.persistent));
+    await delayedPage.evaluate(base => StationStore.save({ name: 'Während Upload ergänzt', url: base + '/stream.mp3', type: 'mp3' }, 'house'), server.base);
+    await delayedPage.unroute('**/stations.js?*');
+    await open(delayedPage, server.base);
+    assert.equal(await delayedPage.locator('.card').count(), 132);
+    assert.equal(await delayedPage.locator('#panel-house .card__name').last().textContent(), 'WFMU');
+    assert(await delayedPage.evaluate(() => StationStore.lists.house.some(station => station.name === 'Während Upload ergänzt')));
+    await delayedPage.evaluate(() => StationStore.remove('seed-house-wfmu'));
+    await open(delayedPage, server.base);
+    assert.equal(await delayedPage.locator('.card').count(), 131);
+    assert.equal(await card(delayedPage, 'WFMU').count(), 0);
+    await delayed.close();
     console.log('Station management passed: IndexedDB, CRUD, genre move, playback, JSON, validation, defaults, concurrency and write failures');
   } finally {
     if (browser) await browser.close();

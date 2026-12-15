@@ -66,9 +66,11 @@ Listen nach Reload, Wiederherstellung der 131 Voreinstellungen, parallele
 Änderungen in zwei Tabs, Schreibfehler und den Fall gesperrter IndexedDB.
 Die übrigen Tests warten auf `data-stations-ready="true"`, bevor sie Sender
 verwenden, da die Listen nun asynchron aus IndexedDB geladen werden.
-Der Upgrade-Test von Datenbankversion 1 auf 2 prüft WFMU am Ende der House-Liste,
+Der Upgrade-Test von Datenbankversion 1 und 2 auf 3 prüft WFMU am Ende der House-Liste,
 erhaltene eigene Sender, leere Genres, vorhandene WFMU-Einträge ohne Duplikate
-und dauerhaftes Entfernen nach der einmaligen Ergänzung.
+und dauerhaftes Entfernen nach der einmaligen Ergänzung. Ein zeitversetzter Upload
+(neuer Store mit alter Senderdatei) prüft, dass WFMU beim nächsten Laden mit aktuellen
+Senderdaten ergänzt wird, ohne zwischenzeitlich angelegte Sender zu verlieren.
 
 ## ICY-Metadaten
 
