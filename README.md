@@ -13,17 +13,17 @@ Anschließend `http://localhost:8000/index.html` öffnen.
 Für den WALM-Proxy stattdessen einen PHP-Server verwenden: `php -S localhost:8000`.
 
 Auf der Website `index.html`, `musik.css`, `favicon.svg`, `favicon.ico`, alle JavaScript-Dateien im Projektstamm
-und `vendor/` sowie `walm-stream.php` zusammen in den Ordner `/astrid/` hochladen. Die separate
+und `vendor/` sowie `walm-stream.php` zusammen in den Ordner `/klangtapete/` hochladen. Die separate
 `musik.html` gehört ins Hauptverzeichnis der Website: Sie leitet sofort auf
-`/astrid/index.html` weiter und enthält zusätzlich einen anklickbaren Link.
+`/klangtapete/index.html` weiter und enthält zusätzlich einen anklickbaren Link.
 Der Ordner `tests/` wird für den Betrieb nicht benötigt.
 
 ## Dateien
 
 | Datei | Aufgabe |
 | --- | --- |
-| `index.html` | Seitenstruktur und zugängliche Bedienelemente unter `/astrid/` |
-| `musik.html` | Weiterleitung vom Hauptverzeichnis auf `/astrid/index.html` |
+| `index.html` | Seitenstruktur und zugängliche Bedienelemente unter `/klangtapete/` |
+| `musik.html` | Weiterleitung vom Hauptverzeichnis auf `/klangtapete/index.html` |
 | `musik.css` | Layout, responsive Darstellung und Farbpaletten |
 | `favicon.svg`, `favicon.ico` | Stilisierter dreibandiger RTA als Tab-Symbol |
 | `groups.js` | Reihenfolge, Beschriftungen und Zählertexte der Musikrichtungen |
