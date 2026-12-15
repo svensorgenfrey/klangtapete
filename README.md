@@ -1,0 +1,121 @@
+# Klangtapete
+
+Radioplayer für Klassik, House, Salsa und Jazz. Kein Build-Schritt erforderlich.
+Für die RTA-Analyse von WALM 2 HD wird PHP auf dem Webspace benötigt.
+
+Zum lokalen Starten im Projektordner:
+
+```sh
+python3 -m http.server 8000
+```
+
+Anschließend `http://localhost:8000/index.html` öffnen.
+Für den WALM-Proxy stattdessen einen PHP-Server verwenden: `php -S localhost:8000`.
+
+Auf der Website `index.html`, `musik.css`, alle JavaScript-Dateien im Projektstamm
+und `vendor/` sowie `walm-stream.php` zusammen in den Ordner `/astrid/` hochladen. Die separate
+`musik.html` gehört ins Hauptverzeichnis der Website: Sie leitet sofort auf
+`/astrid/index.html` weiter und enthält zusätzlich einen anklickbaren Link.
+Der Ordner `tests/` wird für den Betrieb nicht benötigt.
+
+## Dateien
+
+| Datei | Aufgabe |
+| --- | --- |
+| `index.html` | Seitenstruktur und zugängliche Bedienelemente unter `/astrid/` |
+| `musik.html` | Weiterleitung vom Hauptverzeichnis auf `/astrid/index.html` |
+| `musik.css` | Layout, responsive Darstellung und Farbpaletten |
+| `groups.js` | Reihenfolge, Beschriftungen und Zählertexte der Musikrichtungen |
+| `stations.js` | Die 130 Sender mit Beschreibungen, Tags und Stream-URLs |
+| `theme.js` | Theme, gespeicherter Start-Tab und Theme-Schalter |
+| `app.js` | Senderkarten, Suche, Tabs und animierte Farbwechsel |
+| `player.js` | Wiedergabestatus, Pause/Stop, Lautstärke, RTA und Ersatzwege |
+| `equalizer.js` | Siebenband-Equalizer, Drehregler, Audiofilter und gespeicherte Pegel |
+| `radio-stream.js` | Direkte MP3-/AAC-Decodierung für WebKit |
+| `walm-stream.php` | Fester WALM-2-Proxy für Audioanalyse über die eigene Website |
+| `vendor/` | Lokal gespeicherter MP3-Decoder und Lizenzhinweise |
+
+`groups.js` und `theme.js` laufen im Kopf des Dokuments, damit das gespeicherte
+Theme vor dem ersten Paint gilt. Die übrigen Skripte laden mit `defer` in der
+angegebenen Reihenfolge und initialisieren sich nach dem Aufbau des Dokuments.
+Klassische Skripte halten die Anwendung ohne Bundler nutzbar.
+
+Beim Wechsel der Musikrichtungen spielt der gewählte Sender weiter. Der
+gemeinsame Player bleibt sichtbar; Pause und Stop funktionieren in jedem Tab.
+Erst die Auswahl eines anderen Senders wechselt die Wiedergabe. Auch eine
+bereits pausierte Wiedergabe bleibt beim Tabwechsel pausiert.
+
+## Equalizer
+
+Unter jedem RTA-Band sitzt ein Drehregler für −6 bis +6 dB in 0,1-dB-Schritten.
+Nach oben/rechts ziehen hebt das Band an, nach unten/links senkt es ab.
+Die Regler sind auch per Pfeiltasten bedienbar; Pos1/Ende wählen −6/+6 dB.
+Ein Doppelklick setzt ein Band auf 0 dB, „Neutral“ setzt alle sieben zurück.
+
+Die Werte werden unter `music-equalizer-v1` im lokalen Browserspeicher abgelegt.
+Beim Laden, vor jeder Wiedergabe und beim Fortsetzen werden sie übernommen;
+Zeigerstellung und dB-Anzeige entsprechen immer den geladenen Werten.
+Bereits gespeicherte Einstellungen aus dem früheren ±3-dB-Bereich behalten
+ihre dB-Werte; die Zeiger nutzen die neue Skala von −135 bis +135 Grad.
+Ein gesperrter Speicher verhindert die Bedienung nicht, erlaubt aber nur Werte
+für die laufende Sitzung. Andere geöffnete Player-Tabs übernehmen Änderungen
+über das `storage`-Ereignis.
+
+Sieben hintereinandergeschaltete Peaking-Filter verwenden die geometrischen
+Mitten und Breiten der angezeigten Frequenzbereiche. RTA und Regler benutzen
+dieselbe Banddefinition. Native Audioelemente und der WebKit-PCM-Decoder führen
+ihr Signal zuerst durch diese Filter und anschließend durch den RTA.
+Bei der Ersatzwiedergabe ohne Web-Audio-Verarbeitung sind die Regler deaktiviert;
+die gespeicherten Werte bleiben erhalten und gelten beim nächsten geeigneten Sender.
+
+Überschreitet ein Band den darstellbaren RTA-Maximalpegel, erscheint sein Balken
+rot. Jede weitere Überschreitung erneuert die Haltezeit von einer Sekunde.
+Erst nach dieser Zeit und bei einem Pegel unter dem Maximum kehrt die normale
+Farbe zurück. Stop oder ein Senderwechsel setzt die Überlaufanzeige zurück.
+
+## Wartung
+
+Sender in `stations.js` bearbeiten. `type` ist `mp3` oder `aac`; `site` ist ein
+optionaler Link zur Senderwebsite. Bei Klassik kennzeichnet `strict: false`
+einen Sender im aufklappbaren Bereich mit Moderation. Suche und Zähler entstehen
+aus diesen Daten. Neue Musikrichtungen benötigen zusätzlich HTML-Panel und Tab,
+einen Eintrag in `groups.js` und eine Farbpalette in `musik.css`.
+
+WALM 2 HD hat zusätzlich `analysisUrl: "walm-stream.php"`. Diese Adresse dient
+der Wiedergabe mit RTA; `url` bleibt die ursprüngliche Senderadresse für den
+Ersatzweg ohne Analyse. Der Proxy stellt den MP3-Stream über dieselbe Website
+bereit, weil der ursprüngliche Host im Player wegen fehlender CORS-Freigabe
+von der direkten Analyse ausgenommen ist. Es wird nur der feste WALM-2-Stream
+weitergereicht, ohne Audiodateien auf dem Server zu speichern.
+
+PHP benötigt entweder cURL oder aktiviertes `allow_url_fopen` mit HTTPS-Support.
+Ausgehende HTTPS-Verbindungen zu `icecast.walmradio.com:8443` müssen möglich sein.
+Wenn der Proxy fehlt oder fehlschlägt, verwendet der Player automatisch wieder
+die ursprüngliche Adresse. Dann bleibt der Ton verfügbar, der RTA aber ohne Pegel.
+Der Proxy benötigt während der Wiedergabe eine laufende PHP-Verbindung pro Hörer.
+
+`equalizer.js` lädt vor `player.js` und stellt dessen Filtereingang bereit.
+`player.js` stellt der Oberfläche nur `RadioPlayer.toggle(card)` und
+`RadioPlayer.stop()` bereit. AudioContext und Wiedergabestatus bleiben intern.
+Die WebKit-Ersatzwiedergabe und ihre Grenzen sind in [vendor/README.md](vendor/README.md)
+beschrieben. Browsertests stehen unter [tests/README.md](tests/README.md).
+
+## Bereinigung
+
+- Ungenutzte Styles für `.site-nav`, `.crosslink` und zusätzliche Footer-Absätze
+  entfernt; wirkungslose Verweise auf das undefinierte `--shadow` entfernt.
+- Identische Steuerfarben zusammengefasst; ungenutztes `--player-ink-soft` und
+  unnötige CSS-Weiterleitungen entfernt.
+- Doppelte Theme-Initialisierung durch gemeinsame Funktionen ersetzt; die
+  Gruppenreihenfolge stammt nun an beiden Stellen aus `groups.js`.
+- Ungelesene Metadaten `title` und den nur geschriebenen Player-Gruppenstatus
+  entfernt. Die zugehörigen Überschriften bleiben im HTML.
+- Lautstärke, Freigabe der Audioressourcen, Ersatzwiedergabe und Fehlermeldungen
+  vereinheitlicht. Ein einzelner Log-Aufruf ersetzt einen reinen Wrapper.
+- Das vorhandene Stop-Symbol in Senderkarten tatsächlich eingebunden; zuvor
+  wurde sein Code nie aufgerufen und beim Abspielen verschwand das Play-Symbol.
+
+Sender und ursprüngliche Stream-URLs wurden bei der Aufteilung nicht verändert.
+Die verschiedenen Audiowege und die wiederholten `resume()`-Versuche sind
+weiterhin erforderlich: Sie behandeln CORS-Einschränkungen, WebKit und
+unterbrochene Audiokontexte.

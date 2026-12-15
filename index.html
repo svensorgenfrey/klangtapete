@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="de" data-group="klassik">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Klangtapete</title>
+  <meta name="description" content="Eine Seite, vier Senderlisten: Klassik, House, Salsa &amp; Bossa Nova und Jazz als Tabs – mit kurzer Beschreibung und Play-/Stop-Button." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f1c18'/%3E%3Cpath d='M19 7v12.2a3.6 3.6 0 1 1-2-3.2V10l-6 1.4v9.6a3.6 3.6 0 1 1-2-3.2V9.2z' fill='%23d9a86c'/%3E%3C/svg%3E" />
+  <!-- Theme und aktiven Tab vor dem ersten Paint anwenden. -->
+  <script src="groups.js"></script>
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="musik.css?v=20261215-eq6" />
+  <script src="stations.js?v=20261215-walm" defer></script>
+  <script src="radio-stream.js" defer></script>
+  <script src="equalizer.js?v=20261215-eq6" defer></script>
+  <script src="player.js?v=20261215-eq6" defer></script>
+  <script src="app.js?v=20261215-tabs" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#tabs">Zur Tab-Leiste springen</a>
+
+  <header class="masthead">
+    <div class="masthead__row">
+      <h1>Klangtapete</h1>
+      <div class="theme-switch" id="theme-switch" role="group" aria-label="Anzeigemodus">
+        <button type="button" class="theme-switch__btn" id="theme-light"
+                data-mode="light" aria-label="Heller Modus" aria-pressed="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8" />
+            <g stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+              <path d="M12 2.6v2.2" /><path d="M12 19.2v2.2" />
+              <path d="M2.6 12h2.2" /><path d="M19.2 12h2.2" />
+              <path d="M5.3 5.3l1.6 1.6" /><path d="M17.1 17.1l1.6 1.6" />
+              <path d="M18.7 5.3l-1.6 1.6" /><path d="M6.9 17.1l-1.6 1.6" />
+            </g>
+          </svg>
+        </button>
+        <button type="button" class="theme-switch__btn" id="theme-dark"
+                data-mode="dark" aria-label="Dunkler Modus" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M20 14.2A7.6 7.6 0 1 1 9.8 4 6 6 0 0 0 20 14.2z" fill="currentColor" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="tabs" id="tabs" role="tablist" aria-label="Musikrichtung">
+    <button type="button" class="tab" role="tab" id="tab-klassik" aria-controls="panel-klassik" aria-selected="true"  tabindex="0">Klassik</button>
+    <button type="button" class="tab" role="tab" id="tab-house"   aria-controls="panel-house"   aria-selected="false" tabindex="-1">House</button>
+    <button type="button" class="tab" role="tab" id="tab-salsa"   aria-controls="panel-salsa"   aria-selected="false" tabindex="-1">Salsa</button>
+    <button type="button" class="tab" role="tab" id="tab-jazz"    aria-controls="panel-jazz"    aria-selected="false" tabindex="-1">Jazz</button>
+  </div>
+
+  <main>
+    <section class="tabpanel" role="tabpanel" id="panel-klassik" aria-labelledby="tab-klassik" tabindex="0">
+      <h2 class="sr-only">Sender ohne Sprechbeiträge</h2>
+      <div class="toolbar" aria-label="Klassik-Sender suchen">
+        <div class="search">
+          <svg class="search__icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8" />
+            <path d="m16 16 4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+          <label class="sr-only" for="q-klassik">Sender suchen</label>
+          <input id="q-klassik" type="search" placeholder="Sender, Land oder Stichwort suchen …" autocomplete="off" />
+        </div>
+      </div>
+      <p class="panel-count" data-count></p>
+      <div class="stations" data-grid aria-live="polite"></div>
+      <p class="empty" data-empty hidden>
+        Kein Sender passt zu deiner Suche. <button type="button" class="linklike" data-reset>Suche zurücksetzen</button>
+      </p>
+      <details class="more" data-more hidden>
+        <summary>
+          <span>Klassik-Sender mit Moderation und Nachrichten</span>
+          <span class="more__hint" data-more-count></span>
+        </summary>
+        <p class="more__note">Diese bekannten Sender spielen ebenfalls viel Klassik, unterbrechen das Programm aber mit Moderation, Nachrichten oder Werbung. Nur zur Vollständigkeit – nicht Teil der strikten Auswahl oben.</p>
+        <div class="stations stations--secondary" data-grid-secondary></div>
+      </details>
+    </section>
+
+    <section class="tabpanel" role="tabpanel" id="panel-house" aria-labelledby="tab-house" tabindex="0" hidden>
+      <h2 class="sr-only">House-Sender ohne Moderation</h2>
+      <div class="toolbar" aria-label="House-Sender suchen">
+        <div class="search">
+          <svg class="search__icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8" />
+            <path d="m16 16 4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+          <label class="sr-only" for="q-house">Sender suchen</label>
+          <input id="q-house" type="search" placeholder="Sender, Land oder Stichwort suchen …" autocomplete="off" />
+        </div>
+      </div>
+      <p class="panel-count" data-count></p>
+      <div class="stations" data-grid aria-live="polite"></div>
+      <p class="empty" data-empty hidden>
+        Kein Sender passt zu deiner Suche. <button type="button" class="linklike" data-reset>Suche zurücksetzen</button>
+      </p>
+    </section>
+
+    <section class="tabpanel" role="tabpanel" id="panel-salsa" aria-labelledby="tab-salsa" tabindex="0" hidden>
+      <h2 class="sr-only">Latin-Sender ohne Moderation</h2>
+      <div class="toolbar" aria-label="Salsa-Sender suchen">
+        <div class="search">
+          <svg class="search__icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8" />
+            <path d="m16 16 4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+          <label class="sr-only" for="q-salsa">Sender suchen</label>
+          <input id="q-salsa" type="search" placeholder="Sender, Land oder Stichwort suchen …" autocomplete="off" />
+        </div>
+      </div>
+      <p class="panel-count" data-count></p>
+      <div class="stations" data-grid aria-live="polite"></div>
+      <p class="empty" data-empty hidden>
+        Kein Sender passt zu deiner Suche. <button type="button" class="linklike" data-reset>Suche zurücksetzen</button>
+      </p>
+    </section>
+
+    <section class="tabpanel" role="tabpanel" id="panel-jazz" aria-labelledby="tab-jazz" tabindex="0" hidden>
+      <h2 class="sr-only">Jazz-Sender ohne Moderation</h2>
+      <div class="toolbar" aria-label="Jazz-Sender suchen">
+        <div class="search">
+          <svg class="search__icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8" />
+            <path d="m16 16 4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+          <label class="sr-only" for="q-jazz">Sender suchen</label>
+          <input id="q-jazz" type="search" placeholder="Sender, Land oder Stichwort suchen …" autocomplete="off" />
+        </div>
+      </div>
+      <p class="panel-count" data-count></p>
+      <div class="stations" data-grid aria-live="polite"></div>
+      <p class="empty" data-empty hidden>
+        Kein Sender passt zu deiner Suche. <button type="button" class="linklike" data-reset>Suche zurücksetzen</button>
+      </p>
+    </section>
+  </main>
+
+  <footer class="colophon">
+    <p>
+      Sven wünscht dir eine beschwingte Zeit.
+    </p>
+  </footer>
+
+  <div class="player" id="player" hidden>
+    <div class="player__now">
+      <div class="player__text">
+        <p class="player__name" id="player-name"></p>
+      </div>
+    </div>
+    <div class="player__controls">
+      <label class="volume">
+        <span class="sr-only">Lautstärke</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18">
+          <path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" />
+          <path d="M16.5 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+        </svg>
+        <input type="range" id="volume" min="0" max="1" step="0.02" value="0.8" aria-label="Lautstärke" />
+      </label>
+      <button type="button" class="btn-pause" id="pause" aria-pressed="false" aria-label="Pausieren">
+        <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5.5" width="3.6" height="13" rx="1" fill="currentColor" /><rect x="13.4" y="5.5" width="3.6" height="13" rx="1" fill="currentColor" /></svg>
+        <svg class="icon-resume" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" /></svg>
+      </button>
+      <button type="button" class="btn-stop" id="stop" aria-label="Stop">
+        <svg viewBox="0 0 24 24" aria-hidden="true" width="16" height="16"><rect x="6.5" y="6.5" width="11" height="11" rx="1.5" fill="currentColor" /></svg>
+      </button>
+    </div>
+    <div class="eq-toolbar">
+      <span>Equalizer <span class="eq-toolbar__range">−6 bis +6 dB</span></span>
+      <button type="button" class="eq-reset" id="eq-reset" aria-label="Alle Frequenzbänder auf 0 Dezibel zurücksetzen">Neutral</button>
+    </div>
+    <div class="rta" id="rta" role="group" aria-label="Siebenband-Equalizer"></div>
+    <p class="eq-note" id="eq-note" role="status" hidden>Klangregler für diesen Sender nicht verfügbar.</p>
+  </div>
+
+  <template id="eq-band-template">
+    <div class="eq-band">
+      <div class="rta__band" aria-hidden="true"><span class="rta__fill"></span></div>
+      <span class="eq-band__label" aria-hidden="true"><span class="eq-band__frequency"></span><span class="eq-band__unit"></span></span>
+      <label class="eq-knob" title="Nach oben oder rechts ziehen zum Anheben; nach unten oder links zum Absenken. Doppelklick: 0 dB.">
+        <input class="eq-knob__input" type="range" min="-6" max="6" step="0.1" value="0" />
+        <span class="eq-knob__face" aria-hidden="true"><span class="eq-knob__indicator"></span></span>
+        <span class="eq-knob__drag" aria-hidden="true"></span>
+      </label>
+      <output class="eq-band__value" aria-hidden="true">0,0 dB</output>
+    </div>
+  </template>
+
+  <div class="sr-only" role="status" aria-live="polite" id="announcer"></div>
+
+  <div class="color-measurer" id="color-measurer" aria-hidden="true"></div>
+</body>
+</html>
