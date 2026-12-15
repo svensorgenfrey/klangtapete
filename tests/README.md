@@ -62,10 +62,13 @@ samt Erneuerung sowie getrennten Bandstatus, Pause und Stop.
 `stations-browser.cjs` prüft die tatsächlichen IndexedDB-Datensätze, Anlegen,
 Bearbeiten, Genrewechsel und Löschen einschließlich Abbrechen. Es testet die
 Wiedergabe beim Bearbeiten, JSON-Download/-Import, ungültige Dateien, leere
-Listen nach Reload, Wiederherstellung der 130 Voreinstellungen, parallele
+Listen nach Reload, Wiederherstellung der 131 Voreinstellungen, parallele
 Änderungen in zwei Tabs, Schreibfehler und den Fall gesperrter IndexedDB.
 Die übrigen Tests warten auf `data-stations-ready="true"`, bevor sie Sender
 verwenden, da die Listen nun asynchron aus IndexedDB geladen werden.
+Der Upgrade-Test von Datenbankversion 1 auf 2 prüft WFMU am Ende der House-Liste,
+erhaltene eigene Sender, leere Genres, vorhandene WFMU-Einträge ohne Duplikate
+und dauerhaftes Entfernen nach der einmaligen Ergänzung.
 
 ## ICY-Metadaten
 

@@ -124,9 +124,30 @@
     try {
       db = await new Promise(function (resolve, reject) {
         var settled = false;
-        var request = indexedDB.open("klangtapete", 1);
+        var request = indexedDB.open("klangtapete", 2);
         var timeout = setTimeout(function () { settled = true; reject(new Error("IndexedDB antwortet nicht.")); }, 5000);
-        request.onupgradeneeded = function () { request.result.createObjectStore("stationLists", { keyPath: "genre" }); };
+        request.onupgradeneeded = function (event) {
+          if (event.oldVersion === 0) {
+            request.result.createObjectStore("stationLists", { keyPath: "genre" });
+          } else if (event.oldVersion < 2) {
+            // WFMU einmalig ergänzen, ohne gespeicherte Senderlisten zu ersetzen.
+            var store = request.transaction.objectStore("stationLists");
+            var records = store.getAll();
+            records.onsuccess = function () {
+              var house = records.result.find(function (record) { return record.genre === "house"; });
+              var wfmu = seededDefaults.house.find(function (item) { return item.id === "seed-house-wfmu"; });
+              var idExists = records.result.some(function (record) {
+                return record.stations.some(function (item) { return item.id === wfmu.id; });
+              });
+              if (house && !idExists && !house.stations.some(function (item) {
+                return item.url === wfmu.url || item.name.trim().toLowerCase() === "wfmu";
+              })) {
+                house.stations.push(clone(wfmu));
+                store.put(house);
+              }
+            };
+          }
+        };
         request.onsuccess = function () {
           if (settled) { request.result.close(); return; }
           settled = true; clearTimeout(timeout); resolve(request.result);

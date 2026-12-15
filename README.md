@@ -28,7 +28,7 @@ Der Ordner `tests/` wird für den Betrieb nicht benötigt.
 | `musik.css` | Layout, responsive Darstellung und Farbpaletten |
 | `favicon.svg`, `favicon.ico` | Stilisierter dreibandiger RTA als Tab-Symbol |
 | `groups.js` | Reihenfolge, Beschriftungen und Zählertexte der Musikrichtungen |
-| `stations.js` | Die 130 Sender mit Beschreibungen, Tags und Stream-URLs |
+| `stations.js` | Die 131 Sender mit Beschreibungen, Tags und Stream-URLs |
 | `station-store.js` | IndexedDB, Initiallisten, validierte und atomare Änderungen |
 | `station-manager.js` | Senderformular, Importmenü, JSON-Export und Wiederherstellung |
 | `theme.js` | Theme, gespeicherter Start-Tab und Theme-Schalter |
@@ -55,18 +55,24 @@ Audioformat, Land, Website, Stichwörter und Beschreibung ändern. Im selben
 Dialog kann der Sender nach Bestätigung gelöscht werden. Ein geändertes Genre
 verschiebt den Sender in den entsprechenden Tab.
 
-Die Listen liegen in IndexedDB: Datenbank `klangtapete`, Version 1, Object Store
-`stationLists`, je ein Datensatz pro Genre. Die 130 Einträge aus `stations.js`
+Die Listen liegen in IndexedDB: Datenbank `klangtapete`, Version 2, Object Store
+`stationLists`, je ein Datensatz pro Genre. Die 131 Einträge aus `stations.js`
 initialisieren einen neuen Browser; später zählen die gespeicherten Listen.
 Auch absichtlich leere Listen bleiben nach einem Neustart leer. Jede Änderung
 wird erst nach Abschluss der Schreibtransaktion angezeigt. Bei gesperrtem
 IndexedDB bleibt eine Sitzungsliste nutzbar und ein Hinweis auf die fehlende
 dauerhafte Speicherung sichtbar. Änderungen in anderen Tabs werden synchronisiert.
 
+WFMU steht als letzter voreingestellter Sender im House-Tab. Beim einmaligen
+Upgrade von Datenbankversion 1 auf 2 wird er auch bestehenden House-Listen
+angehängt; vorhandene WFMU-Einträge und eigene Änderungen bleiben erhalten.
+Wer WFMU anschließend entfernt, bekommt ihn beim Neuladen nicht erneut hinzugefügt.
+Der WFMU-Stream beschränkt die CORS-Freigabe; er spielt über den Ersatzweg ohne RTA/EQ.
+
 „Sender exportieren“ sichert alle vier Genres in `klangtapete-sender.json`.
 Das Menü „Sender importieren“ bietet „JSON-Datei auswählen“ und „Voreingestellte
 Sender wiederherstellen“. Vor dem Ersetzen werden die importierten Anzahlen
-bzw. die Wiederherstellung aller 130 ursprünglichen Sender bestätigt. Beide
+bzw. die Wiederherstellung aller 131 ursprünglichen Sender bestätigt. Beide
 Vorgänge ersetzen die Listen gemeinsam in einer Transaktion und behalten die
 Equalizereinstellungen. Ungültige Dateien verändern keine gespeicherten Daten.
 

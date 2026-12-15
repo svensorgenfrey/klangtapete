@@ -163,7 +163,7 @@
   $("station-import-json").addEventListener("click", function () { $("station-import-file").click(); });
   $("station-import-cancel").addEventListener("click", function () { $("station-import-menu").close(); });
   $("station-restore-defaults").addEventListener("click", async function () {
-    if (!await confirm("Voreingestellte Sender wiederherstellen?", "Alle vier lokalen Senderlisten werden durch die ursprünglichen 130 Sender ersetzt. Eigene Änderungen gehen dabei verloren. Deine Equalizereinstellungen bleiben erhalten.", "Wiederherstellen")) return;
+    if (!await confirm("Voreingestellte Sender wiederherstellen?", "Alle vier lokalen Senderlisten werden durch die voreingestellten Sender ersetzt. Eigene Änderungen gehen dabei verloren. Deine Equalizereinstellungen bleiben erhalten.", "Wiederherstellen")) return;
     $("station-restore-defaults").disabled = true;
     try {
       await store.restoreDefaults();
