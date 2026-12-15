@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <title>Klangtapete – dreibandiger RTA</title>
+  <rect width="32" height="32" rx="8" fill="#1f1c18"/>
+  <g fill="#39352f">
+    <rect x="6" y="6" width="4" height="20" rx="1.5"/>
+    <rect x="14" y="6" width="4" height="20" rx="1.5"/>
+    <rect x="22" y="6" width="4" height="20" rx="1.5"/>
+  </g>
+  <rect x="6" y="17" width="4" height="9" rx="1.5" fill="#b9864a"/>
+  <rect x="14" y="6" width="4" height="20" rx="1.5" fill="#e6bd88"/>
+  <rect x="22" y="12" width="4" height="14" rx="1.5" fill="#d9a86c"/>
+</svg>
