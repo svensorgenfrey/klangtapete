@@ -6,7 +6,12 @@
   var db = null;
   var lists;
   var seededDefaults;
-  var channel = typeof BroadcastChannel === "function" ? new BroadcastChannel("klangtapete-stations") : null;
+  var channel = null;
+  // Firefox kann die API anbieten und den Zugriff bei gesperrtem Speicher ablehnen.
+  // Die optionale Synchronisation darf den Start der Senderlisten nicht verhindern.
+  try {
+    if (typeof BroadcastChannel === "function") channel = new BroadcastChannel("klangtapete-stations");
+  } catch (err) {}
 
   function clone(value) { return JSON.parse(JSON.stringify(value)); }
   function id() {
@@ -35,19 +40,27 @@
       id: text(value.id || fallbackId || id(), "Sender-ID", 100, true),
       name: text(value.name, "Sendername", 150, true),
       country: text(value.country, "Land", 100, false),
+      region: text(value.region, "Region", 100, false),
+      language: text(value.language, "Sprache", 150, false),
+      verification: text(value.verification, "Prüfstatus", 200, false),
       note: text(value.note, "Beschreibung", 2000, false),
       url: url(value.url, "Stream-Adresse", false),
       type: value.type,
       strict: value.strict !== false,
       tags: []
     };
-    if (["mp3", "aac"].indexOf(result.type) === -1) throw new Error("Audioformat muss MP3 oder AAC sein.");
+    if (["mp3", "aac", "hls", "playlist"].indexOf(result.type) === -1) throw new Error("Audioformat muss MP3, AAC, HLS oder M3U-Playlist sein.");
     if (value.strict != null && typeof value.strict !== "boolean") throw new Error("Die Moderationsangabe muss true oder false sein.");
     if (value.tags != null) {
       if (!Array.isArray(value.tags) || value.tags.length > 20) throw new Error("Höchstens 20 Stichwörter je Sender verwenden.");
       result.tags = value.tags.map(function (tag) { return text(tag, "Stichwort", 60, true); });
     }
     if (value.site) result.site = url(value.site, "Website", true);
+    if (value.source) {
+      result.source = text(value.source, "Quellen", 8192, true).split(/\s*\|\s*/).map(function (source) {
+        return url(source, "Quelle", false);
+      }).join(" | ");
+    }
     if (value.analysisUrl) {
       result.analysisUrl = value.analysisUrl === "walm-stream.php" ? value.analysisUrl : url(value.analysisUrl, "Analyse-Adresse", false);
     }
@@ -56,7 +69,7 @@
   function validate(source, seeded) {
     if (!source || typeof source !== "object" || Array.isArray(source) || Object.keys(source).length !== GENRES.length ||
         GENRES.some(function (genre) { return !Object.prototype.hasOwnProperty.call(source, genre); })) {
-      throw new Error("Die Datei muss Listen für Klassik, House, Salsa und Jazz enthalten.");
+      throw new Error("Die Datei muss Listen für " + GENRES.map(function (genre) { return window.GROUPS_META[genre].label; }).join(", ") + " enthalten.");
     }
     var result = {}, ids = new Set(), count = 0;
     GENRES.forEach(function (genre) {
@@ -111,7 +124,9 @@
   async function mutate(change) {
     var value = await transaction(change);
     publish(value);
-    if (channel && db) channel.postMessage("changed");
+    if (channel && db) {
+      try { channel.postMessage("changed"); } catch (err) { /* Lokale Speicherung war bereits erfolgreich. */ }
+    }
     return clone(value);
   }
   async function reload() {
@@ -153,6 +168,37 @@
       tx.onerror = function () { /* onabort liefert den endgültigen Fehler. */ };
     });
   }
+  function removeUnavailableOnce() {
+    var updateId = "remove-unavailable-20261216-nahost";
+    var removedUrls = ["https://stream.chillhouse-live.com/live", "https://stream.zeno.fm/v3ddfda0cf9uv", "https://s1.cdn1.iranseda.ir/liveedge/radio-avaa/playlist.m3u8"];
+    return new Promise(function (resolve, reject) {
+      var tx = db.transaction(["stationLists", "defaultUpdates"], "readwrite");
+      var updates = tx.objectStore("defaultUpdates");
+      var store = tx.objectStore("stationLists");
+      var applied = updates.get(updateId), failure;
+      applied.onsuccess = function () {
+        if (applied.result) return;
+        var records = store.getAll();
+        records.onsuccess = function () {
+          try {
+            records.result.forEach(function (record) {
+              var filtered = record.stations.filter(function (station) {
+                return removedUrls.indexOf(station.url) === -1;
+              });
+              if (filtered.length !== record.stations.length) {
+                store.put({ genre: record.genre, stations: filtered });
+              }
+            });
+            // Nur einmal bereinigen; vom Nutzer reparierte URLs bleiben erhalten.
+            updates.put({ id: updateId });
+          } catch (err) { failure = err; tx.abort(); }
+        };
+      };
+      tx.oncomplete = function () { resolve(); };
+      tx.onabort = function () { reject(failure || tx.error || new Error("Nicht erreichbare Sender konnten nicht entfernt werden.")); };
+      tx.onerror = function () { /* onabort liefert den endgültigen Fehler. */ };
+    });
+  }
   async function initialize() {
     seededDefaults = validate(defaults, true);
     lists = clone(seededDefaults);
@@ -179,6 +225,7 @@
       // Vorhandene (auch leere) Listen erhalten; nur fehlende Genres initialisieren.
       lists = await transaction(function (current) { return current; });
       await addWFMUOnce();
+      await removeUnavailableOnce();
       lists = await transaction();
     } catch (err) {
       if (db) db.close();
@@ -207,6 +254,9 @@
         var next = Object.assign({}, value, { id: existingId || id() });
         delete next.analysisUrl;
         if (old && old.url === next.url && old.analysisUrl) next.analysisUrl = old.analysisUrl;
+        if (old && old.url === next.url) {
+          ["source", "verification"].forEach(function (field) { if (old[field]) next[field] = old[field]; });
+        }
         var item = station(next);
         // Beim Bearbeiten im selben Genre die bisherige Position beibehalten.
         if (previousIndex >= 0) current[genre].splice(Math.min(previousIndex, current[genre].length), 0, item);
@@ -225,6 +275,18 @@
       var value;
       try { value = JSON.parse(raw); } catch (err) { throw new Error("Die Datei enthält kein gültiges JSON."); }
       if (!value || value.format !== "klangtapete-stations" || value.version !== 1) throw new Error("Keine unterstützte Klangtapete-Senderdatei (Version 1).");
+      // Ältere Sicherungen behalten regionale Listen, die sie noch nicht enthalten.
+      var genres = value.genres;
+      if (genres && typeof genres === "object" && !Array.isArray(genres) &&
+          Object.keys(genres).every(function (genre) { return GENRES.indexOf(genre) !== -1; }) &&
+          ["klassik", "house", "salsa", "jazz"].every(function (genre) {
+            return Object.prototype.hasOwnProperty.call(genres, genre);
+          })) {
+        value.genres = Object.assign({}, genres);
+        GENRES.forEach(function (genre) {
+          if (!Object.prototype.hasOwnProperty.call(genres, genre)) value.genres[genre] = clone(lists[genre]);
+        });
+      }
       return validate(value.genres);
     },
     replace: function (value) {

@@ -19,7 +19,7 @@ async function run() {
     assert.equal(await page.locator('html').getAttribute('data-group'), 'jazz');
     assert.equal(await page.locator('html').getAttribute('data-effective-theme'), 'dark');
     assert.equal(await page.locator('#theme-dark').getAttribute('aria-pressed'), 'true');
-    assert.equal(await page.locator('.card').count(), 131);
+    assert.equal(await page.locator('.card').count(), 391);
     assert.equal(await page.locator('#panel-jazz').isVisible(), true);
 
     // Senderaktionen liegen im Drei-Punkte-Menü neben dem Theme-Schalter.
@@ -65,13 +65,15 @@ async function run() {
     assert.equal(await page.locator('#panel-jazz [data-empty]').isHidden(), true);
 
     await page.locator('#q-jazz').fill('Piano');
-    await page.locator('#tab-klassik').click();
-    await page.locator('#tab-jazz').click();
+    await page.locator('#category-select').selectOption('klassik');
+    await page.locator('#category-select').selectOption('jazz');
     assert.equal(await page.locator('#q-jazz').inputValue(), 'Piano');
     assert.equal(await page.locator('#panel-jazz .card:visible').count() > 0, true);
-    await page.locator('#tab-jazz').press('ArrowRight');
-    assert.equal(await page.locator('#tab-klassik').getAttribute('aria-selected'), 'true');
-    assert.equal(await page.locator('#tab-klassik').evaluate(element => element === document.activeElement), true);
+    await page.locator('#category-select').focus();
+    await page.locator('#category-select').press('Home');
+    await page.locator('#category-select').press('Enter');
+    assert.equal(await page.locator('#category-select').inputValue(), 'klassik');
+    assert.equal(await page.locator('#category-select').evaluate(element => element === document.activeElement), true);
 
     // Theme, Tastatursteuerung und gespeicherte Auswahl.
     await page.locator('#theme-light').click();
@@ -98,15 +100,17 @@ async function run() {
     await page.waitForFunction(() => document.documentElement.dataset.group === 'salsa');
     assert.equal(await page.locator('html').getAttribute('data-group'), 'salsa');
 
-    // Alle Paletten in beiden Themes auf Desktop und schmalem Bildschirm.
+    // Gemeinsame Material-Oberflächen und unterschiedliche Sendernamen in Hell/Dunkel.
     // Optional pixelgenauer Vergleich gegen die HTML-Datei vor der Änderung.
     const visualContext = await browser.newContext({ reducedMotion: 'reduce' });
     const visual = await visualContext.newPage();
-    for (const width of [1280, 390]) {
+    for (const width of [1280, 390, 320]) {
       await visual.setViewportSize({ width, height: 900 });
       for (const theme of ['light', 'dark']) {
         await visual.emulateMedia({ colorScheme: theme });
-        for (const group of ['klassik', 'house', 'salsa', 'jazz']) {
+        let sharedSurfaces;
+        const nameColors = new Set();
+        for (const group of ['klassik', 'house', 'salsa', 'jazz', 'afrika', 'lateinamerika', 'indien', 'nahost']) {
           let baseline;
           if (process.env.BASELINE_HTML) {
             await visual.goto(server.base + '/before#' + group);
@@ -116,6 +120,23 @@ async function run() {
           await visual.waitForFunction(() => document.documentElement.dataset.stationsReady === "true");
           assert.equal(await visual.locator('#panel-' + group).isVisible(), true);
           assert.equal(await visual.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+          const styles = await visual.evaluate(group => {
+            const panel = document.getElementById('panel-' + group);
+            return {
+              body: getComputedStyle(document.body).backgroundColor,
+              card: getComputedStyle(panel.querySelector('.card')).backgroundColor,
+              play: getComputedStyle(panel.querySelector('.btn-play')).backgroundColor,
+              name: getComputedStyle(panel.querySelector('.card__name')).color,
+              heading: getComputedStyle(panel.querySelector('.panel-heading')).color,
+              tab: getComputedStyle(document.getElementById('category-select')).color
+            };
+          }, group);
+          const surfaces = [styles.body, styles.card, styles.play];
+          if (sharedSurfaces) assert.deepEqual(surfaces, sharedSurfaces, 'Tabwechsel darf die Oberflächen nicht umfärben');
+          sharedSurfaces = surfaces;
+          nameColors.add(styles.name);
+          assert.equal(styles.heading, styles.name);
+          assert.equal(styles.tab, styles.name);
           if (baseline) {
             const current = await visual.screenshot();
             // Zweistufig prüfen: meist sind die PNGs identisch. Bei Abweichung
@@ -146,6 +167,7 @@ async function run() {
             }
           }
         }
+        assert.equal(nameColors.size, 8, 'Jede Kategorie braucht eine eigene Sendernamenfarbe');
       }
     }
     await visualContext.close();

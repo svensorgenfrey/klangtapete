@@ -17,5 +17,27 @@ window.GROUPS_META = {
   jazz: {
     label: "Jazz",
     counter: "single"
+  },
+  afrika: {
+    label: "Afrika",
+    counter: "single",
+    regions: ["Westafrika", "Zentralafrika", "Ostafrika", "Südliches Afrika", "Nordafrika"]
+  },
+  lateinamerika: {
+    label: "Lateinamerika",
+    counter: "single",
+    regions: ["Mexiko", "Mittelamerika", "Südamerika", "Karibik (ergänzend)"]
+  },
+  indien: {
+    label: "Indien",
+    counter: "single",
+    count_label: "Sender",
+    regions: ["Indien", "Pakistan", "Bangladesch"]
+  },
+  nahost: {
+    label: "Marokko bis Pakistan",
+    counter: "single",
+    count_label: "Sender",
+    regions: ["Maghreb", "Niltal", "Levante", "Irak", "Arabische Halbinsel und Golf", "Türkei", "Iran"]
   }
 };
