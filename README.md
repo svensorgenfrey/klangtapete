@@ -12,6 +12,12 @@ und Smartphone, ohne Anmeldung und ohne Build-Schritt.
 ## Sender finden und verwalten
 
 - Das Suchfeld unter dem Seitentitel findet Sender nach Name, Herkunft oder Stichwort in allen Kategorien und zeigt die Treffer nach Kategorie gruppiert. Über das Pull-down-Menü darunter zwischen den acht Kategorien wechseln.
+- Mit dem Stern über dem Bearbeiten-Symbol einen Sender als Favoriten
+  markieren oder die Markierung entfernen. Ein ausgefüllter Stern zeigt einen
+  Favoriten an.
+- Der Stern links neben dem Würfel schaltet zwischen der normalen Senderauswahl
+  und den Favoriten aus allen Kategorien um. In der Favoritenansicht verwenden
+  Suche und Zufallswiedergabe nur die markierten Sender.
 - Im Afrika-Tab 45 Sender aus der CSV entdecken, gegliedert nach Westafrika,
   Zentralafrika, Ostafrika und Südlichem Afrika. Herkunft und Musikprofil stehen
   auf den Karten; Regionen und Sprachen lassen sich ebenfalls durchsuchen.
@@ -83,6 +89,9 @@ der Einschränkungen einzelner HTTP-Streams auf HTTPS-Seiten.
 Die Senderlisten gehören zum jeweiligen Browser und zur Website-Adresse.
 Ein anderer Browser oder ein anderes Gerät hat eine eigene Liste. Ein
 JSON-Export dient als Sicherung und zum Übertragen auf andere Geräte.
+Der Favoritenstatus wird mit dem Sender in IndexedDB gespeichert und beim
+JSON-Export und -Import übernommen. Bei älteren Sicherungen ohne
+Favoritenfeld sind die betreffenden Sender zunächst unmarkiert.
 Beim Wiederherstellen der Voreinstellungen werden eigene Listen ersetzt;
 der Player fragt vorher nach einer Bestätigung.
 

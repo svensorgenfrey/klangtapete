@@ -10,20 +10,20 @@
   <!-- Theme und aktiven Tab vor dem ersten Paint anwenden. -->
   <script src="groups.js?v=20261217-nahost-label"></script>
   <script src="theme.js?v=20261216-material-afrika2"></script>
-  <link rel="stylesheet" href="musik.css?v=20261217-random-play" />
+  <link rel="stylesheet" href="musik.css?v=20261217-favoriten" />
   <script src="stations.js?v=20261217-direktstreams" defer></script>
-  <script src="station-store.js?v=20261217-direktstreams" defer></script>
+  <script src="station-store.js?v=20261217-favoriten" defer></script>
   <script src="radio-stream.js?v=20261217-hls-pcm" defer></script>
   <script src="playlist-stream.js?v=20261217-hls-pcm" defer></script>
   <script src="equalizer.js?v=20261215-eq10" defer></script>
   <script src="stream-metadata.js?v=20261215-titles" defer></script>
-  <script src="player.js?v=20261217-random-play" defer></script>
-  <script src="app.js?v=20261217-random-play" defer></script>
+  <script src="player.js?v=20261217-favoriten" defer></script>
+  <script src="app.js?v=20261217-favoriten" defer></script>
   <script src="station-manager.js?v=20261217-global-search" defer></script>
   <script src="statistik.js" defer></script>
 </head>
 <body>
-  <a class="skip-link" href="#category-select">Zur Senderauswahl springen</a>
+  <a class="skip-link" href="#station-search">Zur Senderauswahl springen</a>
 
   <header class="masthead">
     <div class="masthead__row">
@@ -32,6 +32,11 @@
         <div><h1>Klangtapete</h1></div>
       </div>
       <div class="masthead__actions">
+        <button id="favorites-toggle" class="favorites-toggle" type="button" aria-label="Favoriten anzeigen" aria-pressed="false" aria-controls="search-results" title="Favoriten anzeigen" disabled>
+          <svg width="24" height="24" viewBox="0 0 24 24" class="favorite-icon" aria-hidden="true" focusable="false">
+            <path id="favorite-star" d="m12 2.8 2.8 5.8 6.4.9-4.6 4.5 1.1 6.4-5.7-3-5.7 3 1.1-6.4-4.6-4.5 6.4-.9z" />
+          </svg>
+        </button>
         <button id="random-play" class="random-play" type="button" aria-label="Zufälligen Sender abspielen" title="Zufälligen Sender abspielen" disabled>
           <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <rect x="3.5" y="3.5" width="17" height="17" rx="3.5" fill="none" stroke="currentColor" stroke-width="1.7" />
@@ -82,7 +87,7 @@
         <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8" />
         <path d="m16 16 4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
       </svg>
-      <label class="sr-only" for="station-search">Alle Sender durchsuchen</label>
+      <label class="sr-only" id="search-label" for="station-search">Alle Sender durchsuchen</label>
       <input id="station-search" type="search" placeholder="Alle Sender durchsuchen …" autocomplete="off" />
       <button id="search-clear" class="search__clear" type="button" aria-label="Suche löschen" hidden>
         <svg viewBox="0 0 24 24" aria-hidden="true">

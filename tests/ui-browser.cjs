@@ -34,7 +34,8 @@ async function run() {
     assert(await page.locator('#station-add').isHidden());
     assert.equal(await page.locator('#station-export').textContent(), 'Sender exportieren');
     assert.equal(await page.locator('#station-import').textContent(), 'Sender importieren');
-    const search = page.getByRole('searchbox', { name: 'Alle Sender durchsuchen' });
+    const search = page.locator('#station-search');
+    assert(await page.getByRole('searchbox', { name: 'Alle Sender durchsuchen' }).isVisible());
     assert.equal(await page.getByRole('searchbox').count(), 1);
     const categoryLabel = page.locator('label[for="category-select"]');
     assert.equal(await categoryLabel.textContent(), 'Kategorie wählen');
@@ -48,15 +49,18 @@ async function run() {
       await page.locator('#station-menu-toggle').click();
       assert(await page.locator('#station-add').isVisible());
       const position = await page.evaluate(() => {
+        const star = document.querySelector('#favorites-toggle').getBoundingClientRect();
         const dice = document.querySelector('#random-play').getBoundingClientRect();
         const theme = document.querySelector('#theme-switch').getBoundingClientRect();
         const toggle = document.querySelector('#station-menu-toggle').getBoundingClientRect();
         const panel = document.querySelector('.station-menu__panel').getBoundingClientRect();
-        return { diceBeforeTheme: dice.right <= theme.left &&
+        return { starBeforeDice: star.right <= dice.left && Math.abs(star.top - dice.top) < 3,
+          diceBeforeTheme: dice.right <= theme.left &&
           Math.abs(dice.top + dice.height / 2 - theme.top - theme.height / 2) < 3,
           nextToTheme: toggle.left >= theme.right && Math.abs(toggle.top - theme.top) < 3,
           fits: panel.left >= 0 && panel.right <= innerWidth && document.documentElement.scrollWidth <= innerWidth };
       });
+      assert(position.starBeforeDice, 'Favoritenstern muss links neben dem Würfel liegen');
       assert(position.diceBeforeTheme, 'Würfel muss links neben Hell/Dunkel liegen');
       assert(position.nextToTheme, 'Menü muss neben Hell/Dunkel liegen');
       assert(position.fits, 'Menü muss bei ' + width + ' px im Bildschirm bleiben');
@@ -111,6 +115,43 @@ async function run() {
     await results.locator('[data-station-category="house"] .btn-play').click();
     assert.equal((await playRequest).request().postDataJSON(), 'play_clicks');
     await page.waitForFunction(() => Array.from(document.querySelectorAll('.rta__fill')).some(fill => Number(fill.style.getPropertyValue('--level')) > 0.01));
+
+    const favoriteToggle = page.getByRole('button', { name: 'Favoriten anzeigen' });
+    const klassikStar = results.getByRole('button', { name: 'Favorit: Globaltest Klassik' });
+    const houseStar = results.getByRole('button', { name: 'Favorit: Globaltest House' });
+    const edit = results.getByRole('button', { name: 'Sender bearbeiten: Globaltest House' });
+    const starBox = await houseStar.boundingBox();
+    const editBox = await edit.boundingBox();
+    assert.equal(starBox.x, editBox.x);
+    assert(starBox.y + starBox.height <= editBox.y);
+    assert.equal(await houseStar.locator('svg').evaluate(svg => getComputedStyle(svg).fill), 'none');
+    for (const star of [klassikStar, houseStar]) {
+      await star.press('Space');
+      await star.and(page.locator('[aria-pressed="true"]')).waitFor();
+      assert(await star.evaluate(button => button === document.activeElement));
+      assert.notEqual(await star.locator('svg').evaluate(svg => getComputedStyle(svg).fill), 'none');
+    }
+    await favoriteToggle.click();
+    assert.equal(await favoriteToggle.getAttribute('aria-pressed'), 'true');
+    assert(await page.getByRole('searchbox', { name: 'Favoriten durchsuchen' }).isVisible());
+    assert.equal(await results.locator('h2').textContent(), 'Favoriten');
+    assert.deepEqual(await results.locator('.card__name').allTextContents(), ['Globaltest Klassik', 'Globaltest House']);
+    assert(await page.locator('#category-select').isHidden());
+    await search.fill('Globaltest Jazz');
+    assert.equal(await page.locator('#search-count').textContent(), 'Keine passenden Favoriten gefunden.');
+    await search.fill('Globaltest');
+    await klassikStar.press('Space');
+    await klassikStar.waitFor({ state: 'hidden' });
+    assert(await favoriteToggle.evaluate(button => button === document.activeElement));
+    const favoriteDice = page.locator('#random-play');
+    await favoriteDice.click();
+    assert.equal(await page.locator('#player-name').textContent(), 'Globaltest House');
+    await houseStar.click();
+    await favoriteDice.and(page.locator(':disabled')).waitFor();
+    assert.equal(await page.locator('#search-count').textContent(), 'Keine passenden Favoriten gefunden.');
+    await favoriteToggle.click();
+    assert.equal(await favoriteToggle.getAttribute('aria-pressed'), 'false');
+    assert.deepEqual(await results.locator('.card__name').allTextContents(), names);
     await page.getByRole('button', { name: 'Suche löschen' }).click();
     assert(await results.isHidden());
     assert.equal(await page.locator('#panel-house .card.is-playing .card__name').textContent(), 'Globaltest House');

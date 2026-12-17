@@ -1,4 +1,4 @@
-/* Senderkarten, regionale Listen, Suche und Tabs. */
+/* Senderkarten, regionale Listen, Favoriten, Suche und Tabs. */
 (async function () {
   "use strict";
 
@@ -13,12 +13,17 @@
   var announcer = $("announcer");
 
   var panels = {};
+  var favoritesButton = $("favorites-toggle");
+  var favoritesOnly = false;
   var randomButton = $("random-play");
   var randomChoices = [];
+  var stationNotice = $("station-notice");
   var categorySelect = $("category-select");
   var searchInput = $("station-search");
+  var searchLabel = $("search-label");
   var searchClear = $("search-clear");
   var searchPanel = $("search-results");
+  var searchHeading = $("heading-search");
   var searchMatches = $("search-matches");
   var searchCount = $("search-count");
   var movedCards = [];
@@ -52,6 +57,30 @@
     head.appendChild(h3);
     head.appendChild(country);
     top.appendChild(head);
+
+    var tools = document.createElement("div");
+    tools.className = "card__tools";
+    var favorite = document.createElement("button");
+    favorite.type = "button";
+    favorite.className = "card__favorite";
+    favorite.dataset.favoriteFor = station.id;
+    favorite.setAttribute("aria-label", "Favorit: " + station.name);
+    favorite.setAttribute("aria-pressed", String(station.favorite === true));
+    favorite.title = station.favorite ? "Aus Favoriten entfernen" : "Zu Favoriten hinzufügen";
+    favorite.innerHTML = '<svg class="favorite-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#favorite-star"/></svg>';
+    favorite.addEventListener("click", async function () {
+      if (favorite.hasAttribute("aria-disabled")) return;
+      favorite.setAttribute("aria-disabled", "true");
+      try {
+        await window.StationStore.setFavorite(station.id, !station.favorite);
+      } catch (error) {
+        stationNotice.textContent = error.message || "Der Favoritenstatus konnte nicht gespeichert werden.";
+        stationNotice.classList.add("is-error");
+      } finally {
+        favorite.removeAttribute("aria-disabled");
+      }
+    });
+
     var edit = document.createElement("button");
     edit.type = "button";
     edit.className = "card__edit";
@@ -61,7 +90,9 @@
     edit.addEventListener("click", function () {
       document.dispatchEvent(new CustomEvent("editstation", { detail: station.id }));
     });
-    top.appendChild(edit);
+    tools.appendChild(favorite);
+    tools.appendChild(edit);
+    top.appendChild(tools);
     card.appendChild(top);
 
     var note = document.createElement("p");
@@ -104,8 +135,7 @@
 
     var c = { el: card, btn: btn, status: status, station: station };
     btn.addEventListener("click", function () { radioPlayer.toggle(c); });
-    radioPlayer.rebindCard(c);
-
+    c = radioPlayer.rebindCard(c);
     return c;
   }
 
@@ -198,12 +228,12 @@
   }
 
   function showPanel() {
-    var searching = searchInput.value.trim() !== "";
+    var showingResults = favoritesOnly || searchInput.value.trim() !== "";
     var activeGroup = rootEl.dataset.group;
     GROUPS.forEach(function (group) {
-      panels[group].el.hidden = searching || group !== activeGroup;
+      panels[group].el.hidden = showingResults || group !== activeGroup;
     });
-    searchPanel.hidden = !searching;
+    searchPanel.hidden = !showingResults;
   }
 
   function restoreSearchCards() {
@@ -214,19 +244,22 @@
     searchMatches.textContent = "";
   }
 
-  function applySearch() {
+  function updateStationView() {
     restoreSearchCards();
     var query = searchInput.value.trim().toLowerCase();
     searchClear.hidden = !searchInput.value;
+    searchHeading.textContent = favoritesOnly ? "Favoriten" : "Suchergebnisse";
     showPanel();
-    if (!query) {
+    if (!favoritesOnly && !query) {
       searchCount.textContent = "";
       return;
     }
 
     var total = 0;
     GROUPS.forEach(function (group) {
-      var matches = panels[group].cards.filter(function (card) { return card.searchText.indexOf(query) !== -1; });
+      var matches = panels[group].cards.filter(function (card) {
+        return (!favoritesOnly || card.station.favorite) && card.searchText.indexOf(query) !== -1;
+      });
       if (!matches.length) return;
 
       var section = document.createElement("section");
@@ -248,19 +281,24 @@
       searchMatches.appendChild(section);
       total += matches.length;
     });
-    searchCount.textContent = total ? total + " Sender" : "Keine Sender gefunden.";
+    searchCount.textContent = total ? total + " Sender" :
+      favoritesOnly ? (query ? "Keine passenden Favoriten gefunden." : "Noch keine Favoriten gespeichert.") : "Keine Sender gefunden.";
   }
 
   function clearSearch() {
     searchInput.value = "";
-    applySearch();
+    updateStationView();
     searchInput.focus();
   }
 
   function renderStations() {
     GROUPS.forEach(renderGroup);
+    updateRandomChoices();
+  }
+
+  function updateRandomChoices() {
     randomChoices = GROUPS.flatMap(function (group) { return panels[group].cards; }).filter(function (card) {
-      return !/^Nicht abspielbar/.test(card.station.verification || "");
+      return (!favoritesOnly || card.station.favorite) && !/^Nicht abspielbar/.test(card.station.verification || "");
     });
     randomButton.disabled = !randomChoices.length;
   }
@@ -314,8 +352,18 @@
       moreCount: panel.querySelector("[data-more-count]")
     };
   });
+  favoritesButton.addEventListener("click", function () {
+    favoritesOnly = !favoritesOnly;
+    favoritesButton.setAttribute("aria-pressed", String(favoritesOnly));
+    favoritesButton.title = favoritesOnly ? "Alle Sender anzeigen" : "Favoriten anzeigen";
+    rootEl.toggleAttribute("data-favorites-only", favoritesOnly);
+    searchLabel.textContent = favoritesOnly ? "Favoriten durchsuchen" : "Alle Sender durchsuchen";
+    searchInput.placeholder = searchLabel.textContent + " …";
+    updateRandomChoices();
+    updateStationView();
+  });
   randomButton.addEventListener("click", function () { radioPlayer.playRandom(randomChoices); });
-  searchInput.addEventListener("input", applySearch);
+  searchInput.addEventListener("input", updateStationView);
   searchClear.addEventListener("click", clearSearch);
   searchInput.addEventListener("keydown", function (event) {
     if (event.key === "Escape" && searchInput.value) {
@@ -326,16 +374,22 @@
 
   /* ---------- Init ---------- */
   document.addEventListener("stationschange", function () {
+    var focusedFavorite = document.activeElement && document.activeElement.dataset.favoriteFor;
     DATA = window.STATIONS_GROUPS;
     radioPlayer.reconcileStations(DATA);
     renderStations();
-    applySearch();
+    updateStationView();
+    if (focusedFavorite) {
+      var button = document.querySelector('[data-favorite-for="' + CSS.escape(focusedFavorite) + '"]');
+      (button && !button.closest("[hidden]") ? button : favoritesButton).focus({ preventScroll: true });
+    }
   });
   renderStations();
 
   var initial = rootEl.getAttribute("data-group") || "klassik";
   if (GROUPS.indexOf(initial) === -1) initial = "klassik";
   activate(initial, { silent: true });
-  applySearch();
+  updateStationView();
+  favoritesButton.disabled = false;
   rootEl.dataset.stationsReady = "true";
 })();
