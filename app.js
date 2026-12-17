@@ -12,8 +12,16 @@
   var rootEl = document.documentElement;
   var announcer = $("announcer");
 
-  // Pro Tab ein Panel mit eigener Suche; ein gemeinsamer Player.
   var panels = {};
+  var randomButton = $("random-play");
+  var randomChoices = [];
+  var categorySelect = $("category-select");
+  var searchInput = $("station-search");
+  var searchClear = $("search-clear");
+  var searchPanel = $("search-results");
+  var searchMatches = $("search-matches");
+  var searchCount = $("search-count");
+  var movedCards = [];
 
   function svgIcon(kind) {
     if (kind === "stop") {
@@ -22,7 +30,7 @@
     return '<svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>';
   }
 
-  function slug(s) {
+  function searchText(s) {
     return [s.name, s.country, s.region, s.language, s.note, (s.tags || []).join(" ")].join(" ").toLowerCase();
   }
 
@@ -118,7 +126,6 @@
     grid.innerHTML = "";
     if (gridSecondary) gridSecondary.innerHTML = "";
     panel.cards = [];
-    panel.regions = [];
 
     var strict = 0, secondary = 0;
     var fragMain = document.createDocumentFragment();
@@ -127,18 +134,24 @@
     var regional = Array.isArray(META[group].regions);
     var regionGrids = Object.create(null);
     if (regional) {
-      var names = META[group].regions.concat(data.map(function (station) { return station.region || "Weitere Sender"; }));
-      names.forEach(function (name) {
-        if (regionGrids[name] || !data.some(function (station) { return (station.region || "Weitere Sender") === name; })) return;
+      var sizes = new Map();
+      data.forEach(function (station) {
+        var region = station.region || "Weitere Sender";
+        sizes.set(region, (sizes.get(region) || 0) + 1);
+      });
+      var names = META[group].regions.concat(Array.from(sizes.keys()));
+      names.forEach(function (name, index) {
+        if (regionGrids[name] || !sizes.has(name)) return;
         var section = document.createElement("section");
         section.className = "station-region";
         var heading = document.createElement("h3");
         heading.className = "region-heading";
-        heading.id = "region-" + group + "-" + panel.regions.length;
+        heading.id = "region-" + group + "-" + index;
         var title = document.createElement("span");
         title.textContent = name;
         var count = document.createElement("span");
         count.className = "region-count";
+        count.textContent = sizes.get(name) + " Sender";
         heading.appendChild(title);
         heading.appendChild(count);
         section.setAttribute("aria-labelledby", heading.id);
@@ -148,16 +161,15 @@
         section.appendChild(regionGrid);
         fragMain.appendChild(section);
         regionGrids[name] = regionGrid;
-        panel.regions.push({ name: name, el: section, count: count });
       });
     }
 
     data.forEach(function (station) {
       var c = buildCard(station, regional);
+      c.searchText = searchText(station);
       panel.cards.push(c);
       if (station.strict === false && gridSecondary) {
         fragSec.appendChild(c.el);
-        c.secondary = true;
         secondary++;
       } else {
         if (regional) regionGrids[station.region || "Weitere Sender"].appendChild(c.el);
@@ -182,51 +194,83 @@
       }
     }
 
-    applySearch(group);
+    panel.emptyList.hidden = panel.cards.length > 0;
   }
 
-  function applySearch(group) {
-    var panel = panels[group];
-    var q = (panel.query || "").trim().toLowerCase();
-    var shownStrict = 0, shownSecondary = 0;
-
-    panel.cards.forEach(function (c) {
-      var show = !q || slug(c.station).indexOf(q) !== -1;
-      c.el.hidden = !show;
-      if (show) { if (c.secondary) shownSecondary++; else shownStrict++; }
+  function showPanel() {
+    var searching = searchInput.value.trim() !== "";
+    var activeGroup = rootEl.dataset.group;
+    GROUPS.forEach(function (group) {
+      panels[group].el.hidden = searching || group !== activeGroup;
     });
+    searchPanel.hidden = !searching;
+  }
 
-    panel.regions.forEach(function (region) {
-      var shown = panel.cards.filter(function (c) {
-        return !c.el.hidden && (c.station.region || "Weitere Sender") === region.name;
-      }).length;
-      region.el.hidden = shown === 0;
-      region.count.textContent = shown + " Sender";
+  function restoreSearchCards() {
+    movedCards.forEach(function (item) {
+      item.position.replaceWith(item.card);
     });
+    movedCards = [];
+    searchMatches.textContent = "";
+  }
 
-    panel.empty.hidden = !(q !== "" && shownStrict === 0 && shownSecondary === 0);
-    panel.emptyList.hidden = panel.cards.length > 0;
-
-    // Treffer nur im Zweitbereich: aufklappen
-    if (panel.more && q !== "" && shownSecondary > 0 && shownStrict === 0) {
-      panel.more.open = true;
+  function applySearch() {
+    restoreSearchCards();
+    var query = searchInput.value.trim().toLowerCase();
+    searchClear.hidden = !searchInput.value;
+    showPanel();
+    if (!query) {
+      searchCount.textContent = "";
+      return;
     }
+
+    var total = 0;
+    GROUPS.forEach(function (group) {
+      var matches = panels[group].cards.filter(function (card) { return card.searchText.indexOf(query) !== -1; });
+      if (!matches.length) return;
+
+      var section = document.createElement("section");
+      section.dataset.stationCategory = group;
+      var heading = document.createElement("h3");
+      heading.className = "region-heading";
+      heading.textContent = META[group].label;
+      var grid = document.createElement("div");
+      grid.className = "stations";
+      matches.forEach(function (card) {
+        // Dieselbe Karte behält Player-Status und Bedienelemente in beiden Ansichten.
+        var position = document.createComment("Senderkarte");
+        card.el.replaceWith(position);
+        grid.appendChild(card.el);
+        movedCards.push({ position: position, card: card.el });
+      });
+      section.appendChild(heading);
+      section.appendChild(grid);
+      searchMatches.appendChild(section);
+      total += matches.length;
+    });
+    searchCount.textContent = total ? total + " Sender" : "Keine Sender gefunden.";
+  }
+
+  function clearSearch() {
+    searchInput.value = "";
+    applySearch();
+    searchInput.focus();
+  }
+
+  function renderStations() {
+    GROUPS.forEach(renderGroup);
+    randomChoices = GROUPS.flatMap(function (group) { return panels[group].cards; }).filter(function (card) {
+      return !/^Nicht abspielbar/.test(card.station.verification || "");
+    });
+    randomButton.disabled = !randomChoices.length;
   }
 
   /* ---------- Auswahl der Senderkategorie ---------- */
-  var categorySelect = $("category-select");
-
   function activate(group, opts) {
     opts = opts || {};
     if (GROUPS.indexOf(group) === -1) group = "klassik";
 
     rootEl.setAttribute("data-group", group);
-
-    GROUPS.forEach(function (g) {
-      var panel = $("panel-" + g);
-      var on = g === group;
-      panel.hidden = !on;
-    });
 
     categorySelect.value = group;
 
@@ -245,8 +289,7 @@
       announcer.textContent = (META[group] && META[group].label ? META[group].label : group) + " ausgewählt.";
     }
 
-    // Nach dem Wechsel die zuvor aktive Suche des Tabs unangetastet lassen
-    applySearch(group);
+    showPanel();
   }
 
   categorySelect.addEventListener("change", function () {
@@ -259,36 +302,25 @@
     if (GROUPS.indexOf(g) !== -1 && rootEl.getAttribute("data-group") !== g) activate(g);
   });
 
-  /* ---------- Suche pro Tab ---------- */
   GROUPS.forEach(function (group) {
     var panel = $("panel-" + group);
-    var entry = {
+    panels[group] = {
+      el: panel,
       grid: panel.querySelector("[data-grid]"),
       gridSecondary: panel.querySelector("[data-grid-secondary]"),
       count: panel.querySelector("[data-count]"),
-      empty: panel.querySelector("[data-empty]"),
       emptyList: panel.querySelector("[data-empty-list]"),
       more: panel.querySelector("[data-more]"),
-      moreCount: panel.querySelector("[data-more-count]"),
-      cards: [],
-      query: ""
+      moreCount: panel.querySelector("[data-more-count]")
     };
-    panels[group] = entry;
-
-    var qEl = panel.querySelector('input[type="search"]');
-    var reset = panel.querySelector("[data-reset]");
-    if (qEl) {
-      qEl.addEventListener("input", function () {
-        entry.query = qEl.value;
-        applySearch(group);
-      });
-    }
-    if (reset) {
-      reset.addEventListener("click", function () {
-        if (qEl) { qEl.value = ""; entry.query = ""; }
-        applySearch(group);
-        if (qEl) qEl.focus();
-      });
+  });
+  randomButton.addEventListener("click", function () { radioPlayer.playRandom(randomChoices); });
+  searchInput.addEventListener("input", applySearch);
+  searchClear.addEventListener("click", clearSearch);
+  searchInput.addEventListener("keydown", function (event) {
+    if (event.key === "Escape" && searchInput.value) {
+      event.preventDefault();
+      clearSearch();
     }
   });
 
@@ -296,12 +328,14 @@
   document.addEventListener("stationschange", function () {
     DATA = window.STATIONS_GROUPS;
     radioPlayer.reconcileStations(DATA);
-    GROUPS.forEach(renderGroup);
+    renderStations();
+    applySearch();
   });
-  GROUPS.forEach(renderGroup);
+  renderStations();
 
   var initial = rootEl.getAttribute("data-group") || "klassik";
   if (GROUPS.indexOf(initial) === -1) initial = "klassik";
   activate(initial, { silent: true });
+  applySearch();
   rootEl.dataset.stationsReady = "true";
 })();

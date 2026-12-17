@@ -70,3 +70,17 @@ Die Prüfung ist eine Momentaufnahme. Sie bestätigt decodierbare Wiedergabe, ni
 Die CSV ist inzwischen im Tab „Indien“ eingebunden, gegliedert nach Indien,
 Pakistan und Bangladesch. Herkunft, Beschreibungen, Originaladressen, Quellen
 und Prüfangaben wurden übernommen.
+
+## Stream- und RTA-Nachtest am 17.12.2026
+
+Die 58 ursprünglichen Voreinstellungen wurden erneut geprüft. Radio Mattoli
+und Radio Foorti 88.0 blieben in wiederholten Abrufen ohne abspielbaren Stream
+und wurden aus der Auswahl und aus unveränderten gespeicherten
+Voreinstellungen entfernt. Der Tab enthält jetzt 56 Sender.
+
+In Playwright-WebKit mit iPad-Kennung lieferten alle neun eingangs
+aufgeführten AIR-Sender nach dem Wechsel auf direkt dekodiertes HLS-Audio
+RTA-Pegel. Direkte Senderadressen stellten die Analyse bei Radio Daijiworld
+Konkani und Sandesh Radio wieder her. Für Radio Bangla Net und Dhaka FM 90.4
+wurde die Wiedergabe mit messbarem RTA über den lokalen PHP-Endpunkt geprüft.
+FM 101 Sargodha lieferte decodierbares, beim Nachtest sehr leises Audio.

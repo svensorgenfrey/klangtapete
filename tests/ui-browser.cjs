@@ -9,37 +9,67 @@ async function run() {
     const context = await browser.newContext({ reducedMotion: 'reduce', colorScheme: 'dark' });
     const page = await context.newPage();
     const errors = [];
+    const statisticEvents = [];
+    await page.route('**/statistik.php', async route => {
+      statisticEvents.push(route.request().postDataJSON());
+      await route.fulfill({ status: 204 });
+    });
     page.on('pageerror', error => errors.push(error.message));
     page.on('response', response => {
       if (response.status() >= 400) errors.push('HTTP ' + response.status() + ': ' + response.url());
     });
 
+    const firstImpression = page.waitForResponse('**/statistik.php');
     await page.goto(server.base + '/#jazz');
+    assert.equal((await firstImpression).request().postDataJSON(), 'page_impressions');
     await page.waitForFunction(() => document.documentElement.dataset.stationsReady === "true");
     assert.equal(await page.locator('html').getAttribute('data-group'), 'jazz');
     assert.equal(await page.locator('html').getAttribute('data-effective-theme'), 'dark');
     assert.equal(await page.locator('#theme-dark').getAttribute('aria-pressed'), 'true');
-    assert.equal(await page.locator('.card').count(), 391);
+    assert.equal(await page.locator('.card').count(), 389);
     assert.equal(await page.locator('#panel-jazz').isVisible(), true);
+    assert.equal(await page.getByRole('contentinfo').getByRole('link', { name: 'Impressum und Datenschutz' }).getAttribute('href'), 'impressum.html');
 
     // Senderaktionen liegen im Drei-Punkte-Menü neben dem Theme-Schalter.
     assert(await page.locator('#station-add').isHidden());
     assert.equal(await page.locator('#station-export').textContent(), 'Sender exportieren');
     assert.equal(await page.locator('#station-import').textContent(), 'Sender importieren');
+    const search = page.getByRole('searchbox', { name: 'Alle Sender durchsuchen' });
+    assert.equal(await page.getByRole('searchbox').count(), 1);
+    const categoryLabel = page.locator('label[for="category-select"]');
+    assert.equal(await categoryLabel.textContent(), 'Kategorie wählen');
+    const divider = page.locator('.category-picker').getByRole('separator');
+    const logo = page.locator('img.brand__icon');
+    assert.equal(await logo.getAttribute('src'), await page.locator('link[rel="icon"][type="image/svg+xml"]').getAttribute('href'));
+    await logo.evaluate(image => image.decode());
     for (const width of [1280, 390, 320]) {
       await page.setViewportSize({ width, height: 900 });
       await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
       await page.locator('#station-menu-toggle').click();
       assert(await page.locator('#station-add').isVisible());
       const position = await page.evaluate(() => {
+        const dice = document.querySelector('#random-play').getBoundingClientRect();
         const theme = document.querySelector('#theme-switch').getBoundingClientRect();
         const toggle = document.querySelector('#station-menu-toggle').getBoundingClientRect();
         const panel = document.querySelector('.station-menu__panel').getBoundingClientRect();
-        return { nextToTheme: toggle.left >= theme.right && Math.abs(toggle.top - theme.top) < 3,
+        return { diceBeforeTheme: dice.right <= theme.left &&
+          Math.abs(dice.top + dice.height / 2 - theme.top - theme.height / 2) < 3,
+          nextToTheme: toggle.left >= theme.right && Math.abs(toggle.top - theme.top) < 3,
           fits: panel.left >= 0 && panel.right <= innerWidth && document.documentElement.scrollWidth <= innerWidth };
       });
+      assert(position.diceBeforeTheme, 'Würfel muss links neben Hell/Dunkel liegen');
       assert(position.nextToTheme, 'Menü muss neben Hell/Dunkel liegen');
       assert(position.fits, 'Menü muss bei ' + width + ' px im Bildschirm bleiben');
+      const title = await page.locator('h1').boundingBox();
+      const icon = await logo.boundingBox();
+      assert(icon && icon.width >= 24 && icon.x + icon.width <= title.x, 'Logo muss links neben dem Titel sichtbar bleiben');
+      const picker = await page.getByRole('combobox', { name: 'Kategorie wählen' }).boundingBox();
+      const field = await search.boundingBox();
+      const line = await divider.boundingBox();
+      const label = await categoryLabel.boundingBox();
+      assert(title.y + title.height <= field.y && field.y + field.height <= line.y);
+      assert(line.y + line.height <= label.y && label.y + label.height <= picker.y);
+      assert(field.x >= 0 && field.x + field.width <= width);
       if (width === 390 && process.env.MENU_SCREENSHOT) await page.screenshot({ path: process.env.MENU_SCREENSHOT });
       await page.locator('h1').click();
       assert(await page.locator('#station-add').isHidden());
@@ -58,17 +88,44 @@ async function run() {
     assert(await page.locator('#station-menu-toggle').evaluate(element => element === document.activeElement));
     await page.setViewportSize({ width: 1280, height: 900 });
 
-    await page.locator('#q-jazz').fill('kein-sender-mit-diesem-namen');
-    assert.equal(await page.locator('#panel-jazz [data-empty]').isVisible(), true);
-    await page.locator('#panel-jazz [data-reset]').click();
-    assert.equal(await page.locator('#q-jazz').inputValue(), '');
-    assert.equal(await page.locator('#panel-jazz [data-empty]').isHidden(), true);
+    await search.fill('kein-sender-mit-diesem-namen');
+    assert.equal(await page.locator('#search-count').textContent(), 'Keine Sender gefunden.');
+    await search.press('Escape');
+    assert.equal(await search.inputValue(), '');
+    assert(await page.locator('#panel-jazz').isVisible());
 
-    await page.locator('#q-jazz').fill('Piano');
-    await page.locator('#category-select').selectOption('klassik');
-    await page.locator('#category-select').selectOption('jazz');
-    assert.equal(await page.locator('#q-jazz').inputValue(), 'Piano');
-    assert.equal(await page.locator('#panel-jazz .card:visible').count() > 0, true);
+    await page.evaluate(async base => {
+      for (const [genre, name] of [['klassik', 'Globaltest Klassik'], ['house', 'Globaltest House'], ['jazz', 'Globaltest Jazz']]) {
+        await StationStore.save({ name, url: base + '/stream.mp3', type: 'mp3', strict: genre !== 'klassik' }, genre);
+      }
+    }, server.base);
+    await search.fill('  GLOBALTEST  ');
+    const results = page.locator('#search-results');
+    const names = ['Globaltest Klassik', 'Globaltest House', 'Globaltest Jazz'];
+    assert.deepEqual(await results.locator('.region-heading').allTextContents(), ['Klassik', 'House', 'Jazz']);
+    assert.deepEqual(await results.locator('.card__name').allTextContents(), names);
+    await page.locator('#category-select').selectOption('house');
+    assert.deepEqual(await results.locator('.card__name').allTextContents(), names);
+    assert(await page.locator('#panel-house').isHidden());
+    const playRequest = page.waitForResponse('**/statistik.php');
+    await results.locator('[data-station-category="house"] .btn-play').click();
+    assert.equal((await playRequest).request().postDataJSON(), 'play_clicks');
+    await page.waitForFunction(() => Array.from(document.querySelectorAll('.rta__fill')).some(fill => Number(fill.style.getPropertyValue('--level')) > 0.01));
+    await page.getByRole('button', { name: 'Suche löschen' }).click();
+    assert(await results.isHidden());
+    assert.equal(await page.locator('#panel-house .card.is-playing .card__name').textContent(), 'Globaltest House');
+    await search.fill('Globaltest');
+    assert.equal(await results.locator('.card.is-playing .card__name').textContent(), 'Globaltest House');
+    await results.getByRole('button', { name: 'Sender bearbeiten: Globaltest Jazz' }).click();
+    await page.locator('#station-note').fill('Geänderte Testbeschreibung');
+    await page.locator('#station-save').click();
+    await page.waitForFunction(() => !document.querySelector('#station-editor').open);
+    assert.equal(await search.inputValue(), 'Globaltest');
+    assert.equal(await page.locator('#category-select').inputValue(), 'house');
+    assert.equal(await results.locator('[data-station-category="jazz"] .card__note').textContent(), 'Geänderte Testbeschreibung');
+    await results.locator('.card.is-playing .btn-play').click();
+    assert(await page.locator('#player').isHidden());
+    await page.getByRole('button', { name: 'Suche löschen' }).click();
     await page.locator('#category-select').focus();
     await page.locator('#category-select').press('Home');
     await page.locator('#category-select').press('Enter');
@@ -82,8 +139,11 @@ async function run() {
     assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
     await page.emulateMedia({ colorScheme: 'light' });
     assert.equal(await page.locator('html').getAttribute('data-effective-theme'), 'dark');
+    const nextImpression = page.waitForResponse('**/statistik.php');
     await page.reload();
+    assert.equal((await nextImpression).request().postDataJSON(), 'page_impressions');
     await page.waitForFunction(() => document.documentElement.dataset.stationsReady === "true");
+    assert.deepEqual(statisticEvents, ['page_impressions', 'play_clicks', 'page_impressions']);
     assert.equal(await page.locator('#theme-dark').getAttribute('aria-pressed'), 'true');
     await page.evaluate(() => {
       localStorage.removeItem('theme');
@@ -117,7 +177,9 @@ async function run() {
             baseline = await visual.screenshot();
           }
           await visual.goto(server.base + '/#' + group);
-          await visual.waitForFunction(() => document.documentElement.dataset.stationsReady === "true");
+          await visual.waitForFunction(group => document.documentElement.dataset.stationsReady === "true" &&
+            document.documentElement.dataset.group === group && document.getElementById('category-select').value === group, group);
+          await visual.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
           assert.equal(await visual.locator('#panel-' + group).isVisible(), true);
           assert.equal(await visual.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
           const styles = await visual.evaluate(group => {
@@ -171,6 +233,32 @@ async function run() {
       }
     }
     await visualContext.close();
+
+    // Zufallsauswahl mit lokal abspielbaren Sendern aus unterschiedlichen Kategorien.
+    await page.evaluate(async base => {
+      const genres = Object.fromEntries(Object.keys(GROUPS_META).map(genre => [genre, []]));
+      const stream = { type: 'mp3', url: base + '/stream.mp3' };
+      genres.klassik.push({ ...stream, id: 'random-klassik', name: 'Würfel Klassik' });
+      genres.house.push({ ...stream, id: 'random-unavailable', name: 'Nicht verfügbar', verification: 'Nicht abspielbar' });
+      genres.jazz.push({ ...stream, id: 'random-jazz', name: 'Würfel Jazz' });
+      await StationStore.replace(genres);
+      Math.random = () => 0;
+    }, server.base);
+
+    const dice = page.getByRole('button', { name: 'Zufälligen Sender abspielen' });
+    await dice.click();
+    assert.equal(await page.locator('#player-name').textContent(), 'Würfel Klassik');
+    await page.waitForFunction(() => Array.from(document.querySelectorAll('.rta__fill')).some(fill => Number(fill.style.getPropertyValue('--level')) > 0.01));
+    await dice.click();
+    assert.equal(await page.locator('#player-name').textContent(), 'Würfel Jazz');
+    await page.waitForFunction(() => Array.from(document.querySelectorAll('.rta__fill')).some(fill => Number(fill.style.getPropertyValue('--level')) > 0.01));
+    await page.evaluate(() => StationStore.remove('random-klassik'));
+    await page.locator('#pause').click();
+    await dice.click();
+    assert.equal(await page.locator('#pause').getAttribute('aria-pressed'), 'false');
+    assert.equal(await page.locator('#player-name').textContent(), 'Würfel Jazz');
+    await page.evaluate(() => StationStore.remove('random-jazz'));
+    assert(await dice.isDisabled());
 
     // Gesperrter Speicher darf weder Start noch Theme-Schalter verhindern.
     const blocked = await browser.newContext();

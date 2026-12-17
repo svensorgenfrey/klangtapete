@@ -5,21 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Klangtapete</title>
   <meta name="description" content="Internetradio für Klassik, House, Salsa, Jazz, Afrika, Lateinamerika und Indien – mit regionalen Senderlisten, Suche und Equalizer." />
-  <link rel="icon" type="image/vnd.microsoft.icon" sizes="16x16 32x32 48x48" href="favicon.ico?v=20261215-rta" />
-  <link rel="icon" type="image/svg+xml" sizes="any" href="favicon.svg?v=20261215-rta" />
+  <link rel="icon" type="image/vnd.microsoft.icon" sizes="16x16 32x32 48x48" href="favicon.ico?v=20261217-material-blue" />
+  <link rel="icon" type="image/svg+xml" sizes="any" href="favicon.svg?v=20261217-material-blue" />
   <!-- Theme und aktiven Tab vor dem ersten Paint anwenden. -->
-  <script src="groups.js?v=20261216-nahost-clean"></script>
+  <script src="groups.js?v=20261217-nahost-label"></script>
   <script src="theme.js?v=20261216-material-afrika2"></script>
-  <link rel="stylesheet" href="musik.css?v=20261216-nahost-clean" />
-  <script src="stations.js?v=20261216-nahost-clean" defer></script>
-  <script src="station-store.js?v=20261216-nahost-clean" defer></script>
-  <script src="radio-stream.js" defer></script>
-  <script src="playlist-stream.js?v=20261216-lateinamerika" defer></script>
+  <link rel="stylesheet" href="musik.css?v=20261217-random-play" />
+  <script src="stations.js?v=20261217-direktstreams" defer></script>
+  <script src="station-store.js?v=20261217-direktstreams" defer></script>
+  <script src="radio-stream.js?v=20261217-hls-pcm" defer></script>
+  <script src="playlist-stream.js?v=20261217-hls-pcm" defer></script>
   <script src="equalizer.js?v=20261215-eq10" defer></script>
   <script src="stream-metadata.js?v=20261215-titles" defer></script>
-  <script src="player.js?v=20261216-lateinamerika" defer></script>
-  <script src="app.js?v=20261216-nahost-clean" defer></script>
-  <script src="station-manager.js?v=20261216-dropdown" defer></script>
+  <script src="player.js?v=20261217-random-play" defer></script>
+  <script src="app.js?v=20261217-random-play" defer></script>
+  <script src="station-manager.js?v=20261217-global-search" defer></script>
+  <script src="statistik.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#category-select">Zur Senderauswahl springen</a>
@@ -27,10 +28,20 @@
   <header class="masthead">
     <div class="masthead__row">
       <div class="brand">
-        <span class="brand__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m5 7 12-4M7 11h10M15 15h2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="8" cy="15.5" r="1.5" fill="currentColor"/></svg></span>
+        <img class="brand__icon" src="favicon.svg?v=20261217-material-blue" width="52" height="52" alt="" />
         <div><h1>Klangtapete</h1></div>
       </div>
       <div class="masthead__actions">
+        <button id="random-play" class="random-play" type="button" aria-label="Zufälligen Sender abspielen" title="Zufälligen Sender abspielen" disabled>
+          <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <rect x="3.5" y="3.5" width="17" height="17" rx="3.5" fill="none" stroke="currentColor" stroke-width="1.7" />
+            <g fill="currentColor">
+              <circle cx="8" cy="8" r="1.3" /><circle cx="16" cy="8" r="1.3" />
+              <circle cx="12" cy="12" r="1.3" />
+              <circle cx="8" cy="16" r="1.3" /><circle cx="16" cy="16" r="1.3" />
+            </g>
+          </svg>
+        </button>
         <div class="theme-switch" id="theme-switch" role="group" aria-label="Anzeigemodus">
           <button type="button" class="theme-switch__btn" id="theme-light"
                   data-mode="light" aria-label="Heller Modus" aria-pressed="true">
@@ -66,7 +77,21 @@
   </header>
 
   <div class="category-picker">
-    <label for="category-select">Senderkategorie</label>
+    <div class="search" role="search">
+      <svg class="search__icon" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8" />
+        <path d="m16 16 4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+      </svg>
+      <label class="sr-only" for="station-search">Alle Sender durchsuchen</label>
+      <input id="station-search" type="search" placeholder="Alle Sender durchsuchen …" autocomplete="off" />
+      <button id="search-clear" class="search__clear" type="button" aria-label="Suche löschen" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m7 7 10 10M17 7 7 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+      </button>
+    </div>
+    <hr class="category-picker__divider" />
+    <label class="category-picker__label" for="category-select">Kategorie wählen</label>
     <select id="category-select" name="category">
       <option value="klassik">Klassik</option>
       <option value="house">House</option>
@@ -75,7 +100,7 @@
       <option value="afrika">Afrika</option>
       <option value="lateinamerika">Lateinamerika</option>
       <option value="indien">Indien</option>
-      <option value="nahost">Marokko bis Pakistan</option>
+      <option value="nahost">Marokko bis Türkei</option>
     </select>
   </div>
 
@@ -86,24 +111,17 @@
   </div>
 
   <main>
+    <section class="tabpanel" id="search-results" aria-labelledby="heading-search" hidden>
+      <h2 class="panel-heading" id="heading-search">Suchergebnisse</h2>
+      <p class="panel-count" id="search-count" role="status"></p>
+      <div class="station-regions" id="search-matches"></div>
+    </section>
+
     <section class="tabpanel" id="panel-klassik" aria-labelledby="heading-klassik" tabindex="0">
       <h2 class="panel-heading" id="heading-klassik">Klassik</h2>
-      <div class="toolbar" aria-label="Klassik-Sender suchen">
-        <div class="search">
-          <svg class="search__icon" viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8" />
-            <path d="m16 16 4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
-          </svg>
-          <label class="sr-only" for="q-klassik">Sender suchen</label>
-          <input id="q-klassik" type="search" placeholder="Sender, Land oder Stichwort suchen …" autocomplete="off" />
-        </div>
-      </div>
       <p class="panel-count" data-count></p>
       <div class="stations" data-grid aria-live="polite"></div>
       <p class="empty" data-empty-list hidden>Noch keine Sender in diesem Genre. Über „Sender hinzufügen“ kannst du deine Liste anlegen.</p>
-      <p class="empty" data-empty hidden>
-        Kein Sender passt zu deiner Suche. <button type="button" class="linklike" data-reset>Suche zurücksetzen</button>
-      </p>
       <details class="more" data-more hidden>
         <summary>
           <span>Klassik-Sender mit Moderation und Nachrichten</span>
@@ -116,142 +134,51 @@
 
     <section class="tabpanel" id="panel-house" aria-labelledby="heading-house" tabindex="0" hidden>
       <h2 class="panel-heading" id="heading-house">House</h2>
-      <div class="toolbar" aria-label="House-Sender suchen">
-        <div class="search">
-          <svg class="search__icon" viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8" />
-            <path d="m16 16 4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
-          </svg>
-          <label class="sr-only" for="q-house">Sender suchen</label>
-          <input id="q-house" type="search" placeholder="Sender, Land oder Stichwort suchen …" autocomplete="off" />
-        </div>
-      </div>
       <p class="panel-count" data-count></p>
       <div class="stations" data-grid aria-live="polite"></div>
       <p class="empty" data-empty-list hidden>Noch keine Sender in diesem Genre. Über „Sender hinzufügen“ kannst du deine Liste anlegen.</p>
-      <p class="empty" data-empty hidden>
-        Kein Sender passt zu deiner Suche. <button type="button" class="linklike" data-reset>Suche zurücksetzen</button>
-      </p>
     </section>
 
     <section class="tabpanel" id="panel-salsa" aria-labelledby="heading-salsa" tabindex="0" hidden>
       <h2 class="panel-heading" id="heading-salsa">Salsa</h2>
-      <div class="toolbar" aria-label="Salsa-Sender suchen">
-        <div class="search">
-          <svg class="search__icon" viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8" />
-            <path d="m16 16 4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
-          </svg>
-          <label class="sr-only" for="q-salsa">Sender suchen</label>
-          <input id="q-salsa" type="search" placeholder="Sender, Land oder Stichwort suchen …" autocomplete="off" />
-        </div>
-      </div>
       <p class="panel-count" data-count></p>
       <div class="stations" data-grid aria-live="polite"></div>
       <p class="empty" data-empty-list hidden>Noch keine Sender in diesem Genre. Über „Sender hinzufügen“ kannst du deine Liste anlegen.</p>
-      <p class="empty" data-empty hidden>
-        Kein Sender passt zu deiner Suche. <button type="button" class="linklike" data-reset>Suche zurücksetzen</button>
-      </p>
     </section>
 
     <section class="tabpanel" id="panel-jazz" aria-labelledby="heading-jazz" tabindex="0" hidden>
       <h2 class="panel-heading" id="heading-jazz">Jazz</h2>
-      <div class="toolbar" aria-label="Jazz-Sender suchen">
-        <div class="search">
-          <svg class="search__icon" viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8" />
-            <path d="m16 16 4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
-          </svg>
-          <label class="sr-only" for="q-jazz">Sender suchen</label>
-          <input id="q-jazz" type="search" placeholder="Sender, Land oder Stichwort suchen …" autocomplete="off" />
-        </div>
-      </div>
       <p class="panel-count" data-count></p>
       <div class="stations" data-grid aria-live="polite"></div>
       <p class="empty" data-empty-list hidden>Noch keine Sender in diesem Genre. Über „Sender hinzufügen“ kannst du deine Liste anlegen.</p>
-      <p class="empty" data-empty hidden>
-        Kein Sender passt zu deiner Suche. <button type="button" class="linklike" data-reset>Suche zurücksetzen</button>
-      </p>
     </section>
 
     <section class="tabpanel" id="panel-afrika" aria-labelledby="heading-afrika" tabindex="0" hidden>
       <h2 class="panel-heading" id="heading-afrika">Afrika</h2>
-      <div class="toolbar" aria-label="Afrika-Sender suchen">
-        <div class="search">
-          <svg class="search__icon" viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8" />
-            <path d="m16 16 4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
-          </svg>
-          <label class="sr-only" for="q-afrika">Sender suchen</label>
-          <input id="q-afrika" type="search" placeholder="Sender, Region, Land oder Stichwort suchen …" autocomplete="off" />
-        </div>
-      </div>
       <p class="panel-count" data-count></p>
       <div class="station-regions" data-grid aria-live="polite"></div>
       <p class="empty" data-empty-list hidden>Noch keine Sender in diesem Genre. Über „Sender hinzufügen“ kannst du deine Liste anlegen.</p>
-      <p class="empty" data-empty hidden>
-        Kein Sender passt zu deiner Suche. <button type="button" class="linklike" data-reset>Suche zurücksetzen</button>
-      </p>
     </section>
 
     <section class="tabpanel" id="panel-lateinamerika" aria-labelledby="heading-lateinamerika" tabindex="0" hidden>
       <h2 class="panel-heading" id="heading-lateinamerika">Lateinamerika</h2>
-      <div class="toolbar" aria-label="Lateinamerika-Sender suchen">
-        <div class="search">
-          <svg class="search__icon" viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8" />
-            <path d="m16 16 4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
-          </svg>
-          <label class="sr-only" for="q-lateinamerika">Sender suchen</label>
-          <input id="q-lateinamerika" type="search" placeholder="Sender, Region, Land oder Stichwort suchen …" autocomplete="off" />
-        </div>
-      </div>
       <p class="panel-count" data-count></p>
       <div class="station-regions" data-grid aria-live="polite"></div>
       <p class="empty" data-empty-list hidden>Noch keine Sender in diesem Genre. Über „Sender hinzufügen“ kannst du deine Liste anlegen.</p>
-      <p class="empty" data-empty hidden>
-        Kein Sender passt zu deiner Suche. <button type="button" class="linklike" data-reset>Suche zurücksetzen</button>
-      </p>
     </section>
 
     <section class="tabpanel" id="panel-indien" aria-labelledby="heading-indien" tabindex="0" hidden>
       <h2 class="panel-heading" id="heading-indien">Indien</h2>
-      <div class="toolbar" aria-label="Indien-Sender suchen">
-        <div class="search">
-          <svg class="search__icon" viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8" />
-            <path d="m16 16 4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
-          </svg>
-          <label class="sr-only" for="q-indien">Sender suchen</label>
-          <input id="q-indien" type="search" placeholder="Sender, Region, Land oder Stichwort suchen …" autocomplete="off" />
-        </div>
-      </div>
       <p class="panel-count" data-count></p>
       <div class="station-regions" data-grid aria-live="polite"></div>
       <p class="empty" data-empty-list hidden>Noch keine Sender in diesem Genre. Über „Sender hinzufügen“ kannst du deine Liste anlegen.</p>
-      <p class="empty" data-empty hidden>
-        Kein Sender passt zu deiner Suche. <button type="button" class="linklike" data-reset>Suche zurücksetzen</button>
-      </p>
     </section>
 
     <section class="tabpanel" id="panel-nahost" aria-labelledby="heading-nahost" tabindex="0" hidden>
-      <h2 class="panel-heading" id="heading-nahost">Marokko bis Pakistan</h2>
-      <div class="toolbar" aria-label="Marokko bis Pakistan-Sender suchen">
-        <div class="search">
-          <svg class="search__icon" viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8" />
-            <path d="m16 16 4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
-          </svg>
-          <label class="sr-only" for="q-nahost">Sender suchen</label>
-          <input id="q-nahost" type="search" placeholder="Sender, Region, Land oder Stichwort suchen …" autocomplete="off" />
-        </div>
-      </div>
+      <h2 class="panel-heading" id="heading-nahost">Marokko bis Türkei</h2>
       <p class="panel-count" data-count></p>
       <div class="station-regions" data-grid aria-live="polite"></div>
       <p class="empty" data-empty-list hidden>Noch keine Sender in diesem Genre. Über „Sender hinzufügen“ kannst du deine Liste anlegen.</p>
-      <p class="empty" data-empty hidden>
-        Kein Sender passt zu deiner Suche. <button type="button" class="linklike" data-reset>Suche zurücksetzen</button>
-      </p>
     </section>
   </main>
 
@@ -314,6 +241,7 @@
     <p>
       Sven wünscht dir eine beschwingte Zeit.
     </p>
+    <p><a href="impressum.html">Impressum und Datenschutz</a></p>
   </footer>
 
   <div class="player" id="player" hidden>

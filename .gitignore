@@ -5,3 +5,9 @@ playwright-report/
 .DS_Store
 .env
 .env.*
+
+# Betreiberangaben werden separat auf den Webspace hochgeladen.
+/impressum.html
+
+/statistik-daten/*
+!/statistik-daten/.htaccess

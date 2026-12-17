@@ -62,7 +62,8 @@
       }).join(" | ");
     }
     if (value.analysisUrl) {
-      result.analysisUrl = value.analysisUrl === "walm-stream.php" ? value.analysisUrl : url(value.analysisUrl, "Analyse-Adresse", false);
+      result.analysisUrl = ["walm-stream.php", "regional-stream.php?station=dhaka", "regional-stream.php?station=bangla-net"].indexOf(value.analysisUrl) !== -1
+        ? value.analysisUrl : url(value.analysisUrl, "Analyse-Adresse", false);
     }
     return result;
   }
@@ -168,9 +169,7 @@
       tx.onerror = function () { /* onabort liefert den endgültigen Fehler. */ };
     });
   }
-  function removeUnavailableOnce() {
-    var updateId = "remove-unavailable-20261216-nahost";
-    var removedUrls = ["https://stream.chillhouse-live.com/live", "https://stream.zeno.fm/v3ddfda0cf9uv", "https://s1.cdn1.iranseda.ir/liveedge/radio-avaa/playlist.m3u8"];
+  function updateDefaultsOnce(updateId, transform) {
     return new Promise(function (resolve, reject) {
       var tx = db.transaction(["stationLists", "defaultUpdates"], "readwrite");
       var updates = tx.objectStore("defaultUpdates");
@@ -182,11 +181,11 @@
         records.onsuccess = function () {
           try {
             records.result.forEach(function (record) {
-              var filtered = record.stations.filter(function (station) {
-                return removedUrls.indexOf(station.url) === -1;
-              });
-              if (filtered.length !== record.stations.length) {
-                store.put({ genre: record.genre, stations: filtered });
+              var updated = record.stations.map(transform).filter(Boolean);
+              if (updated.length !== record.stations.length || updated.some(function (item, index) {
+                return item !== record.stations[index];
+              })) {
+                store.put({ genre: record.genre, stations: updated });
               }
             });
             // Nur einmal bereinigen; vom Nutzer reparierte URLs bleiben erhalten.
@@ -195,12 +194,70 @@
         };
       };
       tx.oncomplete = function () { resolve(); };
-      tx.onabort = function () { reject(failure || tx.error || new Error("Nicht erreichbare Sender konnten nicht entfernt werden.")); };
+      tx.onabort = function () { reject(failure || tx.error || new Error("Sender-Voreinstellungen konnten nicht aktualisiert werden.")); };
       tx.onerror = function () { /* onabort liefert den endgültigen Fehler. */ };
     });
   }
+
+  function removeUnavailableOnce() {
+    var removed = ["https://stream.chillhouse-live.com/live", "https://stream.zeno.fm/v3ddfda0cf9uv", "https://s1.cdn1.iranseda.ir/liveedge/radio-avaa/playlist.m3u8"];
+    return updateDefaultsOnce("remove-unavailable-20261216-nahost", function (item) {
+      return removed.indexOf(item.url) === -1 ? item : null;
+    });
+  }
+
+  var indiaChanges = new Map([
+    ["seed-indien-25", { oldUrl: "https://playerservices.streamtheworld.com/api/livestream-redirect/SP_R3563475_SC" }],
+    ["seed-indien-26", { oldUrl: "https://radio.garden/api/ara/content/listen/wnpDPXNr/channel.mp3" }],
+    ["seed-indien-29", { oldUrl: "https://cast1.my-control-panel.com/proxy/radiomattoli/stream", remove: true }],
+    ["seed-indien-32", { oldUrl: "https://radio.garden/api/ara/content/listen/Myo7zNpV/channel.mp3?1667634784436" }],
+    ["seed-indien-45", { oldUrl: "https://play.dhakafm904.com/;" }],
+    ["seed-indien-50", { oldUrl: "https://radiofoorti.fm/api/stream", remove: true }]
+  ]);
+  var indiaReplacements;
+  var directStreamChanges = new Map();
+
+  function refreshIndiaDefault(item) {
+    if (!indiaReplacements) return item;
+    var change = indiaChanges.get(item.id);
+    if (!change || change.oldUrl !== item.url) return item;
+    if (change.remove) return null;
+    var replacement = indiaReplacements.get(item.id);
+    return Object.assign({}, item, {
+      url: replacement.url,
+      source: replacement.source,
+      verification: replacement.verification
+    }, replacement.analysisUrl ? { analysisUrl: replacement.analysisUrl } : {});
+  }
+
+  function refreshDirectStream(item) {
+    var change = directStreamChanges.get(item.id);
+    if (!change || change.previousUrl !== item.url) return item;
+    var replacement = change.replacement;
+    var updated = Object.assign({}, item, {
+      url: replacement.url,
+      type: replacement.type,
+      source: replacement.source,
+      verification: replacement.verification
+    });
+    if (updated.analysisUrl === change.previousUrl) delete updated.analysisUrl;
+    return updated;
+  }
+
   async function initialize() {
     seededDefaults = validate(defaults, true);
+    // Bei zeitversetztem Upload erst migrieren, sobald die neuen Seeds geladen sind.
+    if (seededDefaults.indien.some(function (item) { return item.id === "seed-indien-25" && item.analysisUrl === "regional-stream.php?station=bangla-net"; })) {
+      indiaReplacements = new Map(seededDefaults.indien.map(function (item) { return [item.id, item]; }));
+    }
+    GENRES.forEach(function (genre) {
+      defaults[genre].forEach(function (item, index) {
+        var replacement = seededDefaults[genre][index];
+        if (item.previousUrl && item.previousUrl !== replacement.url) {
+          directStreamChanges.set(replacement.id, { previousUrl: item.previousUrl, replacement: replacement });
+        }
+      });
+    });
     lists = clone(seededDefaults);
     try {
       db = await new Promise(function (resolve, reject) {
@@ -226,6 +283,8 @@
       lists = await transaction(function (current) { return current; });
       await addWFMUOnce();
       await removeUnavailableOnce();
+      if (indiaReplacements) await updateDefaultsOnce("indien-streams-20261217", refreshIndiaDefault);
+      if (directStreamChanges.size) await updateDefaultsOnce("direktstreams-20261217", refreshDirectStream);
       lists = await transaction();
     } catch (err) {
       if (db) db.close();
@@ -287,7 +346,11 @@
           if (!Object.prototype.hasOwnProperty.call(genres, genre)) value.genres[genre] = clone(lists[genre]);
         });
       }
-      return validate(value.genres);
+      var checked = validate(value.genres);
+      GENRES.forEach(function (genre) {
+        checked[genre] = checked[genre].map(refreshIndiaDefault).filter(Boolean).map(refreshDirectStream);
+      });
+      return checked;
     },
     replace: function (value) {
       var checked = validate(value);

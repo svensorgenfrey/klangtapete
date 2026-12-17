@@ -48,14 +48,13 @@ async function run() {
     assert.deepEqual(await page.locator('#panel-afrika .region-count').allTextContents(), ['24 Sender', '6 Sender', '4 Sender', '11 Sender']);
 
     for (const [query, expected] of [['Ostafrika', 4], ['Bamako', 2], ['Swahili', 2], ['Salsa', 1]]) {
-      await page.locator('#q-afrika').fill(query);
-      assert.equal(await page.locator('#panel-afrika .card:visible').count(), expected, query);
-      assert.equal(await page.locator('#panel-afrika .station-region:visible').count(), 1);
+      await page.locator('#station-search').fill(query);
+      assert.equal(await page.locator('#search-matches [data-station-category="afrika"] .card').count(), expected, query);
+      assert(await page.locator('#panel-afrika').isHidden());
     }
-    await page.locator('#q-afrika').fill('kein-treffer');
-    assert(await page.locator('#panel-afrika [data-empty]').isVisible());
-    assert.equal(await page.locator('#panel-afrika .station-region:visible').count(), 0);
-    await page.locator('#panel-afrika [data-reset]').click();
+    await page.locator('#station-search').fill('kein-treffer');
+    assert.equal(await page.locator('#search-count').textContent(), 'Keine Sender gefunden.');
+    await page.locator('#search-clear').click();
     assert.equal(await page.locator('#panel-afrika .card:visible').count(), 45);
 
     // Region bearbeiten, speichern und nach Reload sowie JSON-Rundlauf erhalten.
@@ -79,9 +78,9 @@ async function run() {
 
     // Neue Sender ohne Regionsangabe bleiben sichtbar und bearbeitbar.
     await page.evaluate(base => StationStore.save({ name: 'Afrika-Test', country: 'Teststadt, Testland', note: 'Testmusik', type: 'mp3', url: base + '/stream.mp3' }, 'afrika'), server.base);
-    await page.locator('#q-afrika').fill('Afrika-Test');
-    assert.equal(await page.locator('#panel-afrika .region-heading:visible > span:first-child').textContent(), 'Weitere Sender');
-    await page.locator('#panel-afrika .card:visible .btn-play').click();
+    assert(await page.locator('#panel-afrika .region-heading').getByText('Weitere Sender', { exact: true }).isVisible());
+    await page.locator('#station-search').fill('Afrika-Test');
+    await page.locator('#search-matches [data-station-category="afrika"] .btn-play').click();
     await page.waitForFunction(() => Array.from(document.querySelectorAll('.rta__fill')).some(fill => parseFloat(fill.style.getPropertyValue('--level')) > 0.01));
     await page.locator('#category-select').selectOption('klassik');
     assert(await page.locator('#player').isVisible());

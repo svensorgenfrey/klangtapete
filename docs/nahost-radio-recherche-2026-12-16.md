@@ -51,7 +51,30 @@ Schwerpunkt sind regionale Musik, Volksmusik, Chaabi, Amazigh-Musik, Tarab, arab
 
 **Deutschland-Prüfung:** Der physische Prüfstandort wurde nicht als Deutschland verifiziert. Die CSV behauptet deshalb keine gesicherte Erreichbarkeit aus Deutschland. Browser-Erfolg ist eine Momentaufnahme und kein Nachweis dauerhafter Verfügbarkeit oder eines vollständigen Tagesprogramms.
 
-Die HTTPS-Testseite und App-Dateien wurden nur im isolierten Testbrowser bereitgestellt. Die veröffentlichte Website wurde nicht verändert. 74 abspielbare Einträge der CSV sind als Bereich „Marokko bis Pakistan“ in der lokalen App eingebunden. Der gewünschte Bereichsname umfasst Pakistan; die vorliegende CSV enthält jedoch keine pakistanischen Sender. Diese stehen bereits im Bereich Indien. Radio Ava wurde auf Wunsch aus den App-Voreinstellungen und einmalig aus gespeicherten Listen entfernt; die CSV bleibt als Recherchequelle unverändert.
+Die HTTPS-Testseite und App-Dateien wurden im isolierten Testbrowser bereitgestellt. 74 Einträge der CSV bilden den Bereich „Marokko bis Türkei“. Pakistanische Sender stehen im Bereich Indien. Radio Ava wurde aus den App-Voreinstellungen und einmalig aus gespeicherten Listen entfernt. Die CSV enthält den ursprünglichen Rechercheeintrag mit seinem Prüfstatus.
+
+## WebKit-Nachtest am 17.12.2026
+
+Alle 74 sichtbaren Sender wurden aus der Player-Oberfläche mit WebKit und
+iPad-Kennung gestartet. Ein RTA-Erfolg erforderte einen messbaren Ausschlag
+während der dekodierten Wiedergabe. Die iPhone-Stichprobe umfasste acht
+Sender. Die Prüfung lief mit Playwright-WebKit unter Linux.
+
+| Ergebnis mit iPad-Kennung | Sender |
+| --- | ---: |
+| Wiedergabe mit messbarem RTA, einschließlich Huna Aden FM im Nachtest | 61 |
+| Wiedergabe ohne RTA wegen fehlender Browserfreigabe | 11 |
+| Wiedergabe bricht nach rund einer Sekunde ab | 1 |
+| Wiedergabe scheitert an der TLS-Zertifikatsprüfung | 1 |
+
+Die elf Sender ohne Browserfreigabe sind Chaîne 2, Jil FM, Radio El Bahdja,
+Radio Oran, Zaman FM, Mosaique FM Gold, Mosaique FM Tarab, Mosaique FM Tounsi,
+Radio 9090, Noshmim Mizrahit und AlifAlif FM.
+
+KAN Gimel spielte kurz an und brach auch im Nachtest ab. Bei Marina FM
+lehnte WebKit das TLS-Zertifikat ab. In Chromium starteten alle 74 Streams,
+davon 68 mit RTA. Die iPhone-Stichprobe bestätigte fünf Sender mit RTA,
+zwei abspielbare Sender ohne Browserfreigabe und den TLS-Fehler bei Marina FM.
 
 ## Nicht aufgenommene Kandidaten
 

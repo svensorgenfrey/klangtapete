@@ -35,7 +35,7 @@ window.GROUPS_META = {
     regions: ["Indien", "Pakistan", "Bangladesch"]
   },
   nahost: {
-    label: "Marokko bis Pakistan",
+    label: "Marokko bis Türkei",
     counter: "single",
     count_label: "Sender",
     regions: ["Maghreb", "Niltal", "Levante", "Irak", "Arabische Halbinsel und Golf", "Türkei", "Iran"]

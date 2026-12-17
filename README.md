@@ -1,27 +1,27 @@
 # Klangtapete
 
 Klangtapete bringt Internetradio direkt in den Browser: Sender für Klassik,
-House, Salsa, Jazz, Afrika, Lateinamerika, Indien und Marokko bis Pakistan, eine durchsuchbare Auswahl und ein gemeinsamer Player
+House, Salsa, Jazz, Afrika, Lateinamerika, Indien und Marokko bis Türkei, eine durchsuchbare Auswahl und ein gemeinsamer Player
 mit Frequenzanzeige und Equalizer. Die App funktioniert auf Desktop, Tablet
 und Smartphone, ohne Anmeldung und ohne Build-Schritt.
 
 [**Klangtapete öffnen**](https://sorgenfrey.de/klangtapete/)
 
-![Klangtapete im Material Design mit dem Bereich Marokko bis Pakistan und regionalen Überschriften](docs/klangtapete.png)
+![Klangtapete im Material Design mit regionalen Überschriften](docs/klangtapete.png)
 
 ## Sender finden und verwalten
 
-- Über das Pull-down-Menü zwischen den acht Kategorien wechseln und nach Sender, Herkunft oder Stichwort suchen.
+- Das Suchfeld unter dem Seitentitel findet Sender nach Name, Herkunft oder Stichwort in allen Kategorien und zeigt die Treffer nach Kategorie gruppiert. Über das Pull-down-Menü darunter zwischen den acht Kategorien wechseln.
 - Im Afrika-Tab 45 Sender aus der CSV entdecken, gegliedert nach Westafrika,
   Zentralafrika, Ostafrika und Südlichem Afrika. Herkunft und Musikprofil stehen
   auf den Karten; Regionen und Sprachen lassen sich ebenfalls durchsuchen.
 - Im Lateinamerika-Tab 84 Sender aus der CSV entdecken, gegliedert nach Mexiko,
   Mittelamerika, Südamerika und Karibik. Die Karten zeigen ebenfalls Herkunft
   und Kurzbeschreibung; Stadtangaben erscheinen, soweit die CSV sie enthält.
-- Im Indien-Tab 58 Sender aus der CSV entdecken, gegliedert nach Indien
-  (36 Sender), Pakistan (9) und Bangladesch (13). Die Karten zeigen Herkunft
+- Im Indien-Tab 56 Sender aus der CSV entdecken, gegliedert nach Indien
+  (35 Sender), Pakistan (9) und Bangladesch (12). Die Karten zeigen Herkunft
   und Kurzbeschreibung; auch nach Sprachen lässt sich suchen.
-- Im Bereich „Marokko bis Pakistan“ 74 abspielbare Sender aus der CSV entdecken, gegliedert
+- Im Bereich „Marokko bis Türkei“ 74 Sender aus der CSV entdecken, gegliedert
   nach Maghreb, Niltal, Levante, Irak, Arabischer Halbinsel und Golf sowie Türkei.
   Herkunft und Kurzbeschreibung erscheinen auf jeder Karte.
 - Sender hinzufügen, bearbeiten, einem anderen Genre zuordnen oder löschen.
@@ -35,7 +35,7 @@ Menüeinträge und Kategorieüberschriften haben je Kategorie dieselbe dezente F
 beim Tabwechsel sein Design.
 Afrika verwendet Rot, Lateinamerika ein auf hellen Flächen dunkleres Gelb
 und im dunklen Modus einen hellen Gelbton.
-Indien verwendet Safran, Marokko bis Pakistan Türkis, Klassik Graphit,
+Indien verwendet Safran, Marokko bis Türkei Türkis, Klassik Graphit,
 House Violett, Salsa Grün und Jazz Blau.
 
 Die afrikanischen Voreinstellungen stammen aus
@@ -64,15 +64,17 @@ Die Voreinstellungen des Indien-Tabs stammen aus
 Auch dieser Tab wird zu vorhandenen Listen ergänzt. Sicherungen aus Versionen
 mit vier, fünf oder sechs Tabs behalten regionale Listen, die sie noch nicht
 enthalten. Mehrere Quellen pro Sender und die ursprünglichen Prüfangaben
-bleiben beim Bearbeiten und Export erhalten.
+bleiben beim Bearbeiten und Export erhalten. Beim Update werden die ausgefallenen
+Voreinstellungen Radio Mattoli und Radio Foorti entfernt. Eigene Stream-Adressen
+bleiben erhalten.
 
-Die 74 Voreinstellungen von „Marokko bis Pakistan“ stammen aus
+Die 74 Voreinstellungen von „Marokko bis Türkei“ stammen aus
 [Naher-und-Mittlerer-Osten-Radiosender.csv](data/Naher-und-Mittlerer-Osten-Radiosender.csv).
 Der Bereich wird zu bestehenden Listen ergänzt; ältere Sicherungen behalten
 diese Liste. Die CSV enthält keine pakistanischen Sender; diese stehen bereits
 im Bereich Indien. Der laut CSV nicht abspielbare Sender Radio Ava wurde aus den Voreinstellungen
 und einmalig aus gespeicherten Listen entfernt. Reparierte Stream-Adressen bleiben erhalten.
-Details stehen im [Recherchebericht](docs/nahost-radio-recherche-2026-12-16.md).
+Die Ergebnisse für Wiedergabe und RTA stehen im [WebKit-Nachtest](docs/nahost-radio-recherche-2026-12-16.md#webkit-nachtest-am-17122026).
 
 Die Ergebnisse der Prüfung aller 177 Stream-Adressen vom 16. Dezember 2026
 stehen im [Stream-Prüfbericht](docs/stream-check-2026-12-16.md), einschließlich
@@ -93,9 +95,10 @@ wechselst. Der gewählte Sender spielt dabei weiter, bis du ihn pausierst,
 stoppst oder einen anderen Sender auswählst.
 
 - **Wiedergabe:** Play, Pause, Fortsetzen, Stop und ein Lautstärkeregler.
-- **Playlist-Sender:** M3U-Adressen werden aufgelöst. HLS-Sender spielen in Safari
-  nativ und in anderen unterstützten Browsern über das lokal mitgelieferte HLS.js.
-  Die Bibliothek wird erst beim Start eines HLS-Senders geladen.
+- **Playlist-Sender:** M3U-Adressen werden aufgelöst. Auf iPadOS und in Safari
+  werden unterstützte HLS-Audiosegmente für RTA und Equalizer direkt dekodiert.
+  Für andere HLS-Varianten bleibt die native Wiedergabe oder das mitgelieferte
+  HLS.js verfügbar. Die Bibliotheken werden bei Bedarf geladen.
 - **Aktueller Titel:** Anzeige der ICY-Metadaten des Senders mit automatischer
   Aktualisierung. Ohne Angaben erscheint ein entsprechender Hinweis.
 - **RTA:** Sieben Balken zeigen die Pegel der Frequenzbereiche von 20 Hz bis
@@ -112,7 +115,7 @@ stoppst oder einen anderen Sender auswählst.
 RTA und Equalizer benötigen einen analysierbaren Stream. Verhindert ein
 Sender dies durch seine CORS-Einstellungen, verwendet Klangtapete die
 Ersatzwiedergabe und deaktiviert die Klangregler. Das betrifft derzeit zum
-Beispiel WFMU. Für WALM 2 HD ist ein eigener PHP-Stream-Proxy enthalten.
+Beispiel WFMU. Für WALM 2 HD, Dhaka FM 90.4 und Radio Bangla Net sind feste PHP-Stream-Proxys enthalten.
 Browser und Betriebssystem können die Wiedergabe im Hintergrund oder bei
 gesperrtem Gerät unterbrechen.
 
@@ -124,7 +127,7 @@ EQ-Werte müssen IndexedDB und lokaler Browserspeicher verfügbar sein.
 
 Für den vollständigen Funktionsumfang wird **PHP mit cURL oder aktiviertem
 `allow_url_fopen` und HTTPS-Unterstützung** benötigt. PHP übernimmt die
-ICY-Titelabfrage und den WALM-Proxy. Der Server muss DNS auflösen und die
+ICY-Titelabfrage und die Stream-Proxys. Der Server muss DNS auflösen und die
 Streamserver über HTTP/HTTPS erreichen können; WALM verwendet Port 8443.
 
 Node.js, npm, Composer und eine serverseitige Datenbank sind für den Betrieb
@@ -155,7 +158,7 @@ auch ein statischer HTTP-Server, zum Beispiel:
 python3 -m http.server 8000
 ```
 
-Dabei fehlen die PHP-Titelabfrage und der WALM-Proxy. Die App über
+Dabei fehlen die PHP-Titelabfrage und die Stream-Proxys. Die App über
 `http://localhost` aufrufen; das direkte Öffnen von `index.html` als Datei
 ist kein geeigneter Startweg für alle Funktionen.
 
@@ -163,7 +166,7 @@ ist kein geeigneter Startweg für alle Funktionen.
 
 1. Einen Webspace mit **HTTPS und PHP** bereitstellen. Gleichzeitige
    PHP-Anfragen und ausgehende Verbindungen zu den Streamservern müssen
-   erlaubt sein. Der WALM-Proxy hält während der Wiedergabe eine
+   erlaubt sein. Ein Stream-Proxy hält während der Wiedergabe eine
    PHP-Verbindung pro Hörer offen.
 2. Einen Ordner wie `/klangtapete/` anlegen und diese Dateien gemeinsam
    hochladen: `index.html`, `musik.css`, `favicon.svg`, `favicon.ico`, alle
@@ -180,6 +183,11 @@ Bei Updates zusammengehörige HTML-, JavaScript- und PHP-Dateien gemeinsam
 ersetzen und die Seite anschließend neu laden. Sender- und EQ-Einstellungen
 bleiben im Browser gespeichert. Für eine Sicherung der eigenen Senderlisten
 vorher den JSON-Export verwenden.
+
+Der anonyme Zähler speichert Seitenaufrufe und Play-Klicks als zwei Summen in
+`statistik-daten/statistik.dat`. Die Datei entsteht beim ersten gezählten
+Aufruf. Lade `statistik-daten/.htaccess` mit hoch und gib dem PHP-Prozess
+Schreibzugriff auf diesen Ordner. Den Zählerstand kannst du per SFTP lesen.
 
 ## Verwendung auf eigene Gefahr
 
