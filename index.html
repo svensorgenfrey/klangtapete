@@ -4,28 +4,32 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Klangtapete</title>
-  <meta name="description" content="Eine Seite, vier Senderlisten: Klassik, House, Salsa &amp; Bossa Nova und Jazz als Tabs – mit kurzer Beschreibung und Play-/Stop-Button." />
+  <meta name="description" content="Internetradio für Klassik, House, Salsa, Jazz, Afrika, Lateinamerika und Indien – mit regionalen Senderlisten, Suche und Equalizer." />
   <link rel="icon" type="image/vnd.microsoft.icon" sizes="16x16 32x32 48x48" href="favicon.ico?v=20261215-rta" />
   <link rel="icon" type="image/svg+xml" sizes="any" href="favicon.svg?v=20261215-rta" />
   <!-- Theme und aktiven Tab vor dem ersten Paint anwenden. -->
-  <script src="groups.js"></script>
-  <script src="theme.js"></script>
-  <link rel="stylesheet" href="musik.css?v=20261215-titles" />
-  <script src="stations.js?v=20261215-wfmu2" defer></script>
-  <script src="station-store.js?v=20261215-wfmu2" defer></script>
+  <script src="groups.js?v=20261216-nahost-clean"></script>
+  <script src="theme.js?v=20261216-material-afrika2"></script>
+  <link rel="stylesheet" href="musik.css?v=20261216-nahost-clean" />
+  <script src="stations.js?v=20261216-nahost-clean" defer></script>
+  <script src="station-store.js?v=20261216-nahost-clean" defer></script>
   <script src="radio-stream.js" defer></script>
+  <script src="playlist-stream.js?v=20261216-lateinamerika" defer></script>
   <script src="equalizer.js?v=20261215-eq10" defer></script>
   <script src="stream-metadata.js?v=20261215-titles" defer></script>
-  <script src="player.js?v=20261215-titles" defer></script>
-  <script src="app.js?v=20261215-stations" defer></script>
-  <script src="station-manager.js?v=20261215-wfmu" defer></script>
+  <script src="player.js?v=20261216-lateinamerika" defer></script>
+  <script src="app.js?v=20261216-nahost-clean" defer></script>
+  <script src="station-manager.js?v=20261216-dropdown" defer></script>
 </head>
 <body>
-  <a class="skip-link" href="#tabs">Zur Tab-Leiste springen</a>
+  <a class="skip-link" href="#category-select">Zur Senderauswahl springen</a>
 
   <header class="masthead">
     <div class="masthead__row">
-      <h1>Klangtapete</h1>
+      <div class="brand">
+        <span class="brand__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m5 7 12-4M7 11h10M15 15h2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="8" cy="15.5" r="1.5" fill="currentColor"/></svg></span>
+        <div><h1>Klangtapete</h1></div>
+      </div>
       <div class="masthead__actions">
         <div class="theme-switch" id="theme-switch" role="group" aria-label="Anzeigemodus">
           <button type="button" class="theme-switch__btn" id="theme-light"
@@ -61,11 +65,18 @@
     </div>
   </header>
 
-  <div class="tabs" id="tabs" role="tablist" aria-label="Musikrichtung">
-    <button type="button" class="tab" role="tab" id="tab-klassik" aria-controls="panel-klassik" aria-selected="true"  tabindex="0">Klassik</button>
-    <button type="button" class="tab" role="tab" id="tab-house"   aria-controls="panel-house"   aria-selected="false" tabindex="-1">House</button>
-    <button type="button" class="tab" role="tab" id="tab-salsa"   aria-controls="panel-salsa"   aria-selected="false" tabindex="-1">Salsa</button>
-    <button type="button" class="tab" role="tab" id="tab-jazz"    aria-controls="panel-jazz"    aria-selected="false" tabindex="-1">Jazz</button>
+  <div class="category-picker">
+    <label for="category-select">Senderkategorie</label>
+    <select id="category-select" name="category">
+      <option value="klassik">Klassik</option>
+      <option value="house">House</option>
+      <option value="salsa">Salsa</option>
+      <option value="jazz">Jazz</option>
+      <option value="afrika">Afrika</option>
+      <option value="lateinamerika">Lateinamerika</option>
+      <option value="indien">Indien</option>
+      <option value="nahost">Marokko bis Pakistan</option>
+    </select>
   </div>
 
   <div class="station-messages">
@@ -75,8 +86,8 @@
   </div>
 
   <main>
-    <section class="tabpanel" role="tabpanel" id="panel-klassik" aria-labelledby="tab-klassik" tabindex="0">
-      <h2 class="sr-only">Sender ohne Sprechbeiträge</h2>
+    <section class="tabpanel" id="panel-klassik" aria-labelledby="heading-klassik" tabindex="0">
+      <h2 class="panel-heading" id="heading-klassik">Klassik</h2>
       <div class="toolbar" aria-label="Klassik-Sender suchen">
         <div class="search">
           <svg class="search__icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -103,8 +114,8 @@
       </details>
     </section>
 
-    <section class="tabpanel" role="tabpanel" id="panel-house" aria-labelledby="tab-house" tabindex="0" hidden>
-      <h2 class="sr-only">House-Sender</h2>
+    <section class="tabpanel" id="panel-house" aria-labelledby="heading-house" tabindex="0" hidden>
+      <h2 class="panel-heading" id="heading-house">House</h2>
       <div class="toolbar" aria-label="House-Sender suchen">
         <div class="search">
           <svg class="search__icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -123,8 +134,8 @@
       </p>
     </section>
 
-    <section class="tabpanel" role="tabpanel" id="panel-salsa" aria-labelledby="tab-salsa" tabindex="0" hidden>
-      <h2 class="sr-only">Latin-Sender</h2>
+    <section class="tabpanel" id="panel-salsa" aria-labelledby="heading-salsa" tabindex="0" hidden>
+      <h2 class="panel-heading" id="heading-salsa">Salsa</h2>
       <div class="toolbar" aria-label="Salsa-Sender suchen">
         <div class="search">
           <svg class="search__icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -143,8 +154,8 @@
       </p>
     </section>
 
-    <section class="tabpanel" role="tabpanel" id="panel-jazz" aria-labelledby="tab-jazz" tabindex="0" hidden>
-      <h2 class="sr-only">Jazz-Sender</h2>
+    <section class="tabpanel" id="panel-jazz" aria-labelledby="heading-jazz" tabindex="0" hidden>
+      <h2 class="panel-heading" id="heading-jazz">Jazz</h2>
       <div class="toolbar" aria-label="Jazz-Sender suchen">
         <div class="search">
           <svg class="search__icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -157,6 +168,86 @@
       </div>
       <p class="panel-count" data-count></p>
       <div class="stations" data-grid aria-live="polite"></div>
+      <p class="empty" data-empty-list hidden>Noch keine Sender in diesem Genre. Über „Sender hinzufügen“ kannst du deine Liste anlegen.</p>
+      <p class="empty" data-empty hidden>
+        Kein Sender passt zu deiner Suche. <button type="button" class="linklike" data-reset>Suche zurücksetzen</button>
+      </p>
+    </section>
+
+    <section class="tabpanel" id="panel-afrika" aria-labelledby="heading-afrika" tabindex="0" hidden>
+      <h2 class="panel-heading" id="heading-afrika">Afrika</h2>
+      <div class="toolbar" aria-label="Afrika-Sender suchen">
+        <div class="search">
+          <svg class="search__icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8" />
+            <path d="m16 16 4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+          <label class="sr-only" for="q-afrika">Sender suchen</label>
+          <input id="q-afrika" type="search" placeholder="Sender, Region, Land oder Stichwort suchen …" autocomplete="off" />
+        </div>
+      </div>
+      <p class="panel-count" data-count></p>
+      <div class="station-regions" data-grid aria-live="polite"></div>
+      <p class="empty" data-empty-list hidden>Noch keine Sender in diesem Genre. Über „Sender hinzufügen“ kannst du deine Liste anlegen.</p>
+      <p class="empty" data-empty hidden>
+        Kein Sender passt zu deiner Suche. <button type="button" class="linklike" data-reset>Suche zurücksetzen</button>
+      </p>
+    </section>
+
+    <section class="tabpanel" id="panel-lateinamerika" aria-labelledby="heading-lateinamerika" tabindex="0" hidden>
+      <h2 class="panel-heading" id="heading-lateinamerika">Lateinamerika</h2>
+      <div class="toolbar" aria-label="Lateinamerika-Sender suchen">
+        <div class="search">
+          <svg class="search__icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8" />
+            <path d="m16 16 4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+          <label class="sr-only" for="q-lateinamerika">Sender suchen</label>
+          <input id="q-lateinamerika" type="search" placeholder="Sender, Region, Land oder Stichwort suchen …" autocomplete="off" />
+        </div>
+      </div>
+      <p class="panel-count" data-count></p>
+      <div class="station-regions" data-grid aria-live="polite"></div>
+      <p class="empty" data-empty-list hidden>Noch keine Sender in diesem Genre. Über „Sender hinzufügen“ kannst du deine Liste anlegen.</p>
+      <p class="empty" data-empty hidden>
+        Kein Sender passt zu deiner Suche. <button type="button" class="linklike" data-reset>Suche zurücksetzen</button>
+      </p>
+    </section>
+
+    <section class="tabpanel" id="panel-indien" aria-labelledby="heading-indien" tabindex="0" hidden>
+      <h2 class="panel-heading" id="heading-indien">Indien</h2>
+      <div class="toolbar" aria-label="Indien-Sender suchen">
+        <div class="search">
+          <svg class="search__icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8" />
+            <path d="m16 16 4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+          <label class="sr-only" for="q-indien">Sender suchen</label>
+          <input id="q-indien" type="search" placeholder="Sender, Region, Land oder Stichwort suchen …" autocomplete="off" />
+        </div>
+      </div>
+      <p class="panel-count" data-count></p>
+      <div class="station-regions" data-grid aria-live="polite"></div>
+      <p class="empty" data-empty-list hidden>Noch keine Sender in diesem Genre. Über „Sender hinzufügen“ kannst du deine Liste anlegen.</p>
+      <p class="empty" data-empty hidden>
+        Kein Sender passt zu deiner Suche. <button type="button" class="linklike" data-reset>Suche zurücksetzen</button>
+      </p>
+    </section>
+
+    <section class="tabpanel" id="panel-nahost" aria-labelledby="heading-nahost" tabindex="0" hidden>
+      <h2 class="panel-heading" id="heading-nahost">Marokko bis Pakistan</h2>
+      <div class="toolbar" aria-label="Marokko bis Pakistan-Sender suchen">
+        <div class="search">
+          <svg class="search__icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8" />
+            <path d="m16 16 4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+          <label class="sr-only" for="q-nahost">Sender suchen</label>
+          <input id="q-nahost" type="search" placeholder="Sender, Region, Land oder Stichwort suchen …" autocomplete="off" />
+        </div>
+      </div>
+      <p class="panel-count" data-count></p>
+      <div class="station-regions" data-grid aria-live="polite"></div>
       <p class="empty" data-empty-list hidden>Noch keine Sender in diesem Genre. Über „Sender hinzufügen“ kannst du deine Liste anlegen.</p>
       <p class="empty" data-empty hidden>
         Kein Sender passt zu deiner Suche. <button type="button" class="linklike" data-reset>Suche zurücksetzen</button>
@@ -175,8 +266,16 @@
         </div>
         <label>Stream-Adresse <input id="station-url" name="url" type="url" required maxlength="2048" placeholder="https://…" /></label>
         <div class="station-form-row">
-          <label>Audioformat <select id="station-type" name="type"><option value="mp3">MP3</option><option value="aac">AAC</option></select></label>
-          <label>Land <input id="station-country" name="country" maxlength="100" /></label>
+          <label>Audioformat <select id="station-type" name="type"><option value="mp3">MP3</option><option value="aac">AAC</option><option value="hls">HLS</option><option value="playlist">M3U-Playlist</option></select></label>
+          <label>Herkunft (Stadt, Land) <input id="station-country" name="country" maxlength="100" /></label>
+        </div>
+        <div class="station-form-row">
+          <label id="station-region-field" hidden>Region
+            <select id="station-region" name="region">
+              <option value="">Weitere Sender</option>
+            </select>
+          </label>
+          <label>Sprache (optional) <input id="station-language" name="language" maxlength="150" /></label>
         </div>
         <label>Website (optional) <input id="station-site" name="site" type="url" maxlength="2048" placeholder="https://…" /></label>
         <label>Stichwörter (mit Komma trennen) <input id="station-tags" name="tags" maxlength="1200" placeholder="Klavier, ruhig, Klassik" /></label>
@@ -263,6 +362,5 @@
 
   <div class="sr-only" role="status" aria-live="polite" id="announcer"></div>
 
-  <div class="color-measurer" id="color-measurer" aria-hidden="true"></div>
 </body>
 </html>

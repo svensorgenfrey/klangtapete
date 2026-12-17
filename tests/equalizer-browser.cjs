@@ -101,11 +101,11 @@ async function run() {
       assert.deepEqual(await page.evaluate(key => JSON.parse(localStorage.getItem(key)).gains, key), changed);
 
       await page.locator('#pause').click();
-      await page.locator('#tab-house').click();
+      await page.locator('#category-select').selectOption('house');
       assert.deepEqual(await values(page), changed);
       await page.locator('#pause').click();
       await signal(page);
-      await page.locator('#tab-klassik').click();
+      await page.locator('#category-select').selectOption('klassik');
       await cards.nth(2).locator('.btn-play').click();
       await signal(page);
       assert.equal(await page.evaluate(() => __eqFilters.length), 7, 'Senderwechsel darf die Filter nicht doppelt anlegen');
@@ -154,10 +154,10 @@ async function run() {
       await cards.nth(1).locator('.btn-play').click();
       await signal(page);
       await page.locator('#pause').click();
-      await page.locator('#tab-house').click();
+      await page.locator('#category-select').selectOption('house');
       await page.locator('#pause').click();
       await signal(page);
-      await page.locator('#tab-klassik').click();
+      await page.locator('#category-select').selectOption('klassik');
       await cards.nth(2).locator('.btn-play').click();
       await signal(page);
       assert.deepEqual(await values(page), [0, 0, 0, 0, 0, 0, 0]);

@@ -18,6 +18,14 @@ node tests/rta-overload-browser.cjs
 BROWSER=webkit node tests/rta-overload-browser.cjs
 node tests/stations-browser.cjs
 BROWSER=webkit node tests/stations-browser.cjs
+node tests/africa-browser.cjs
+BROWSER=webkit node tests/africa-browser.cjs
+node tests/latin-america-browser.cjs
+BROWSER=webkit node tests/latin-america-browser.cjs
+node tests/india-browser.cjs
+BROWSER=webkit node tests/india-browser.cjs
+node tests/nahost-browser.cjs
+BROWSER=webkit node tests/nahost-browser.cjs
 ```
 
 `PLAYWRIGHT_MODULE` und `CHROMIUM_EXECUTABLE` können auf vorhandene Installationen
@@ -36,7 +44,9 @@ Ein Test auf einem physischen iPad bleibt zusätzlich sinnvoll.
 
 `ui-browser.cjs` prüft zusätzlich Tabs mit Tastatur, Suche und Suchzustand,
 Theme-Wechsel samt Systemmodus, Speicherung, gesperrten localStorage und alle
-vier Paletten in hell/dunkel bei 1280 und 390 Pixel Breite. Optional ermöglicht
+acht Kategorien in hell/dunkel bei 1280, 390 und 320 Pixel Breite. Es prüft dabei
+identische Oberflächen und übereinstimmende Farben für Sendernamen, Tab-Titel
+und Tab-Beschriftungen. Optional ermöglicht
 `BASELINE_HTML=/absoluter/pfad/vorher.html` einen Bildvergleich mit einer
 älteren, in sich vollständigen HTML-Datei (deren externe Dateien erreichbar sind).
 Dabei sind maximal zwei RGB-Stufen Rundungsabweichung bei der Kantenglättung erlaubt.
@@ -62,7 +72,7 @@ samt Erneuerung sowie getrennten Bandstatus, Pause und Stop.
 `stations-browser.cjs` prüft die tatsächlichen IndexedDB-Datensätze, Anlegen,
 Bearbeiten, Genrewechsel und Löschen einschließlich Abbrechen. Es testet die
 Wiedergabe beim Bearbeiten, JSON-Download/-Import, ungültige Dateien, leere
-Listen nach Reload, Wiederherstellung der 131 Voreinstellungen, parallele
+Listen nach Reload, Wiederherstellung der 391 Voreinstellungen, parallele
 Änderungen in zwei Tabs, Schreibfehler und den Fall gesperrter IndexedDB.
 Die übrigen Tests warten auf `data-stations-ready="true"`, bevor sie Sender
 verwenden, da die Listen nun asynchron aus IndexedDB geladen werden.
@@ -71,6 +81,39 @@ erhaltene eigene Sender, leere Genres, vorhandene WFMU-Einträge ohne Duplikate
 und dauerhaftes Entfernen nach der einmaligen Ergänzung. Ein zeitversetzter Upload
 (neuer Store mit alter Senderdatei) prüft, dass WFMU beim nächsten Laden mit aktuellen
 Senderdaten ergänzt wird, ohne zwischenzeitlich angelegte Sender zu verlieren.
+Afrika, Lateinamerika, Indien und Marokko bis Pakistan werden beim Upgrade ergänzt; gelöschte afrikanische Sender
+bleiben nach erneutem Laden gelöscht. Die einmalige Bereinigung von Radio
+Balafon und Chillhouse Live wird auch mit bestehenden Datenbanken der Versionen
+1, 2 und 3 sowie mit verschobenen Sendereinträgen geprüft.
+Der Firefox-Fall eines vorhandenen, aber mit `SecurityError` gesperrten
+`BroadcastChannel` wird mit und ohne zusätzlichen Zugriff auf IndexedDB und
+localStorage geprüft. Senderkarten und das Speichern für die laufende Sitzung
+müssen dabei weiterhin funktionieren.
+
+`africa-browser.cjs` vergleicht alle 45 aktiven afrikanischen Voreinstellungen und
+Karten mit der Original-CSV (ohne den entfernten Sender Radio Balafon), einschließlich zitierter Semikolons in Beschreibungen
+und Stream-Adressen. Zusätzlich prüft es regionale Überschriften und Zähler,
+Suche nach Region, Stadt, Sprache und Musikprofil, das Ausblenden leerer Regionen,
+Bearbeitung, Speicherung, JSON-Rundlauf, den Import älterer Sicherungen mit vier
+Tabs und die unterbrechungsfreie Wiedergabe beim Wechsel aus dem Afrika-Tab.
+
+`latin-america-browser.cjs` vergleicht alle 84 Einträge mit der CSV einschließlich
+Herkunft, Sprache, Musikprofil, Originaladresse, Quelle und Prüfstatus. Es prüft
+Regionen und Zähler, Suche, mobile Sichtbarkeit des aktiven Tabs, Bearbeitung,
+Speicherung und ältere JSON-Sicherungen mit vier bzw. fünf Tabs. Ein lokales
+M3U- und ein HLS-Manifest mit dem eigenen CC0-MP3-Testsignal prüfen echte
+decodierte Wiedergabe samt RTA, Pause, Stop und Tabwechseln.
+
+`india-browser.cjs` vergleicht alle 58 Sender und ihre Herkunft, Sprache,
+Beschreibung, Originaladresse, Quellen und Prüfangaben mit der CSV. Es prüft
+Länderüberschriften und Zähler, Suche, mobile Sichtbarkeit des aktiven Tabs,
+Regionsauswahl, Bearbeitung, mehrere Quellen und deren Einzelvalidierung,
+Speicherung, ältere Sicherungen mit vier, fünf oder sechs Tabs, das dauerhafte
+Entfernen eines Senders und die Wiedergabe über Tabwechsel hinweg.
+
+`nahost-browser.cjs` vergleicht alle 74 aktiven Sender und Karten mit der CSV, prüft
+regionale Überschriften, Suche, das Entfernen von Radio Ava,
+Bearbeitung, Speicherung, ältere Sicherungen und Wiedergabe beim Bereichswechsel.
 
 ## ICY-Metadaten
 

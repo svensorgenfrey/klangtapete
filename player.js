@@ -77,6 +77,7 @@
   // Analyse über CORS-Element oder PCM-Stream; Ersatz-Element ohne Analyse.
   var activeAudio = audio;
   var pcmAudio = null;
+  var playlistSession = null;
   // iPadOS meldet im Desktopmodus "Macintosh"; auch dort läuft WebKit.
   var ua = navigator.userAgent;
   var usePCMStream = /AppleWebKit/.test(ua) &&
@@ -324,6 +325,7 @@
   }
 
   function resetPlayback() {
+    if (playlistSession) { playlistSession.destroy(); playlistSession = null; }
     if (pcmAudio) { pcmAudio.pause(); pcmAudio = null; }
     [audio, plainAudio].forEach(function (element) {
       element.pause();
@@ -346,9 +348,21 @@
     equalizer.setAvailable(el !== plainAudio && !!equalizerInput);
     syncVolume();
     // Der Originalstream bleibt der Ersatzweg, falls der eigene Proxy ausfällt.
-    el.src = el === plainAudio ? card.station.url : analysisUrlOf(card);
-
-    var playPromise = el.play();
+    var playlist = card.station.type === "hls" || card.station.type === "playlist";
+    var playPromise;
+    if (playlist) {
+      playlistSession = window.RadioPlaylists.attach(el, card.station.url, card.station.type, function (err) {
+        if (token !== playToken) return;
+        showPlaybackError(card, err.message);
+      });
+      playPromise = playlistSession.ready.then(function () {
+        if (token !== playToken) throw new DOMException("Wiedergabe beendet", "AbortError");
+        return el.play();
+      });
+    } else {
+      el.src = el === plainAudio ? card.station.url : analysisUrlOf(card);
+      playPromise = el.play();
+    }
     var started = false;
     function markStarted() {
       if (started) return;
@@ -407,6 +421,8 @@
     playerName.textContent = card.station.name;   // nur der Sendername
     metadata.start(card.station.url);
     card.status.querySelector(".status-text").textContent = "verbindet …";
+
+    if (card.station.type === "hls" || card.station.type === "playlist") unlockPlainAudio();
 
     var directPCM = usePCMStream && window.RadioPCMStream &&
       RadioPCMStream.isSupported(card.station.type);

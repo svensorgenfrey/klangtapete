@@ -1,4 +1,4 @@
-/* Senderkarten, Suche, Tabs und Farbwechsel. */
+/* Senderkarten, regionale Listen, Suche und Tabs. */
 (async function () {
   "use strict";
 
@@ -23,11 +23,11 @@
   }
 
   function slug(s) {
-    return (s.name + " " + s.country + " " + s.note + " " + (s.tags || []).join(" ")).toLowerCase();
+    return [s.name, s.country, s.region, s.language, s.note, (s.tags || []).join(" ")].join(" ").toLowerCase();
   }
 
   /* ---------- Render pro Tab ---------- */
-  function buildCard(station) {
+  function buildCard(station, regional) {
     var card = document.createElement("article");
     card.className = "card";
 
@@ -35,7 +35,7 @@
     top.className = "card__top";
 
     var head = document.createElement("div");
-    var h3 = document.createElement("h3");
+    var h3 = document.createElement(regional ? "h4" : "h3");
     h3.className = "card__name";
     h3.textContent = station.name;
     var country = document.createElement("span");
@@ -47,7 +47,8 @@
     var edit = document.createElement("button");
     edit.type = "button";
     edit.className = "card__edit";
-    edit.textContent = "Bearbeiten";
+    edit.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5 4 4M4 20l4-1L20 7a2.8 2.8 0 0 0-4-4L4 15z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>';
+    edit.title = "Sender bearbeiten";
     edit.setAttribute("aria-label", "Sender bearbeiten: " + station.name);
     edit.addEventListener("click", function () {
       document.dispatchEvent(new CustomEvent("editstation", { detail: station.id }));
@@ -83,6 +84,11 @@
     var status = document.createElement("span");
     status.className = "card__status";
     status.innerHTML = '<span class="dot"></span><span class="status-text">bereit</span>';
+    if (/^Nicht abspielbar/.test(station.verification || "")) {
+      status.classList.add("is-error");
+      status.querySelector(".status-text").textContent = "zuletzt nicht abspielbar";
+      status.title = station.verification;
+    }
 
     actions.appendChild(btn);
     actions.appendChild(status);
@@ -102,7 +108,7 @@
              (secondary != null ? " · " + secondary + (m.mod_suffix || " weitere mit Moderation") : "");
     }
     var total = strict + (secondary || 0);
-    return total + " " + m.label + "-Sender";
+    return total + " " + (m.count_label || m.label + "-Sender");
   }
 
   function renderGroup(group) {
@@ -112,20 +118,50 @@
     grid.innerHTML = "";
     if (gridSecondary) gridSecondary.innerHTML = "";
     panel.cards = [];
+    panel.regions = [];
 
     var strict = 0, secondary = 0;
     var fragMain = document.createDocumentFragment();
     var fragSec = document.createDocumentFragment();
 
+    var regional = Array.isArray(META[group].regions);
+    var regionGrids = Object.create(null);
+    if (regional) {
+      var names = META[group].regions.concat(data.map(function (station) { return station.region || "Weitere Sender"; }));
+      names.forEach(function (name) {
+        if (regionGrids[name] || !data.some(function (station) { return (station.region || "Weitere Sender") === name; })) return;
+        var section = document.createElement("section");
+        section.className = "station-region";
+        var heading = document.createElement("h3");
+        heading.className = "region-heading";
+        heading.id = "region-" + group + "-" + panel.regions.length;
+        var title = document.createElement("span");
+        title.textContent = name;
+        var count = document.createElement("span");
+        count.className = "region-count";
+        heading.appendChild(title);
+        heading.appendChild(count);
+        section.setAttribute("aria-labelledby", heading.id);
+        section.appendChild(heading);
+        var regionGrid = document.createElement("div");
+        regionGrid.className = "stations";
+        section.appendChild(regionGrid);
+        fragMain.appendChild(section);
+        regionGrids[name] = regionGrid;
+        panel.regions.push({ name: name, el: section, count: count });
+      });
+    }
+
     data.forEach(function (station) {
-      var c = buildCard(station);
+      var c = buildCard(station, regional);
       panel.cards.push(c);
       if (station.strict === false && gridSecondary) {
         fragSec.appendChild(c.el);
         c.secondary = true;
         secondary++;
       } else {
-        fragMain.appendChild(c.el);
+        if (regional) regionGrids[station.region || "Weitere Sender"].appendChild(c.el);
+        else fragMain.appendChild(c.el);
         strict++;
       }
     });
@@ -160,6 +196,14 @@
       if (show) { if (c.secondary) shownSecondary++; else shownStrict++; }
     });
 
+    panel.regions.forEach(function (region) {
+      var shown = panel.cards.filter(function (c) {
+        return !c.el.hidden && (c.station.region || "Weitere Sender") === region.name;
+      }).length;
+      region.el.hidden = shown === 0;
+      region.count.textContent = shown + " Sender";
+    });
+
     panel.empty.hidden = !(q !== "" && shownStrict === 0 && shownSecondary === 0);
     panel.emptyList.hidden = panel.cards.length > 0;
 
@@ -169,115 +213,22 @@
     }
   }
 
-  /* ---------- Tabs ---------- */
-  var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
-
-  function tabFor(group) { return $("tab-" + group); }
-
-  /* ---------- Tabwechsel: Grundfarben über 1,6 s fließend überblenden ---------- */
-  var COLOR_TOKENS = [
-    "--paper", "--paper-2", "--group-glow", "--card",
-    "--ink", "--ink-soft", "--muted",
-    "--line", "--line-soft",
-    "--accent", "--accent-ink", "--accent-soft", "--gold", "--live",
-    "--player-bg", "--player-ink", "--volume-ink",
-    "--playing-ring", "--focus-ring"
-  ];
-  var prefersLessMotion = !!(window.matchMedia &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-
-  var measurer = $("color-measurer");
-
-  function parseColor(str) {
-    var m = String(str).match(/rgba?\(([^)]+)\)/);
-    if (!m) return [0, 0, 0, 1];
-    var p = m[1].split(/[,\s/]+/).filter(function (v) { return v !== ""; }).map(parseFloat);
-    return [p[0] || 0, p[1] || 0, p[2] || 0, p.length > 3 ? p[3] : 1];
-  }
-
-  function readColorTokens() {
-    var out = {};
-    for (var i = 0; i < COLOR_TOKENS.length; i++) {
-      var t = COLOR_TOKENS[i];
-      measurer.style.color = "var(" + t + ")";
-      out[t] = parseColor(getComputedStyle(measurer).color);
-    }
-    measurer.style.color = "";
-    return out;
-  }
-
-  function mixColor(a, b, k) {
-    var r = Math.round(a[0] + (b[0] - a[0]) * k);
-    var g = Math.round(a[1] + (b[1] - a[1]) * k);
-    var bl = Math.round(a[2] + (b[2] - a[2]) * k);
-    var al = a[3] + (b[3] - a[3]) * k;
-    return "rgba(" + r + ", " + g + ", " + bl + ", " + (Math.round(al * 1000) / 1000) + ")";
-  }
-
-  var colorAnim = 0;
-
-  function clearColorOverrides() {
-    for (var i = 0; i < COLOR_TOKENS.length; i++) {
-      rootEl.style.removeProperty(COLOR_TOKENS[i]);
-    }
-  }
-
-  function switchGroupColors(group) {
-    cancelAnimationFrame(colorAnim);
-    colorAnim = 0;
-
-    if (prefersLessMotion) {
-      clearColorOverrides();
-      rootEl.setAttribute("data-group", group);
-      return;
-    }
-
-    var from = readColorTokens();          // Ist-Zustand, auch mitten in einer Animation
-    clearColorOverrides();
-    rootEl.setAttribute("data-group", group);
-    var to = readColorTokens();
-
-    var i, t;
-    for (i = 0; i < COLOR_TOKENS.length; i++) {
-      t = COLOR_TOKENS[i];
-      rootEl.style.setProperty(t, mixColor(from[t], to[t], 0));
-    }
-
-    var start = performance.now();
-    var DURATION = 1600;
-
-    function frame(now) {
-      var p = (now - start) / DURATION;
-      if (p > 1) p = 1;
-      var k = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;   // easeInOutCubic
-      for (var j = 0; j < COLOR_TOKENS.length; j++) {
-        var key = COLOR_TOKENS[j];
-        rootEl.style.setProperty(key, mixColor(from[key], to[key], k));
-      }
-      if (p < 1) {
-        colorAnim = requestAnimationFrame(frame);
-      } else {
-        clearColorOverrides();
-        colorAnim = 0;
-      }
-    }
-    colorAnim = requestAnimationFrame(frame);
-  }
+  /* ---------- Auswahl der Senderkategorie ---------- */
+  var categorySelect = $("category-select");
 
   function activate(group, opts) {
     opts = opts || {};
     if (GROUPS.indexOf(group) === -1) group = "klassik";
 
-    if (rootEl.getAttribute("data-group") !== group) switchGroupColors(group);
+    rootEl.setAttribute("data-group", group);
 
     GROUPS.forEach(function (g) {
-      var tab = tabFor(g);
       var panel = $("panel-" + g);
       var on = g === group;
-      tab.setAttribute("aria-selected", on ? "true" : "false");
-      tab.tabIndex = on ? 0 : -1;
       panel.hidden = !on;
     });
+
+    categorySelect.value = group;
 
     // URL-Hash + localStorage
     try {
@@ -289,29 +240,17 @@
     } catch (e) {}
     try { localStorage.setItem("music-tab", group); } catch (e) {}
 
-    if (opts.focus) tabFor(group).focus();
+    if (opts.focus) categorySelect.focus();
     if (!opts.silent) {
-      announcer.textContent = (META[group] && META[group].label ? META[group].label : group) + "-Tab aktiv.";
+      announcer.textContent = (META[group] && META[group].label ? META[group].label : group) + " ausgewählt.";
     }
 
     // Nach dem Wechsel die zuvor aktive Suche des Tabs unangetastet lassen
     applySearch(group);
   }
 
-  tabs.forEach(function (tab) {
-    tab.addEventListener("click", function () {
-      activate(tab.id.replace(/^tab-/, ""));
-    });
-    tab.addEventListener("keydown", function (e) {
-      var i = tabs.indexOf(tab), next = -1;
-      if (e.key === "ArrowRight" || e.key === "ArrowDown") next = (i + 1) % tabs.length;
-      else if (e.key === "ArrowLeft" || e.key === "ArrowUp") next = (i - 1 + tabs.length) % tabs.length;
-      else if (e.key === "Home") next = 0;
-      else if (e.key === "End") next = tabs.length - 1;
-      if (next === -1) return;
-      e.preventDefault();
-      activate(tabs[next].id.replace(/^tab-/, ""), { focus: true });
-    });
+  categorySelect.addEventListener("change", function () {
+    activate(categorySelect.value);
   });
 
   // Deep-Link / Zurück-Vorwärts

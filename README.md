@@ -1,20 +1,82 @@
 # Klangtapete
 
 Klangtapete bringt Internetradio direkt in den Browser: Sender für Klassik,
-House, Salsa und Jazz, eine durchsuchbare Auswahl und ein gemeinsamer Player
+House, Salsa, Jazz, Afrika, Lateinamerika, Indien und Marokko bis Pakistan, eine durchsuchbare Auswahl und ein gemeinsamer Player
 mit Frequenzanzeige und Equalizer. Die App funktioniert auf Desktop, Tablet
 und Smartphone, ohne Anmeldung und ohne Build-Schritt.
 
-![Klangtapete im dunklen Design mit House-Sendern, Suche und Sendermenü](docs/klangtapete.png)
+[**Klangtapete öffnen**](https://sorgenfrey.de/klangtapete/)
+
+![Klangtapete im Material Design mit dem Bereich Marokko bis Pakistan und regionalen Überschriften](docs/klangtapete.png)
 
 ## Sender finden und verwalten
 
-- Zwischen den vier Musikrichtungen wechseln und nach Sender, Land oder Stichwort suchen.
+- Über das Pull-down-Menü zwischen den acht Kategorien wechseln und nach Sender, Herkunft oder Stichwort suchen.
+- Im Afrika-Tab 45 Sender aus der CSV entdecken, gegliedert nach Westafrika,
+  Zentralafrika, Ostafrika und Südlichem Afrika. Herkunft und Musikprofil stehen
+  auf den Karten; Regionen und Sprachen lassen sich ebenfalls durchsuchen.
+- Im Lateinamerika-Tab 84 Sender aus der CSV entdecken, gegliedert nach Mexiko,
+  Mittelamerika, Südamerika und Karibik. Die Karten zeigen ebenfalls Herkunft
+  und Kurzbeschreibung; Stadtangaben erscheinen, soweit die CSV sie enthält.
+- Im Indien-Tab 58 Sender aus der CSV entdecken, gegliedert nach Indien
+  (36 Sender), Pakistan (9) und Bangladesch (13). Die Karten zeigen Herkunft
+  und Kurzbeschreibung; auch nach Sprachen lässt sich suchen.
+- Im Bereich „Marokko bis Pakistan“ 74 abspielbare Sender aus der CSV entdecken, gegliedert
+  nach Maghreb, Niltal, Levante, Irak, Arabischer Halbinsel und Golf sowie Türkei.
+  Herkunft und Kurzbeschreibung erscheinen auf jeder Karte.
 - Sender hinzufügen, bearbeiten, einem anderen Genre zuordnen oder löschen.
 - Eigene Senderlisten im Browser speichern: Die App verwendet dafür IndexedDB.
 - Alle Listen über das Drei-Punkte-Menü als JSON exportieren und wieder importieren.
 - Im Importmenü die voreingestellten Sender wiederherstellen.
 - Zwischen hellem und dunklem Design wechseln; die Auswahl wird gespeichert.
+
+Alle Tabs verwenden dieselben Material-Design-Oberflächen. Sendernamen,
+Menüeinträge und Kategorieüberschriften haben je Kategorie dieselbe dezente Farbe. Der gemeinsame Player behält
+beim Tabwechsel sein Design.
+Afrika verwendet Rot, Lateinamerika ein auf hellen Flächen dunkleres Gelb
+und im dunklen Modus einen hellen Gelbton.
+Indien verwendet Safran, Marokko bis Pakistan Türkis, Klassik Graphit,
+House Violett, Salsa Grün und Jazz Blau.
+
+Die afrikanischen Voreinstellungen stammen aus
+[Afrikanische-Radiosender.csv](data/Afrikanische-Radiosender.csv). Stadtangaben
+erscheinen, soweit sie in der CSV enthalten sind. Beim Update wird der neue
+Afrika-Tab ergänzt, während vorhandene Senderlisten und eigene Änderungen
+erhalten bleiben. Ältere JSON-Sicherungen mit vier Tabs lassen die aktuelle
+Afrika-Liste bestehen. Die bei der Streamprüfung nicht erreichbaren Sender
+Radio Balafon und Chillhouse Live wurden aus den Voreinstellungen entfernt
+und werden beim nächsten Laden einmalig auch aus gespeicherten Listen entfernt.
+Bereits vom Nutzer reparierte Stream-Adressen bleiben dabei erhalten.
+
+Die lateinamerikanischen Voreinstellungen stammen aus
+[Mittel-und-Suedamerika-Radiosender.csv](data/Mittel-und-Suedamerika-Radiosender.csv).
+Der neue Tab wird beim Update zusätzlich angelegt. Sicherungen aus Versionen
+mit vier oder fünf Tabs behalten die aktuellen regionalen Listen, die sie noch
+nicht enthalten. Quellen- und Prüfstatusangaben aus der CSV bleiben im JSON-Export
+erhalten.
+
+Der [Prüfbericht der 84 neuen Adressen](docs/stream-check-lateinamerika-2026-12-16.md)
+dokumentiert auch die vier aktuell auffälligen Einträge. Alle CSV-Einträge
+bleiben in der Auswahl erhalten.
+
+Die Voreinstellungen des Indien-Tabs stammen aus
+[Indien-Pakistan-und-Bangladesch-Radiosender.csv](data/Indien-Pakistan-und-Bangladesch-Radiosender.csv).
+Auch dieser Tab wird zu vorhandenen Listen ergänzt. Sicherungen aus Versionen
+mit vier, fünf oder sechs Tabs behalten regionale Listen, die sie noch nicht
+enthalten. Mehrere Quellen pro Sender und die ursprünglichen Prüfangaben
+bleiben beim Bearbeiten und Export erhalten.
+
+Die 74 Voreinstellungen von „Marokko bis Pakistan“ stammen aus
+[Naher-und-Mittlerer-Osten-Radiosender.csv](data/Naher-und-Mittlerer-Osten-Radiosender.csv).
+Der Bereich wird zu bestehenden Listen ergänzt; ältere Sicherungen behalten
+diese Liste. Die CSV enthält keine pakistanischen Sender; diese stehen bereits
+im Bereich Indien. Der laut CSV nicht abspielbare Sender Radio Ava wurde aus den Voreinstellungen
+und einmalig aus gespeicherten Listen entfernt. Reparierte Stream-Adressen bleiben erhalten.
+Details stehen im [Recherchebericht](docs/nahost-radio-recherche-2026-12-16.md).
+
+Die Ergebnisse der Prüfung aller 177 Stream-Adressen vom 16. Dezember 2026
+stehen im [Stream-Prüfbericht](docs/stream-check-2026-12-16.md), einschließlich
+der Einschränkungen einzelner HTTP-Streams auf HTTPS-Seiten.
 
 Die Senderlisten gehören zum jeweiligen Browser und zur Website-Adresse.
 Ein anderer Browser oder ein anderes Gerät hat eine eigene Liste. Ein
@@ -31,6 +93,9 @@ wechselst. Der gewählte Sender spielt dabei weiter, bis du ihn pausierst,
 stoppst oder einen anderen Sender auswählst.
 
 - **Wiedergabe:** Play, Pause, Fortsetzen, Stop und ein Lautstärkeregler.
+- **Playlist-Sender:** M3U-Adressen werden aufgelöst. HLS-Sender spielen in Safari
+  nativ und in anderen unterstützten Browsern über das lokal mitgelieferte HLS.js.
+  Die Bibliothek wird erst beim Start eines HLS-Senders geladen.
 - **Aktueller Titel:** Anzeige der ICY-Metadaten des Senders mit automatischer
   Aktualisierung. Ohne Angaben erscheint ein entsprechender Hinweis.
 - **RTA:** Sieben Balken zeigen die Pegel der Frequenzbereiche von 20 Hz bis

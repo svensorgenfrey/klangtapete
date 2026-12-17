@@ -33,7 +33,20 @@
   var editor = $("station-editor"), form = $("station-form");
   var confirmation = $("station-confirm");
   var selectedId = null, busy = false;
-  var fields = ["name", "genre", "url", "type", "country", "site", "tags", "note", "strict"];
+  var fields = ["name", "genre", "url", "type", "country", "region", "language", "site", "tags", "note", "strict"];
+
+  function showRegionField() {
+    var meta = window.GROUPS_META[$("station-genre").value];
+    var regions = meta && meta.regions;
+    var select = $("station-region");
+    var previous = select.value;
+    select.innerHTML = "";
+    select.add(new Option("Weitere Sender", ""));
+    (regions || []).forEach(function (region) { select.add(new Option(region, region)); });
+    select.value = regions && regions.indexOf(previous) !== -1 ? previous : "";
+    $("station-region-field").hidden = !regions;
+  }
+  $("station-genre").addEventListener("change", showRegionField);
 
   function notice(message, error) {
     $("station-notice").textContent = message;
@@ -72,6 +85,10 @@
     $("station-editor-title").textContent = found ? "Sender bearbeiten" : "Sender hinzufügen";
     $("station-delete").hidden = !found;
     $("station-genre").value = found ? found.genre : document.documentElement.dataset.group;
+    showRegionField();
+    if (found && found.station.region && !Array.from($("station-region").options).some(function (option) { return option.value === found.station.region; })) {
+      $("station-region").add(new Option(found.station.region, found.station.region));
+    }
     if (found) {
       fields.forEach(function (field) {
         if (field === "genre") return;
@@ -120,7 +137,8 @@
       var search = $("q-" + genre);
       search.value = "";
       search.dispatchEvent(new Event("input", { bubbles: true }));
-      $("tab-" + genre).click();
+      $("category-select").value = genre;
+      $("category-select").dispatchEvent(new Event("change", { bubbles: true }));
       notice(store.persistent ? "Sender gespeichert." : "Sender für diese Sitzung übernommen.");
     } catch (error) { showFormError(error); }
     finally { setBusy(false); }
@@ -163,7 +181,7 @@
   $("station-import-json").addEventListener("click", function () { $("station-import-file").click(); });
   $("station-import-cancel").addEventListener("click", function () { $("station-import-menu").close(); });
   $("station-restore-defaults").addEventListener("click", async function () {
-    if (!await confirm("Voreingestellte Sender wiederherstellen?", "Alle vier lokalen Senderlisten werden durch die voreingestellten Sender ersetzt. Eigene Änderungen gehen dabei verloren. Deine Equalizereinstellungen bleiben erhalten.", "Wiederherstellen")) return;
+    if (!await confirm("Voreingestellte Sender wiederherstellen?", "Alle lokalen Senderlisten werden durch die voreingestellten Sender ersetzt. Eigene Änderungen gehen dabei verloren. Deine Equalizereinstellungen bleiben erhalten.", "Wiederherstellen")) return;
     $("station-restore-defaults").disabled = true;
     try {
       await store.restoreDefaults();
@@ -182,7 +200,7 @@
       if (file.size > 5 * 1024 * 1024) throw new Error("Die JSON-Datei darf höchstens 5 MB groß sein.");
       var imported = store.parseImport(await file.text());
       var summary = Object.keys(imported).map(function (genre) { return window.GROUPS_META[genre].label + ": " + imported[genre].length; }).join(" · ");
-      if (!await confirm("Senderlisten importieren?", summary + ". Der Import ersetzt alle vier lokalen Senderlisten. Deine Equalizereinstellungen bleiben erhalten.", "Listen ersetzen")) {
+      if (!await confirm("Senderlisten importieren?", summary + ". Der Import ersetzt deine lokalen Senderlisten. Deine Equalizereinstellungen bleiben erhalten.", "Listen ersetzen")) {
         notice("Import abgebrochen.");
         return;
       }

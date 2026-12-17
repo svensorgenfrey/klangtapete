@@ -56,7 +56,7 @@ async function run() {
     title = 'Nach Pause';
     await page.locator('#pause').click();
     await page.waitForFunction(() => document.querySelector('#player-title').textContent === 'Nach Pause');
-    await page.locator('#tab-house').click();
+    await page.locator('#category-select').selectOption('house');
     assert.equal(await page.locator('#player-title').textContent(), title);
     title = null;
     await page.waitForFunction(() => document.querySelector('#player-title').textContent === 'Keine Titelinformationen verfügbar.');
@@ -65,7 +65,7 @@ async function run() {
     hold = true;
     for (let attempt = 0; !held && attempt < 100; attempt++) await new Promise(resolve => setTimeout(resolve, 30));
     assert(held, 'Polling must continue after a metadata update');
-    await page.locator('#tab-klassik').click();
+    await page.locator('#category-select').selectOption('klassik');
     title = 'Anderer Sender';
     await cards.nth(2).locator('.btn-play').click();
     await page.waitForFunction(() => document.querySelector('#player-title').textContent === 'Anderer Sender');

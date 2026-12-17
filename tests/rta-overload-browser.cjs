@@ -68,7 +68,7 @@ async function run() {
     await page.waitForTimeout(800);
     assert.deepEqual(await overloaded(page), Array(7).fill(true));
     await page.waitForFunction(() => document.querySelectorAll('.rta__fill.is-overloaded').length === 0, null, { timeout: 1500 });
-    assert.equal(await page.locator('.rta__fill').first().evaluate(fill => getComputedStyle(fill).backgroundImage !== 'none'), true);
+    assert.equal(await page.locator('.rta__fill').first().evaluate(fill => getComputedStyle(fill).backgroundColor !== 'rgb(240, 68, 56)'), true);
 
     // Eine erneute Überschreitung verlängert die Rotphase erneut um eine Sekunde.
     await page.evaluate(() => { window.__rtaValue = 255; });

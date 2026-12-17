@@ -23,3 +23,15 @@ Für die WALM-Analyse muss zusätzlich `walm-stream.php` in denselben Ordner wie
 AAC benutzt WebCodecs (`AudioDecoder`) mit vollständigen ADTS-Frames. Fehlt diese
 Browser-API oder erlaubt ein Sender keinen CORS-Zugriff, bleibt die native
 Wiedergabe verfügbar; deren RTA ist auf betroffenen WebKit-Versionen eingeschränkt.
+
+## HLS-Wiedergabe
+
+`hls-1.7.3.light.min.js` ist das unveränderte Light-Browser-Bundle von
+[HLS.js 1.7.3](https://github.com/video-dev/hls.js/releases/tag/v1.7.3),
+veröffentlicht unter Apache-2.0 (siehe `hls-LICENSE`).
+Quelle: https://cdn.jsdelivr.net/npm/hls.js@1.7.3/dist/hls.light.min.js
+Lizenz: https://cdn.jsdelivr.net/npm/hls.js@1.7.3/LICENSE
+
+`playlist-stream.js` lädt es bei Bedarf lokal. Es werden keine Bibliotheken
+von einem externen CDN nachgeladen. Das Light-Bundle enthält die für die
+Audiosender erforderliche HLS-Wiedergabe.
