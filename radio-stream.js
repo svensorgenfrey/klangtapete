@@ -1,6 +1,6 @@
 /* Direkte PCM-Wiedergabe für WebKit: native Icecast-Quellen liefern dort
  * teilweise keine Samples an MediaElementAudioSourceNode (WebKit #180696).
- * MP3: mpg123-decoder 1.0.3; AAC/ADTS: WebCodecs, sofern unterstützt. */
+ * MP3: mpg123-decoder; AAC/ADTS: WebCodecs; HLS: dekodierte Audiosegmente. */
 (function () {
   "use strict";
   var decoderScript;
@@ -36,7 +36,8 @@
   RadioPCMStream.isSupported = function (type) {
     return !!(window.fetch && window.ReadableStream && window.AbortController &&
       ((type === "mp3" && window.WebAssembly) ||
-       (type === "aac" && window.AudioDecoder && window.EncodedAudioChunk)));
+       (type === "aac" && window.AudioDecoder && window.EncodedAudioChunk) ||
+       (type === "hls" && window.RadioPlaylists)));
   };
 
   Object.defineProperty(RadioPCMStream.prototype, "currentTime", {
@@ -88,6 +89,11 @@
       if (!current() || !length) return;
       var buffer = self.ctx.createBuffer(channelData.length, length, sampleRate);
       channelData.forEach(function (data, i) { buffer.copyToChannel(data, i); });
+      scheduleBuffer(buffer);
+    }
+
+    function scheduleBuffer(buffer) {
+      if (!current()) return;
       var node = self.ctx.createBufferSource();
       node.buffer = buffer;
       node.connect(s.gain);
@@ -104,9 +110,26 @@
       s.resolve();
     }
 
+    async function waitForBuffer() {
+      // Auch bei Pause/Hintergrund keine unbegrenzte PCM-Warteschlange.
+      while (current() && s.nextTime > self.ctx.currentTime + 3) {
+        await new Promise(function (resolve) { setTimeout(resolve, 100); });
+      }
+    }
+
     async function run() {
       var reader;
       try {
+        if (self.options.type === "hls") {
+          await window.RadioPlaylists.playHlsPcm(self.src, s.controller.signal, function (bytes) {
+            return self.ctx.decodeAudioData(bytes);
+          }, async function (buffer) {
+            await waitForBuffer();
+            scheduleBuffer(buffer);
+          });
+          if (current() && s.startTime === null) throw new Error("HLS enthält kein decodierbares Audio");
+          return;
+        }
         if (self.options.type === "mp3") {
           await loadMpegDecoder();
           if (!current()) return;
@@ -142,10 +165,7 @@
         var pending = new Uint8Array(0), timestamp = 0;
         var rates = [96000, 88200, 64000, 48000, 44100, 32000, 24000, 22050, 16000, 12000, 11025, 8000, 7350];
         while (current()) {
-          // Auch bei Pause/Hintergrund keine unbegrenzte PCM-Warteschlange.
-          while (current() && s.nextTime > self.ctx.currentTime + 3) {
-            await new Promise(function (resolve) { setTimeout(resolve, 100); });
-          }
+          await waitForBuffer();
           if (!current()) return;
           var part = await reader.read();
           if (!current()) return;

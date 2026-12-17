@@ -17,8 +17,8 @@ Das separate Bundle kann durch eine kompatible eigene Version ersetzt werden.
 Beim Kopieren/Veröffentlichen des Players müssen `index.html`, `musik.css`, alle
 JavaScript-Dateien im Projektstamm und der Ordner `vendor` zusammen erhalten
 bleiben. Die Dateiaufteilung ist in `../README.md` beschrieben.
-Für die WALM-Analyse muss zusätzlich `walm-stream.php` in denselben Ordner wie
-`index.html` hochgeladen werden.
+Für die Analyse von WALM 2 HD, Dhaka FM 90.4 und Radio Bangla Net müssen
+`walm-stream.php` und `regional-stream.php` neben `index.html` liegen.
 
 AAC benutzt WebCodecs (`AudioDecoder`) mit vollständigen ADTS-Frames. Fehlt diese
 Browser-API oder erlaubt ein Sender keinen CORS-Zugriff, bleibt die native
@@ -35,3 +35,9 @@ Lizenz: https://cdn.jsdelivr.net/npm/hls.js@1.7.3/LICENSE
 `playlist-stream.js` lädt es bei Bedarf lokal. Es werden keine Bibliotheken
 von einem externen CDN nachgeladen. Das Light-Bundle enthält die für die
 Audiosender erforderliche HLS-Wiedergabe.
+
+Für den direkten WebKit-Audioweg lädt `playlist-stream.js` bei MPEG-TS-Segmenten
+`mux-7.1.0.min.js`, das unveränderte Browser-Bundle von
+[mux.js 7.1.0](https://github.com/videojs/mux.js). Es trennt das Audiomaterial
+vom Transportstrom. Die Dekodierung übernimmt Web Audio.
+Die Bibliothek steht unter Apache-2.0 (siehe `mux-LICENSE`).

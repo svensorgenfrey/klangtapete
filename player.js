@@ -324,6 +324,17 @@
     startOn(plainAudio, card, token);
   }
 
+  function fallbackFrom(el, card) {
+    // HLS-Varianten außerhalb des PCM-Pfads bleiben über den HLS-Player abspielbar.
+    if (el === pcmAudio && card.station.type === "hls" && buildAudioGraph(false)) {
+      var token = ++playToken;
+      resetPlayback();
+      startOn(audio, card, token);
+    } else {
+      fallbackToPlain(card);
+    }
+  }
+
   function resetPlayback() {
     if (playlistSession) { playlistSession.destroy(); playlistSession = null; }
     if (pcmAudio) { pcmAudio.pause(); pcmAudio = null; }
@@ -348,19 +359,21 @@
     equalizer.setAvailable(el !== plainAudio && !!equalizerInput);
     syncVolume();
     // Der Originalstream bleibt der Ersatzweg, falls der eigene Proxy ausfällt.
-    var playlist = card.station.type === "hls" || card.station.type === "playlist";
+    var url = el === plainAudio ? card.station.url : analysisUrlOf(card);
+    var playlist = el !== pcmAudio && (card.station.type === "hls" || card.station.type === "playlist");
     var playPromise;
     if (playlist) {
-      playlistSession = window.RadioPlaylists.attach(el, card.station.url, card.station.type, function (err) {
+      playlistSession = window.RadioPlaylists.attach(el, url, card.station.type, function (err) {
         if (token !== playToken) return;
-        showPlaybackError(card, err.message);
+        if (el !== plainAudio) fallbackFrom(el, card);
+        else showPlaybackError(card, err.message);
       });
       playPromise = playlistSession.ready.then(function () {
         if (token !== playToken) throw new DOMException("Wiedergabe beendet", "AbortError");
         return el.play();
       });
     } else {
-      el.src = el === plainAudio ? card.station.url : analysisUrlOf(card);
+      el.src = url;
       playPromise = el.play();
     }
     var started = false;
@@ -383,7 +396,7 @@
       if (token !== playToken || started) return;
       if (!el.paused && el.readyState >= 2) { markStarted(); return; }
       if (el.error || el.readyState === 0) {
-        if (el !== plainAudio) fallbackToPlain(card);
+        if (el !== plainAudio) fallbackFrom(el, card);
         else showPlaybackError(card, el.error ? (el.error.code || "Stream-Fehler") : "keine Daten");
       }
     }, 8000);
@@ -395,8 +408,8 @@
       clearTimeout(settle);
       if (token !== playToken || started) return;
       var name = err && err.name ? err.name : "Fehler";
-      rtaLog("play() abgelehnt auf " + hostOf(card.station.url), name);
-      if (el !== plainAudio) fallbackToPlain(card);
+      rtaLog("play() abgelehnt auf " + hostOf(card.station.url), err && err.message || name);
+      if (el !== plainAudio) fallbackFrom(el, card);
       else showPlaybackError(card, name);
     });
   }
@@ -411,6 +424,22 @@
 
   function toggle(card) {
     if (playingCard === card) { stop(); return; }
+    play(card);
+  }
+
+  function playRandom(cards) {
+    var others = cards.filter(function (card) { return card !== playingCard; });
+    var choices = others.length ? others : cards;
+    if (!choices.length) return;
+    var card = choices[Math.floor(Math.random() * choices.length)];
+    if (card === playingCard) {
+      if (paused) pauseToggle();
+    } else {
+      play(card);
+    }
+  }
+
+  function play(card) {
     stop();
 
     var token = ++playToken;
@@ -437,7 +466,7 @@
           onError: function (err) {
             if (playingCard !== card || activeAudio !== pcmAudio) return;
             rtaLog("PCM-Stream fehlgeschlagen", err && err.message);
-            fallbackToPlain(card);
+            fallbackFrom(pcmAudio, card);
           }
         });
         startOn(pcmAudio, card, token);
@@ -545,5 +574,5 @@
     if (paused) card.status.querySelector(".status-text").textContent = "pausiert";
   }
 
-  window.RadioPlayer = { toggle: toggle, stop: stop, reconcileStations: reconcileStations, rebindCard: rebindCard };
+  window.RadioPlayer = { toggle: toggle, playRandom: playRandom, stop: stop, reconcileStations: reconcileStations, rebindCard: rebindCard };
 })();

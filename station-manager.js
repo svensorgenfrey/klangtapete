@@ -134,11 +134,17 @@
     try {
       await store.save(value, genre, selectedId);
       editor.close();
-      var search = $("q-" + genre);
-      search.value = "";
-      search.dispatchEvent(new Event("input", { bubbles: true }));
-      $("category-select").value = genre;
-      $("category-select").dispatchEvent(new Event("change", { bubbles: true }));
+      var search = $("station-search");
+      if (selectedId && search.value.trim()) {
+        search.focus();
+      } else {
+        if (search.value) {
+          search.value = "";
+          search.dispatchEvent(new Event("input", { bubbles: true }));
+        }
+        $("category-select").value = genre;
+        $("category-select").dispatchEvent(new Event("change", { bubbles: true }));
+      }
       notice(store.persistent ? "Sender gespeichert." : "Sender für diese Sitzung übernommen.");
     } catch (error) { showFormError(error); }
     finally { setBusy(false); }

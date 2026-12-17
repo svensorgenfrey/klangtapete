@@ -36,15 +36,15 @@
 }
 
 /* Sendernamen, Tab-Beschriftungen und Tab-Titel teilen die Kategoriefarbe. */
-#panel-klassik, #category-select option[value="klassik"], :root[data-group="klassik"] .category-picker { --station-name: light-dark(#45515b, #c0c6ce); }
-#panel-house, #category-select option[value="house"], :root[data-group="house"] .category-picker { --station-name: light-dark(#7745b5, #d4b8ff); }
-#panel-salsa, #category-select option[value="salsa"], :root[data-group="salsa"] .category-picker { --station-name: light-dark(#216e36, #8fd79b); }
-#panel-jazz, #category-select option[value="jazz"], :root[data-group="jazz"] .category-picker { --station-name: light-dark(#165fba, #93bdff); }
-#panel-afrika, #category-select option[value="afrika"], :root[data-group="afrika"] .category-picker { --station-name: light-dark(#b3261e, #ffb4ab); }
-#panel-lateinamerika, #category-select option[value="lateinamerika"], :root[data-group="lateinamerika"] .category-picker { --station-name: light-dark(#806000, #f6d565); }
-#panel-indien, #category-select option[value="indien"], :root[data-group="indien"] .category-picker { --station-name: light-dark(#9a4600, #ffb877); }
+#panel-klassik, [data-station-category="klassik"], #category-select option[value="klassik"], :root[data-group="klassik"] .category-picker { --station-name: light-dark(#45515b, #c0c6ce); }
+#panel-house, [data-station-category="house"], #category-select option[value="house"], :root[data-group="house"] .category-picker { --station-name: light-dark(#7745b5, #d4b8ff); }
+#panel-salsa, [data-station-category="salsa"], #category-select option[value="salsa"], :root[data-group="salsa"] .category-picker { --station-name: light-dark(#216e36, #8fd79b); }
+#panel-jazz, [data-station-category="jazz"], #category-select option[value="jazz"], :root[data-group="jazz"] .category-picker { --station-name: light-dark(#165fba, #93bdff); }
+#panel-afrika, [data-station-category="afrika"], #category-select option[value="afrika"], :root[data-group="afrika"] .category-picker { --station-name: light-dark(#b3261e, #ffb4ab); }
+#panel-lateinamerika, [data-station-category="lateinamerika"], #category-select option[value="lateinamerika"], :root[data-group="lateinamerika"] .category-picker { --station-name: light-dark(#806000, #f6d565); }
+#panel-indien, [data-station-category="indien"], #category-select option[value="indien"], :root[data-group="indien"] .category-picker { --station-name: light-dark(#9a4600, #ffb877); }
 
-#panel-nahost, #category-select option[value="nahost"], :root[data-group="nahost"] .category-picker { --station-name: light-dark(#006a70, #65dad7); }
+#panel-nahost, [data-station-category="nahost"], #category-select option[value="nahost"], :root[data-group="nahost"] .category-picker { --station-name: light-dark(#006a70, #65dad7); }
 
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"]  { color-scheme: dark; }
@@ -102,6 +102,7 @@ body {
 }
 .masthead__actions { display: flex; align-items: center; gap: 8px; margin-left: auto; flex: none; }
 .station-menu { position: relative; z-index: 30; }
+.random-play,
 .station-menu > summary {
   display: flex;
   align-items: center;
@@ -115,10 +116,14 @@ body {
   list-style: none;
   cursor: pointer;
 }
+.random-play { padding: 0; }
+.random-play:disabled { opacity: .45; cursor: default; }
+.random-play:enabled:hover,
+.station-menu > summary:hover, .station-menu[open] > summary { background: var(--accent-soft); }
+.random-play:focus-visible,
+.station-menu > summary:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 .station-menu > summary::-webkit-details-marker { display: none; }
 .station-menu > summary::marker { content: ""; }
-.station-menu > summary:hover, .station-menu[open] > summary { background: var(--accent-soft); }
-.station-menu > summary:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 .station-menu__panel {
   position: absolute;
   right: 0;
@@ -144,16 +149,11 @@ body {
 
 .brand { display: flex; align-items: center; gap: 14px; min-width: 0; }
 .brand__icon {
+  display: block;
   width: 52px;
   height: 52px;
-  display: grid;
-  place-items: center;
   flex: none;
-  color: var(--accent);
-  background: var(--accent-soft);
-  border-radius: 16px;
 }
-.brand__icon svg { width: 28px; height: 28px; }
 .masthead h1 {
   margin: 0;
   font-weight: 500;
@@ -230,8 +230,9 @@ body {
 }
 
 /* ---- Material-Auswahlmenü für Senderkategorien ---- */
-.category-picker { max-width: var(--maxw); margin: 0 auto; display: grid; gap: 6px; padding-bottom: 20px; border-bottom: 1px solid var(--line-soft); }
-.category-picker label { font-size: 13px; font-weight: 500; color: var(--muted); }
+.category-picker { max-width: var(--maxw); margin: 0 auto; display: grid; gap: 12px; padding-bottom: 20px; border-bottom: 1px solid var(--line-soft); }
+.category-picker__divider { margin: 0; border: 0; border-top: 1px solid var(--line-soft); }
+.category-picker__label { font-size: 13px; font-weight: 500; color: var(--muted); }
 .category-picker select {
   width: min(100%, 360px);
   min-height: 56px;
@@ -264,19 +265,10 @@ main {
   font-variant-numeric: tabular-nums;
 }
 
-/* ---- Toolbar ---- */
-.toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 14px 22px;
-  align-items: center;
-  justify-content: space-between;
-  padding: 20px 0 0;
-}
+/* ---- Senderübergreifende Suche ---- */
 .search {
   position: relative;
-  flex: 1 1 300px;
-  max-width: 560px;
+  width: min(100%, 560px);
 }
 .search__icon {
   position: absolute;
@@ -288,7 +280,7 @@ main {
 }
 .search input {
   width: 100%;
-  padding: 12px 16px 12px 42px;
+  padding: 12px 52px 12px 42px;
   font: inherit;
   color: var(--ink);
   background: var(--paper-2);
@@ -303,6 +295,27 @@ main {
   border-color: var(--gold);
   box-shadow: 0 0 0 3px var(--focus-ring);
 }
+.search input::-webkit-search-cancel-button { display: none; }
+.search__clear {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  border-radius: 100px;
+  cursor: pointer;
+}
+.search__clear:hover { color: var(--ink); }
+.search__clear:focus-visible { outline: 2px solid var(--accent); }
+.search__clear svg { width: 20px; height: 20px; }
+#search-matches .region-heading { color: var(--station-name); }
 
 /* ---- Station grid ---- */
 .stations {
@@ -832,11 +845,12 @@ main {
   color: var(--muted);
 }
 .colophon p { max-width: 74ch; margin: 0; }
+.colophon p + p { margin-top: 8px; }
+.colophon a { color: var(--accent); text-underline-offset: .15em; }
 /* ---- Responsive ---- */
 @media (max-width: 560px) {
-  .search { max-width: none; }
   .stations { grid-template-columns: minmax(0, 1fr); }
-  .masthead__row { gap: 10px; }
+  .masthead__row { gap: 10px 4px; }
   .player {
     border-radius: 18px;
     padding: 10px 12px 12px;
@@ -865,7 +879,7 @@ main {
 
 
 /* Tab-Titel in Kategoriefarbe; regionale Listen mit neutralen Überschriften. */
-.panel-heading { margin: 28px 0 0; font-size: 28px; line-height: 1.3; font-weight: 400; letter-spacing: -.3px; color: var(--station-name); }
+.panel-heading { margin: 28px 0 0; font-size: 28px; line-height: 1.3; font-weight: 400; letter-spacing: -.3px; color: var(--station-name, var(--ink)); }
 .panel-description { max-width: 70ch; margin: 8px 0 0; font-size: 14px; color: var(--muted); }
 .station-regions { display: grid; gap: 24px; padding-top: 24px; }
 .region-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 0; font-size: 20px; font-weight: 500; line-height: 1.4; }
@@ -878,14 +892,16 @@ main {
   .masthead h1 { font-size: 22px; }
   .brand { gap: 10px; }
   .brand__subtitle { display: none; }
-  .brand__icon { width: 36px; height: 36px; border-radius: 12px; }
-  .brand__icon svg { width: 24px; height: 24px; }
+  .brand__icon { width: 36px; height: 36px; }
   .masthead__actions { gap: 4px; }
+  .random-play { width: 44px; height: 44px; }
   .panel-heading { font-size: 24px; margin-top: 24px; }
   .card { padding: 20px; }
   .panel-count { font-size: 12px; }
   .search input { font-size: 14px; min-height: 48px; }
 }
-@media (max-width: 400px) {
-  .brand__icon { display: none; }
+@media (max-width: 340px) {
+  .masthead h1 { font-size: 20px; }
+  .brand { gap: 7px; }
+  .brand__icon { width: 28px; height: 28px; }
 }

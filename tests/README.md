@@ -42,7 +42,9 @@ Der Chromium-Lauf prüft sowohl den PCM-Weg mit Safari-User-Agent als auch den
 bisherigen nativen Weg. Der WebKit-Lauf benutzt die tatsächliche WebKit-Engine.
 Ein Test auf einem physischen iPad bleibt zusätzlich sinnvoll.
 
-`ui-browser.cjs` prüft zusätzlich Tabs mit Tastatur, Suche und Suchzustand,
+`ui-browser.cjs` prüft zusätzlich Tabs mit Tastatur, globale Suchtreffer aus
+mehreren Kategorien, laufende Wiedergabe beim Wechsel zwischen Liste und
+Suchergebnis, Bearbeiten aus der Suche,
 Theme-Wechsel samt Systemmodus, Speicherung, gesperrten localStorage und alle
 acht Kategorien in hell/dunkel bei 1280, 390 und 320 Pixel Breite. Es prüft dabei
 identische Oberflächen und übereinstimmende Farben für Sendernamen, Tab-Titel
@@ -72,7 +74,7 @@ samt Erneuerung sowie getrennten Bandstatus, Pause und Stop.
 `stations-browser.cjs` prüft die tatsächlichen IndexedDB-Datensätze, Anlegen,
 Bearbeiten, Genrewechsel und Löschen einschließlich Abbrechen. Es testet die
 Wiedergabe beim Bearbeiten, JSON-Download/-Import, ungültige Dateien, leere
-Listen nach Reload, Wiederherstellung der 391 Voreinstellungen, parallele
+Listen nach Reload, Wiederherstellung der 389 Voreinstellungen, parallele
 Änderungen in zwei Tabs, Schreibfehler und den Fall gesperrter IndexedDB.
 Die übrigen Tests warten auf `data-stations-ready="true"`, bevor sie Sender
 verwenden, da die Listen nun asynchron aus IndexedDB geladen werden.
@@ -81,7 +83,7 @@ erhaltene eigene Sender, leere Genres, vorhandene WFMU-Einträge ohne Duplikate
 und dauerhaftes Entfernen nach der einmaligen Ergänzung. Ein zeitversetzter Upload
 (neuer Store mit alter Senderdatei) prüft, dass WFMU beim nächsten Laden mit aktuellen
 Senderdaten ergänzt wird, ohne zwischenzeitlich angelegte Sender zu verlieren.
-Afrika, Lateinamerika, Indien und Marokko bis Pakistan werden beim Upgrade ergänzt; gelöschte afrikanische Sender
+Afrika, Lateinamerika, Indien und Marokko bis Türkei werden beim Upgrade ergänzt; gelöschte afrikanische Sender
 bleiben nach erneutem Laden gelöscht. Die einmalige Bereinigung von Radio
 Balafon und Chillhouse Live wird auch mit bestehenden Datenbanken der Versionen
 1, 2 und 3 sowie mit verschobenen Sendereinträgen geprüft.
@@ -104,12 +106,16 @@ Speicherung und ältere JSON-Sicherungen mit vier bzw. fünf Tabs. Ein lokales
 M3U- und ein HLS-Manifest mit dem eigenen CC0-MP3-Testsignal prüfen echte
 decodierte Wiedergabe samt RTA, Pause, Stop und Tabwechseln.
 
-`india-browser.cjs` vergleicht alle 58 Sender und ihre Herkunft, Sprache,
+`india-browser.cjs` vergleicht alle 56 Sender und ihre Herkunft, Sprache,
 Beschreibung, Originaladresse, Quellen und Prüfangaben mit der CSV. Es prüft
 Länderüberschriften und Zähler, Suche, mobile Sichtbarkeit des aktiven Tabs,
 Regionsauswahl, Bearbeitung, mehrere Quellen und deren Einzelvalidierung,
 Speicherung, ältere Sicherungen mit vier, fünf oder sechs Tabs, das dauerhafte
-Entfernen eines Senders und die Wiedergabe über Tabwechsel hinweg.
+Entfernen eines Senders und die Wiedergabe über Tabwechsel hinweg. Der Test
+prüft außerdem, dass alte Indien-Voreinstellungen aktualisiert und eigene
+Stream-Adressen erhalten werden. Ein iPad-Browserprofil muss AAC-Segmente
+sowie MPEG-TS mit AAC und MP3 als PCM an den RTA liefern. Die AAC- und
+MPEG-TS-Dateien in `fixtures/` enthalten ausschließlich erzeugte Testtöne.
 
 `nahost-browser.cjs` vergleicht alle 74 aktiven Sender und Karten mit der CSV, prüft
 regionale Überschriften, Suche, das Entfernen von Radio Ava,

@@ -2754,9 +2754,10 @@ window.STATIONS_GROUPS = {
         "Spanisch"
       ],
       "type": "mp3",
-      "url": "https://stream.zeno.fm/cc6vqgx4kv8uv",
-      "source": "https://www.radio-browser.info/",
-      "verification": "Nicht aus Deutschland verifiziert"
+      "url": "https://radiolatina.info/8772/stream",
+      "previousUrl": "https://stream.zeno.fm/cc6vqgx4kv8uv",
+      "source": "https://radiolatina.info/8772/stats | https://tingfm.com/radio/23779",
+      "verification": "HTTPS-Stream und RTA in Chromium und WebKit mit iPhone- und iPad-Profil bestätigt am 17.12.2026"
     },
     {
       "id": "seed-lateinamerika-40",
@@ -3881,8 +3882,9 @@ window.STATIONS_GROUPS = {
       ],
       "type": "aac",
       "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/SP_R3563475_SC",
+      "analysisUrl": "regional-stream.php?station=bangla-net",
       "source": "https://de1.api.radio-browser.info/json/stations/byuuid/624a2c84-df0f-4c56-b34b-453cb2a74fad",
-      "verification": "Browser-Wiedergabe über HTTPS bestätigt am 16.12.2026; Deutschland-Standort nicht gesondert verifiziert"
+      "verification": "Wiedergabe und RTA über Stream-Proxy bestätigt am 17.12.2026"
     },
     {
       "id": "seed-indien-26",
@@ -3897,9 +3899,9 @@ window.STATIONS_GROUPS = {
         "Kannada"
       ],
       "type": "aac",
-      "url": "https://radio.garden/api/ara/content/listen/wnpDPXNr/channel.mp3",
+      "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/SAM08AAC013.aac",
       "source": "https://radio.garden/visit/mangaluru/AZhYJs4F | https://de1.api.radio-browser.info/json/stations/byuuid/09199b74-0876-4eff-ac59-2218afdd3b03",
-      "verification": "Browser-Wiedergabe über HTTPS bestätigt am 16.12.2026; Deutschland-Standort nicht gesondert verifiziert"
+      "verification": "Direktstream und RTA über HTTPS bestätigt am 17.12.2026"
     },
     {
       "id": "seed-indien-27",
@@ -3931,21 +3933,6 @@ window.STATIONS_GROUPS = {
       "type": "mp3",
       "url": "https://stream.zeno.fm/10rt7tpf6ehvv",
       "source": "https://de1.api.radio-browser.info/json/stations/byuuid/023f52a1-3b6b-4226-9eff-5f2f3496a1ef",
-      "verification": "Browser-Wiedergabe über HTTPS bestätigt am 16.12.2026; Deutschland-Standort nicht gesondert verifiziert"
-    },
-    {
-      "id": "seed-indien-29",
-      "name": "RADIO MATTOLI",
-      "country": "Indien",
-      "region": "Indien",
-      "language": "Unklar",
-      "note": "Regionales Kultur- und Musikprogramm; auch Wortsendungen",
-      "tags": [
-        "Indien"
-      ],
-      "type": "mp3",
-      "url": "https://cast1.my-control-panel.com/proxy/radiomattoli/stream",
-      "source": "https://de1.api.radio-browser.info/json/stations/byuuid/11a87c9e-395f-475b-8ef9-3b2f56f2cdc7",
       "verification": "Browser-Wiedergabe über HTTPS bestätigt am 16.12.2026; Deutschland-Standort nicht gesondert verifiziert"
     },
     {
@@ -3993,9 +3980,9 @@ window.STATIONS_GROUPS = {
         "weitere indische Sprachen"
       ],
       "type": "mp3",
-      "url": "https://radio.garden/api/ara/content/listen/Myo7zNpV/channel.mp3?1667634784436",
+      "url": "https://sandeshradio2017.radioca.st/stream",
       "source": "http://www.sanjaydeshpande.com/sandeshradio.htm | https://de1.api.radio-browser.info/json/stations/byuuid/c6450ca5-c8d8-4366-b93b-7eb5a6cfcecb",
-      "verification": "Browser-Wiedergabe über HTTPS bestätigt am 16.12.2026; Deutschland-Standort nicht gesondert verifiziert"
+      "verification": "Direktstream und RTA über HTTPS bestätigt am 17.12.2026"
     },
     {
       "id": "seed-indien-33",
@@ -4200,8 +4187,9 @@ window.STATIONS_GROUPS = {
       ],
       "type": "mp3",
       "url": "https://play.dhakafm904.com/;",
+      "analysisUrl": "regional-stream.php?station=dhaka",
       "source": "https://dhakafm904.com/ | https://de1.api.radio-browser.info/json/stations/byuuid/aab51d1e-4cd8-4e93-b844-27813f2dfbb6",
-      "verification": "Browser-Wiedergabe über HTTPS bestätigt am 16.12.2026; Deutschland-Standort nicht gesondert verifiziert"
+      "verification": "Wiedergabe über HTTPS bestätigt am 17.12.2026; RTA über Dhaka-Proxy"
     },
     {
       "id": "seed-indien-46",
@@ -4265,22 +4253,6 @@ window.STATIONS_GROUPS = {
       "type": "hls",
       "url": "https://mtv.sunplex.live/Radio-dinraat/tracks-a1/mono.m3u8",
       "source": "https://radiodinraat.fm/ | https://de1.api.radio-browser.info/json/stations/byuuid/372a700e-a815-432a-bc95-d6184bf3f7a6",
-      "verification": "Browser-Wiedergabe über HTTPS bestätigt am 16.12.2026; Deutschland-Standort nicht gesondert verifiziert"
-    },
-    {
-      "id": "seed-indien-50",
-      "name": "Radio Foorti 88.0",
-      "country": "Dhaka, Bangladesch",
-      "region": "Bangladesch",
-      "language": "Bengalisch",
-      "note": "Bangladeschische Hits und ältere Lieder; auch internationale Titel und Moderation",
-      "tags": [
-        "Bangladesch",
-        "Bengalisch"
-      ],
-      "type": "mp3",
-      "url": "https://radiofoorti.fm/api/stream",
-      "source": "https://radiofoorti.fm/ | https://de1.api.radio-browser.info/json/stations/byuuid/79faaa2b-9edb-44c6-a265-09cd7758306f",
       "verification": "Browser-Wiedergabe über HTTPS bestätigt am 16.12.2026; Deutschland-Standort nicht gesondert verifiziert"
     },
     {
