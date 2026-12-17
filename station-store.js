@@ -47,10 +47,12 @@
       url: url(value.url, "Stream-Adresse", false),
       type: value.type,
       strict: value.strict !== false,
+      favorite: value.favorite === true,
       tags: []
     };
     if (["mp3", "aac", "hls", "playlist"].indexOf(result.type) === -1) throw new Error("Audioformat muss MP3, AAC, HLS oder M3U-Playlist sein.");
     if (value.strict != null && typeof value.strict !== "boolean") throw new Error("Die Moderationsangabe muss true oder false sein.");
+    if (value.favorite !== undefined && typeof value.favorite !== "boolean") throw new Error("Der Favoritenstatus muss true oder false sein.");
     if (value.tags != null) {
       if (!Array.isArray(value.tags) || value.tags.length > 20) throw new Error("Höchstens 20 Stichwörter je Sender verwenden.");
       result.tags = value.tags.map(function (tag) { return text(tag, "Stichwort", 60, true); });
@@ -311,6 +313,7 @@
         });
         if (existingId && !old) throw new Error("Dieser Sender wurde inzwischen entfernt. Bitte die Liste neu laden.");
         var next = Object.assign({}, value, { id: existingId || id() });
+        if (old) next.favorite = old.favorite === true;
         delete next.analysisUrl;
         if (old && old.url === next.url && old.analysisUrl) next.analysisUrl = old.analysisUrl;
         if (old && old.url === next.url) {
@@ -320,6 +323,18 @@
         // Beim Bearbeiten im selben Genre die bisherige Position beibehalten.
         if (previousIndex >= 0) current[genre].splice(Math.min(previousIndex, current[genre].length), 0, item);
         else current[genre].push(item);
+        return current;
+      });
+    },
+    setFavorite: function (stationId, favorite) {
+      return mutate(function (current) {
+        var station;
+        GENRES.some(function (genre) {
+          station = current[genre].find(function (item) { return item.id === stationId; });
+          return !!station;
+        });
+        if (!station) throw new Error("Dieser Sender ist nicht mehr vorhanden.");
+        station.favorite = favorite;
         return current;
       });
     },

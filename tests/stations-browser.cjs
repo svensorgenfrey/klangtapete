@@ -66,6 +66,10 @@ async function run() {
     const added = await page.evaluate(() => StationStore.lists.house.find(station => station.name === 'Mein Testsender'));
     assert(added.id);
     assert.deepEqual(added.tags, ['ruhig', 'Klavier']);
+    const star = card(page, 'Mein Testsender').locator('.card__favorite');
+    assert.equal(await star.getAttribute('aria-pressed'), 'false');
+    await star.click();
+    await page.waitForFunction(id => StationStore.lists.house.find(station => station.id === id).favorite, added.id);
 
     // Bearbeiten, Genrewechsel und Wiedergabe mit stabiler Sender-ID.
     await card(page, 'Mein Testsender').locator('.card__edit').click();
@@ -98,7 +102,13 @@ async function run() {
     const exported = JSON.parse(fs.readFileSync(await download.path(), 'utf8'));
     assert.equal(exported.format, 'klangtapete-stations');
     assert.equal(exported.genres.jazz.find(station => station.id === added.id).country, 'Österreich');
+    assert.equal(exported.genres.jazz.find(station => station.id === added.id).favorite, true);
     assert.equal(exported.genres.klassik[0].analysisUrl, 'walm-stream.php');
+    const olderBackup = structuredClone(exported);
+    delete olderBackup.genres.jazz.find(station => station.id === added.id).favorite;
+    assert.equal(await page.evaluate(({ backup, id }) =>
+      StationStore.parseImport(JSON.stringify(backup)).jazz.find(station => station.id === id).favorite,
+    { backup: olderBackup, id: added.id }), false);
 
     // Löschen mit Abbrechen, dann Bestätigen; aktiver Sender wird gestoppt.
     await card(page, 'Umbenannter Testsender').locator('.card__edit').click();
@@ -127,6 +137,11 @@ async function run() {
     await upload(page, exported);
     await confirm(page);
     await count(page, 390);
+    await open(page, server.base);
+    await page.locator('#favorites-toggle').click();
+    assert.deepEqual(await page.locator('#search-results .card__name').allTextContents(), ['Umbenannter Testsender']);
+    assert.equal(await card(page, 'Umbenannter Testsender').locator('.card__favorite').getAttribute('aria-pressed'), 'true');
+    await page.locator('#favorites-toggle').click();
     assert.equal(await page.evaluate(() => localStorage.getItem('music-equalizer-v1')), eqBefore);
 
     // Auch absichtlich leere Listen bleiben nach einem Reload leer.

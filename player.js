@@ -567,11 +567,14 @@
   }
 
   function rebindCard(card) {
-    if (!playingCard || playingCard.station.id !== card.station.id) return;
-    playingCard = card;
-    playerName.textContent = card.station.name;
-    setPlayingUI(card, true);
-    if (paused) card.status.querySelector(".status-text").textContent = "pausiert";
+    if (!playingCard || playingCard.station.id !== card.station.id) return card;
+    // Ausstehende Audio-Callbacks verwenden weiterhin dieselbe Karte.
+    var status = playingCard.status.querySelector(".status-text").textContent;
+    Object.assign(playingCard, card);
+    playerName.textContent = playingCard.station.name;
+    setPlayingUI(playingCard, true);
+    playingCard.status.querySelector(".status-text").textContent = status;
+    return playingCard;
   }
 
   window.RadioPlayer = { toggle: toggle, playRandom: playRandom, stop: stop, reconcileStations: reconcileStations, rebindCard: rebindCard };

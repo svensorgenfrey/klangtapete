@@ -102,6 +102,7 @@ body {
 }
 .masthead__actions { display: flex; align-items: center; gap: 8px; margin-left: auto; flex: none; }
 .station-menu { position: relative; z-index: 30; }
+.favorites-toggle,
 .random-play,
 .station-menu > summary {
   display: flex;
@@ -116,12 +117,18 @@ body {
   list-style: none;
   cursor: pointer;
 }
-.random-play { padding: 0; }
+.favorites-toggle, .random-play { padding: 0; }
 .random-play:disabled { opacity: .45; cursor: default; }
+.favorites-toggle:enabled:hover,
+.favorites-toggle[aria-pressed="true"],
 .random-play:enabled:hover,
 .station-menu > summary:hover, .station-menu[open] > summary { background: var(--accent-soft); }
+.favorites-toggle:focus-visible,
 .random-play:focus-visible,
 .station-menu > summary:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.favorites-toggle[aria-pressed="true"], .card__favorite[aria-pressed="true"] { color: var(--gold); }
+.favorite-icon { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; }
+button[aria-pressed="true"] .favorite-icon { fill: currentColor; }
 .station-menu > summary::-webkit-details-marker { display: none; }
 .station-menu > summary::marker { content: ""; }
 .station-menu__panel {
@@ -248,6 +255,7 @@ body {
 .category-picker select:hover { border-color: var(--station-name, var(--accent)); }
 .category-picker select:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .category-picker option { background: var(--card); color: var(--station-name, var(--ink)); }
+:root[data-favorites-only] .category-picker > :is(hr, label, select) { display: none; }
 
 /* ---- Panels ---- */
 main {
@@ -350,6 +358,13 @@ main {
   gap: 12px;
 }
 .card__top > div { min-width: 0; }
+.card__tools {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  margin: -8px -8px 0 0;
+}
+.card__favorite,
 .card__edit {
   display: inline-flex;
   align-items: center;
@@ -357,7 +372,6 @@ main {
   flex: none;
   width: 40px;
   height: 40px;
-  margin: -8px -8px 0 0;
   padding: 10px;
   border: 0;
   border-radius: 50%;
@@ -365,9 +379,10 @@ main {
   color: var(--muted);
   cursor: pointer;
 }
-.card__edit svg { width: 18px; height: 18px; }
-.card__edit:hover { background: var(--paper-2); color: var(--ink); }
-.card__edit:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.card__favorite svg, .card__edit svg { width: 18px; height: 18px; }
+.card__favorite:hover, .card__edit:hover { background: var(--paper-2); }
+.card__edit:hover { color: var(--ink); }
+.card__favorite:focus-visible, .card__edit:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .card__name, .card__note { overflow-wrap: anywhere; }
 
 /* ---- Lokale Senderverwaltung ---- */
@@ -894,7 +909,7 @@ main {
   .brand__subtitle { display: none; }
   .brand__icon { width: 36px; height: 36px; }
   .masthead__actions { gap: 4px; }
-  .random-play { width: 44px; height: 44px; }
+  .favorites-toggle, .random-play { width: 44px; height: 44px; }
   .panel-heading { font-size: 24px; margin-top: 24px; }
   .card { padding: 20px; }
   .panel-count { font-size: 12px; }
