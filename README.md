@@ -5,8 +5,6 @@ House, Salsa, Jazz, Afrika, Lateinamerika, Indien und Marokko bis Türkei, eine 
 mit Frequenzanzeige und Equalizer. Die App funktioniert auf Desktop, Tablet
 und Smartphone, ohne Anmeldung und ohne Build-Schritt.
 
-[**Klangtapete öffnen**](https://sorgenfrey.de/klangtapete/)
-
 ![Klangtapete im Material Design mit regionalen Überschriften](docs/klangtapete.png)
 
 ## Sender finden und verwalten
