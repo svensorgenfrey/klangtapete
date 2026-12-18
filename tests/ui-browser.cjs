@@ -26,7 +26,7 @@ async function run() {
     assert.equal(await page.locator('html').getAttribute('data-group'), 'jazz');
     assert.equal(await page.locator('html').getAttribute('data-effective-theme'), 'dark');
     assert.equal(await page.locator('#theme-dark').getAttribute('aria-pressed'), 'true');
-    assert.equal(await page.locator('.card').count(), 389);
+    assert.equal(await page.locator('.card').count(), 381);
     assert.equal(await page.locator('#panel-jazz').isVisible(), true);
     assert.equal(await page.getByRole('contentinfo').getByRole('link', { name: 'Impressum und Datenschutz' }).getAttribute('href'), 'impressum.html');
 

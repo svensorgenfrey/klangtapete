@@ -3,6 +3,18 @@ const fs = require('fs');
 const path = require('path');
 const { startTestServer, launchBrowser } = require('./test-server.cjs');
 
+const removedStations = [
+  { id: 'seed-afrika-16', name: 'Trace FM Côte d’Ivoire', url: 'http://stream.trace.tv/trace_fm_ci-midfi.aac', type: 'aac' },
+  { id: 'seed-afrika-22', name: 'Wadata Radio', url: 'http://stream.zeno.fm/1y2c3qbgbchvv', type: 'mp3' },
+  { id: 'seed-afrika-24', name: 'Sierra Network Radio', url: 'http://45.79.181.148:8004/;', type: 'mp3' },
+  { id: 'seed-afrika-37', name: 'Southside Stereo', url: 'https://radio.southsidestereo.co.za/listen/southsidestereo/radio.mp3', type: 'mp3' },
+  { id: 'seed-afrika-44', name: 'DumaFM', url: 'http://s3.voscast.com:10076/;', type: 'mp3' }
+];
+const analysisUrls = {
+  'seed-afrika-3': 'https://azuracast-canada.myautodj.com/listen/station_957_1796610611/radio.mp3',
+  'seed-afrika-25': 'regional-stream.php?station=camerhits'
+};
+
 // Die Originaldatei enthält zitierte Felder mit eingebetteten Semikolons.
 function parseLine(line) {
   const cells = [];
@@ -33,6 +45,10 @@ async function run() {
     assert.equal(await page.locator('#category-select').inputValue(), 'afrika');
     const stations = await page.evaluate(() => StationStore.lists.afrika);
     assert(!stations.some(station => station.name === 'Radio Balafon'));
+    assert(!stations.some(station => removedStations.some(removed => removed.id === station.id)));
+    for (const [id, url] of Object.entries(analysisUrls)) {
+      assert.equal(stations.find(station => station.id === id).analysisUrl, url);
+    }
     assert.equal(await page.locator('.card__name').filter({ hasText: 'Chillhouse Live' }).count(), 0);
     assert.equal(stations.length, rows.length);
     for (const [i, row] of rows.entries()) {
@@ -45,7 +61,7 @@ async function run() {
       assert.equal(await card.locator('.card__name').textContent(), row[1]);
     }
     assert.deepEqual(await page.locator('#panel-afrika .region-heading > span:first-child').allTextContents(), ['Westafrika', 'Zentralafrika', 'Ostafrika', 'Südliches Afrika']);
-    assert.deepEqual(await page.locator('#panel-afrika .region-count').allTextContents(), ['24 Sender', '6 Sender', '4 Sender', '11 Sender']);
+    assert.deepEqual(await page.locator('#panel-afrika .region-count').allTextContents(), ['21 Sender', '6 Sender', '4 Sender', '9 Sender']);
 
     for (const [query, expected] of [['Ostafrika', 4], ['Bamako', 2], ['Swahili', 2], ['Salsa', 1]]) {
       await page.locator('#station-search').fill(query);
@@ -55,7 +71,7 @@ async function run() {
     await page.locator('#station-search').fill('kein-treffer');
     assert.equal(await page.locator('#search-count').textContent(), 'Keine Sender gefunden.');
     await page.locator('#search-clear').click();
-    assert.equal(await page.locator('#panel-afrika .card:visible').count(), 45);
+    assert.equal(await page.locator('#panel-afrika .card:visible').count(), 40);
 
     // Region bearbeiten, speichern und nach Reload sowie JSON-Rundlauf erhalten.
     await page.locator('#panel-afrika .card__edit').first().click();
@@ -87,7 +103,44 @@ async function run() {
     assert.equal(await page.locator('#player-name').textContent(), 'Afrika-Test');
     await page.locator('#stop').click();
     assert.deepEqual(errors, []);
-    console.log('Africa passed: CSV fidelity, regions, search, editing, persistence, legacy import, JSON and playback across tabs');
+
+    // Frühere Senderdaten bei unverändertem Store simulieren und danach die neuen Seeds laden.
+    const upgradePage = await browser.newPage();
+    const seeds = fs.readFileSync(path.join(__dirname, '../stations.js'), 'utf8');
+    await upgradePage.route('**/stations.js?*', route => route.fulfill({
+      contentType: 'application/javascript',
+      body: seeds + '\nwindow.STATIONS_GROUPS.afrika.push(...' + JSON.stringify(removedStations) + ');\n' +
+        'window.STATIONS_GROUPS.afrika.forEach(station => delete station.analysisUrl);'
+    }));
+    await upgradePage.goto(server.base);
+    const oldBackup = await upgradePage.evaluate(async () => {
+      const lists = await StationStore.ready;
+      const sierra = lists.afrika.find(station => station.id === 'seed-afrika-24');
+      const southside = lists.afrika.find(station => station.id === 'seed-afrika-37');
+      await StationStore.save(sierra, 'jazz', sierra.id);
+      await StationStore.save({ ...southside, url: 'https://example.com/own-stream.mp3' }, 'afrika', southside.id);
+      await StationStore.setFavorite('seed-afrika-25', true);
+      return StationStore.exportJSON();
+    });
+    await upgradePage.unroute('**/stations.js?*');
+    await upgradePage.reload();
+    const migrated = await upgradePage.evaluate(async backup => {
+      const persisted = await StationStore.ready;
+      return [persisted, StationStore.parseImport(backup)];
+    }, oldBackup);
+    for (const lists of migrated) {
+      const all = Object.values(lists).flat();
+      for (const removed of removedStations.filter(station => station.id !== 'seed-afrika-37')) {
+        assert(!all.some(station => station.id === removed.id), removed.name);
+      }
+      assert.equal(all.find(station => station.id === 'seed-afrika-37').url, 'https://example.com/own-stream.mp3');
+      for (const [id, url] of Object.entries(analysisUrls)) {
+        assert.equal(all.find(station => station.id === id).analysisUrl, url);
+      }
+      assert.equal(all.find(station => station.id === 'seed-afrika-25').favorite, true);
+    }
+    await upgradePage.close();
+    console.log('Africa passed: CSV fidelity, regions, search, editing, persistence, legacy migration, JSON and playback across tabs');
   } finally {
     if (browser) await browser.close();
     await server.close();

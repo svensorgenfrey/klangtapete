@@ -74,7 +74,7 @@ samt Erneuerung sowie getrennten Bandstatus, Pause und Stop.
 `stations-browser.cjs` prüft die tatsächlichen IndexedDB-Datensätze, Anlegen,
 Bearbeiten, Genrewechsel und Löschen einschließlich Abbrechen. Es testet die
 Wiedergabe beim Bearbeiten, JSON-Download/-Import, ungültige Dateien, leere
-Listen nach Reload, Wiederherstellung der 389 Voreinstellungen, parallele
+Listen nach Reload, Wiederherstellung der 381 Voreinstellungen, parallele
 Änderungen in zwei Tabs, Schreibfehler und den Fall gesperrter IndexedDB.
 Die übrigen Tests warten auf `data-stations-ready="true"`, bevor sie Sender
 verwenden, da die Listen nun asynchron aus IndexedDB geladen werden.
@@ -92,21 +92,27 @@ Der Firefox-Fall eines vorhandenen, aber mit `SecurityError` gesperrten
 localStorage geprüft. Senderkarten und das Speichern für die laufende Sitzung
 müssen dabei weiterhin funktionieren.
 
-`africa-browser.cjs` vergleicht alle 45 aktiven afrikanischen Voreinstellungen und
+`africa-browser.cjs` vergleicht alle 40 aktiven afrikanischen Voreinstellungen und
 Karten mit der Original-CSV (ohne den entfernten Sender Radio Balafon), einschließlich zitierter Semikolons in Beschreibungen
 und Stream-Adressen. Zusätzlich prüft es regionale Überschriften und Zähler,
 Suche nach Region, Stadt, Sprache und Musikprofil, das Ausblenden leerer Regionen,
 Bearbeitung, Speicherung, JSON-Rundlauf, den Import älterer Sicherungen mit vier
 Tabs und die unterbrechungsfreie Wiedergabe beim Wechsel aus dem Afrika-Tab.
+Der Test prüft auch die Aktualisierung von alten Senderlisten und JSON-Sicherungen
+für die entfernten Afrika-Voreinstellungen und die RTA-Analyse-Adressen von
+Bantz Radio und CamerHits.
 
-`latin-america-browser.cjs` vergleicht alle 84 Einträge mit der CSV einschließlich
+`latin-america-browser.cjs` vergleicht alle 82 Einträge mit der CSV einschließlich
 Herkunft, Sprache, Musikprofil, Originaladresse, Quelle und Prüfstatus. Es prüft
 Regionen und Zähler, Suche, mobile Sichtbarkeit des aktiven Tabs, Bearbeitung,
 Speicherung und ältere JSON-Sicherungen mit vier bzw. fünf Tabs. Ein lokales
 M3U- und ein HLS-Manifest mit dem eigenen CC0-MP3-Testsignal prüfen echte
 decodierte Wiedergabe samt RTA, Pause, Stop und Tabwechseln.
+Außerdem prüft der Test korrigierte Audioformate und Analyse-Adressen,
+entfernte Standardstreams sowie den Erhalt eigener Adressen und Favoriten
+nach einem Update oder JSON-Import.
 
-`india-browser.cjs` vergleicht alle 56 Sender und ihre Herkunft, Sprache,
+`india-browser.cjs` vergleicht alle 55 Sender und ihre Herkunft, Sprache,
 Beschreibung, Originaladresse, Quellen und Prüfangaben mit der CSV. Es prüft
 Länderüberschriften und Zähler, Suche, mobile Sichtbarkeit des aktiven Tabs,
 Regionsauswahl, Bearbeitung, mehrere Quellen und deren Einzelvalidierung,

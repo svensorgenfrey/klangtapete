@@ -112,7 +112,8 @@ window.STATIONS_GROUPS = {
       ],
       "strict": true,
       "type": "mp3",
-      "url": "https://mediaserv73.live-streams.nl:18058/stream"
+      "url": "https://mediaserv73.live-streams.nl:18058/stream",
+      "analysisUrl": "regional-stream.php?station=ancient-fm"
     },
     {
       "name": "Klara Continuo",
@@ -123,7 +124,8 @@ window.STATIONS_GROUPS = {
       ],
       "strict": true,
       "type": "aac",
-      "url": "https://icecast.vrtcdn.be/klaracontinuo.aac"
+      "url": "https://icecast.vrtcdn.be/klaracontinuo.aac",
+      "analysisUrl": "https://quantumcast.vrtcdn.be/klaracontinuo/aac-128"
     },
     {
       "name": "Klara",
@@ -134,7 +136,8 @@ window.STATIONS_GROUPS = {
       ],
       "strict": true,
       "type": "mp3",
-      "url": "https://icecast.vrtcdn.be/klara-high.mp3"
+      "url": "https://icecast.vrtcdn.be/klara-high.mp3",
+      "analysisUrl": "https://quantumcast.vrtcdn.be/klara/mp3-128"
     },
     {
       "name": "Klassik Radio – Pure Mozart",
@@ -169,7 +172,8 @@ window.STATIONS_GROUPS = {
       ],
       "strict": true,
       "type": "mp3",
-      "url": "https://live.streams.klassikradio.de/klassikradio-deutschland/stream/mp3"
+      "url": "https://live.streams.klassikradio.de/klassikradio-deutschland/stream/mp3",
+      "analysisUrl": "https://stream.klassikradio.de/live/mp3-128/www.klassikradio.de/"
     },
     {
       "name": "0nlineradio Klassik",
@@ -639,7 +643,8 @@ window.STATIONS_GROUPS = {
       ],
       "strict": false,
       "type": "mp3",
-      "url": "https://0n-klassik.radionetz.de/0n-klassik.mp3"
+      "url": "https://0n-klassik.radionetz.de/0n-klassik.mp3",
+      "analysisUrl": "regional-stream.php?station=0n-klassik"
     },
     {
       "name": "Classical KUSC",
@@ -650,7 +655,8 @@ window.STATIONS_GROUPS = {
       ],
       "strict": false,
       "type": "mp3",
-      "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/KUSC.mp3"
+      "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/KUSC.mp3",
+      "analysisUrl": "regional-stream.php?station=kusc"
     },
     {
       "name": "WFMT",
@@ -715,8 +721,8 @@ window.STATIONS_GROUPS = {
         "Klassik"
       ],
       "strict": false,
-      "type": "mp3",
-      "url": "https://kmfa-live-a.edge.audiocdn.com/11599_128k.mp3"
+      "type": "aac",
+      "url": "https://kmfa-live-a.edge.audiocdn.com/11599_128k.aac"
     },
     {
       "name": "Classical King FM – Evergreen",
@@ -868,7 +874,8 @@ window.STATIONS_GROUPS = {
         "House"
       ],
       "type": "aac",
-      "url": "https://stream.slam.nl/WEB16_AAC"
+      "url": "https://stream.slam.nl/WEB16_AAC",
+      "analysisUrl": "regional-stream.php?station=slam-housuh"
     },
     {
       "id": "seed-house-13",
@@ -903,7 +910,8 @@ window.STATIONS_GROUPS = {
         "Freeform"
       ],
       "type": "mp3",
-      "url": "https://stream0.wfmu.org/freeform-128k"
+      "url": "https://stream0.wfmu.org/freeform-128k",
+      "analysisUrl": "regional-stream.php?station=wfmu"
     }
   ],
   salsa: [
@@ -927,7 +935,8 @@ window.STATIONS_GROUPS = {
         "Salsa Colombiana"
       ],
       "type": "aac",
-      "url": "https://play10.tikast.com/proxy/zsalsalatina?mp=/stream"
+      "url": "https://play10.tikast.com/proxy/zsalsalatina?mp=/stream",
+      "analysisUrl": "regional-stream.php?station=salsa-latina"
     },
     {
       "name": "bigFM – Latin Beats",
@@ -963,7 +972,8 @@ window.STATIONS_GROUPS = {
         "Tropical"
       ],
       "type": "mp3",
-      "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/TR_CALI.mp3"
+      "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/TR_CALI.mp3",
+      "analysisUrl": "regional-stream.php?station=tropicana-cali"
     },
     {
       "name": "Radio Art – Salsa",
@@ -1073,7 +1083,8 @@ window.STATIONS_GROUPS = {
         "Salsa Colombiana"
       ],
       "type": "mp3",
-      "url": "https://stream.integracionvirtual.com/proxy/capitalsalsa?mp=/stream"
+      "url": "https://stream.integracionvirtual.com/proxy/capitalsalsa?mp=/stream",
+      "analysisUrl": "regional-stream.php?station=capital-salsa"
     },
     {
       "name": "Colombia Salsa Dura",
@@ -1085,7 +1096,8 @@ window.STATIONS_GROUPS = {
         "Salsa Dura"
       ],
       "type": "aac",
-      "url": "https://play10.tikast.com/proxy/colsalsadura?mp=/stream"
+      "url": "https://play10.tikast.com/proxy/colsalsadura?mp=/stream",
+      "analysisUrl": "regional-stream.php?station=salsa-dura"
     },
     {
       "name": "Top Salsa Radio",
@@ -1153,7 +1165,8 @@ window.STATIONS_GROUPS = {
         "Latin Pop"
       ],
       "type": "aac",
-      "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/OLP_MEDELLINAAC.aac"
+      "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/OLP_MEDELLINAAC.aac",
+      "analysisUrl": "regional-stream.php?station=olimpica-medellin"
     },
     {
       "name": "Tropicana Medellín",
@@ -1165,7 +1178,8 @@ window.STATIONS_GROUPS = {
         "Tropical"
       ],
       "type": "aac",
-      "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/TR_MEDELLINAAC.aac"
+      "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/TR_MEDELLINAAC.aac",
+      "analysisUrl": "regional-stream.php?station=tropicana-medellin"
     },
     {
       "name": "Zeta 92.3 Miami",
@@ -1214,7 +1228,8 @@ window.STATIONS_GROUPS = {
         "Soul Jazz"
       ],
       "type": "mp3",
-      "url": "https://jazzfm91.streamb.live/SB00009"
+      "url": "https://jazzfm91.streamb.live/SB00009",
+      "analysisUrl": "regional-stream.php?station=jazz-fm91"
     },
     {
       "name": "NRK Jazz",
@@ -1225,7 +1240,8 @@ window.STATIONS_GROUPS = {
         "Mainstream Jazz"
       ],
       "type": "mp3",
-      "url": "https://lyd.nrk.no/nrk_radio_jazz_mp3_h"
+      "url": "https://lyd.nrk.no/nrk_radio_jazz_mp3_h",
+      "analysisUrl": "https://cdn0-47115-liveicecast0.dna.contentdelivery.net/jazz_mp3_h"
     },
     {
       "name": "DR P8 Jazz",
@@ -1237,7 +1253,8 @@ window.STATIONS_GROUPS = {
         "Contemporary Jazz"
       ],
       "type": "mp3",
-      "url": "https://live-icy.dr.dk/A/A22H.mp3"
+      "url": "https://live-icy.dr.dk/A/A22H.mp3",
+      "analysisUrl": "regional-stream.php?station=dr-p8-jazz"
     },
     {
       "name": "MC Jazz",
@@ -1433,7 +1450,8 @@ window.STATIONS_GROUPS = {
         "Big Band"
       ],
       "type": "mp3",
-      "url": "https://ksds-ice.streamguys1.com/ksds.mp3"
+      "url": "https://ksds-ice.streamguys1.com/ksds.mp3",
+      "analysisUrl": "regional-stream.php?station=ksds"
     },
     {
       "name": "KUVO Jazz 89.3",
@@ -1457,7 +1475,8 @@ window.STATIONS_GROUPS = {
         "Soul Jazz"
       ],
       "type": "mp3",
-      "url": "https://wdcb-ice.streamguys1.com/wdcb128"
+      "url": "https://wdcb-ice.streamguys1.com/wdcb128",
+      "analysisUrl": "regional-stream.php?station=wdcb"
     },
     {
       "name": "WCLK Jazz 91.9",
@@ -1469,7 +1488,8 @@ window.STATIONS_GROUPS = {
         "Smooth Jazz"
       ],
       "type": "mp3",
-      "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/WCLKFM.mp3"
+      "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/WCLKFM.mp3",
+      "analysisUrl": "regional-stream.php?station=wclk"
     }
   ],
   // Aus Afrikanische-Radiosender.csv; Radio Balafon nach Streamprüfung entfernt.
@@ -1530,7 +1550,8 @@ window.STATIONS_GROUPS = {
         "Englisch"
       ],
       "type": "mp3",
-      "url": "https://radio.bantz.tv/live.mp3"
+      "url": "https://radio.bantz.tv/live.mp3",
+      "analysisUrl": "https://azuracast-canada.myautodj.com/listen/station_957_1796610611/radio.mp3"
     },
     {
       "id": "seed-afrika-4",
@@ -1706,20 +1727,6 @@ window.STATIONS_GROUPS = {
       "url": "https://listen.radioking.com/radio/61201/stream/98566"
     },
     {
-      "id": "seed-afrika-16",
-      "name": "Trace FM Côte d’Ivoire",
-      "country": "Côte d’Ivoire",
-      "region": "Westafrika",
-      "language": "Französisch",
-      "note": "Urbane afrikanische Musik, Hip-Hop",
-      "tags": [
-        "Westafrika",
-        "Französisch"
-      ],
-      "type": "aac",
-      "url": "http://stream.trace.tv/trace_fm_ci-midfi.aac"
-    },
-    {
       "id": "seed-afrika-17",
       "name": "Noura FM",
       "country": "Bamako, Mali",
@@ -1779,20 +1786,6 @@ window.STATIONS_GROUPS = {
       "url": "https://stream.zeno.fm/o9bspgm4y78vv"
     },
     {
-      "id": "seed-afrika-22",
-      "name": "Wadata Radio",
-      "country": "Niamey, Niger",
-      "region": "Westafrika",
-      "language": "Französisch",
-      "note": "Nigerisches Regionalradio mit afrikanischer Musik",
-      "tags": [
-        "Westafrika",
-        "Französisch"
-      ],
-      "type": "mp3",
-      "url": "http://stream.zeno.fm/1y2c3qbgbchvv"
-    },
-    {
       "id": "seed-afrika-23",
       "name": "Rádio Voz da Guiné",
       "country": "Guinea-Bissau",
@@ -1807,19 +1800,6 @@ window.STATIONS_GROUPS = {
       "url": "https://stream.zeno.fm/iwioelqe6qwtv"
     },
     {
-      "id": "seed-afrika-24",
-      "name": "Sierra Network Radio",
-      "country": "Sierra Leone",
-      "region": "Westafrika",
-      "language": "Unklar",
-      "note": "Afrikanisches Musikprogramm",
-      "tags": [
-        "Westafrika"
-      ],
-      "type": "mp3",
-      "url": "http://45.79.181.148:8004/;"
-    },
-    {
       "id": "seed-afrika-25",
       "name": "CamerHits",
       "country": "Kamerun",
@@ -1831,7 +1811,8 @@ window.STATIONS_GROUPS = {
         "Französisch"
       ],
       "type": "mp3",
-      "url": "https://camerhits.com/icecast/stream"
+      "url": "https://camerhits.com/icecast/stream",
+      "analysisUrl": "regional-stream.php?station=camerhits"
     },
     {
       "id": "seed-afrika-26",
@@ -1994,20 +1975,6 @@ window.STATIONS_GROUPS = {
       "url": "https://radio.d3kani.com/listen/soweto_underground/radio.mp3"
     },
     {
-      "id": "seed-afrika-37",
-      "name": "Southside Stereo",
-      "country": "Johannesburg, Südafrika",
-      "region": "Südliches Afrika",
-      "language": "Englisch",
-      "note": "Kwaito, Amapiano, Hip-Hop, Afrobeats",
-      "tags": [
-        "Südliches Afrika",
-        "Englisch"
-      ],
-      "type": "mp3",
-      "url": "https://radio.southsidestereo.co.za/listen/southsidestereo/radio.mp3"
-    },
-    {
       "id": "seed-afrika-38",
       "name": "The Maestro Radio – Africa",
       "country": "Südafrika",
@@ -2018,7 +1985,8 @@ window.STATIONS_GROUPS = {
         "Südliches Afrika"
       ],
       "type": "mp3",
-      "url": "https://radio.themaestroradio.com/listen/maestro_africa/radio.mp3"
+      "url": "https://radio.themaestroradio.com/listen/maestro_africa/radio.mp3",
+      "analysisUrl": "regional-stream.php?station=maestro-africa"
     },
     {
       "id": "seed-afrika-39",
@@ -2032,7 +2000,8 @@ window.STATIONS_GROUPS = {
         "Portugiesisch"
       ],
       "type": "mp3",
-      "url": "https://rnb.radionewband.ao:8445/rnb-lq"
+      "url": "https://rnb.radionewband.ao:8445/rnb-lq",
+      "analysisUrl": "regional-stream.php?station=radio-new-band"
     },
     {
       "id": "seed-afrika-40",
@@ -2059,7 +2028,8 @@ window.STATIONS_GROUPS = {
         "Englisch"
       ],
       "type": "mp3",
-      "url": "https://backupradiostreaming.zbc.co.zw:8000/radio.mp3"
+      "url": "https://backupradiostreaming.zbc.co.zw:8000/radio.mp3",
+      "analysisUrl": "regional-stream.php?station=power-fm"
     },
     {
       "id": "seed-afrika-42",
@@ -2090,19 +2060,6 @@ window.STATIONS_GROUPS = {
       "url": "https://ec4.yesstreaming.net:1555/stream"
     },
     {
-      "id": "seed-afrika-44",
-      "name": "DumaFM",
-      "country": "Botswana",
-      "region": "Südliches Afrika",
-      "language": "Unklar",
-      "note": "Botswanische und afrikanische Unterhaltungsmusik",
-      "tags": [
-        "Südliches Afrika"
-      ],
-      "type": "mp3",
-      "url": "http://s3.voscast.com:10076/;"
-    },
-    {
       "id": "seed-afrika-45",
       "name": "MALANKIE MUSIC RADIO STATION",
       "country": "Malawi",
@@ -2130,7 +2087,7 @@ window.STATIONS_GROUPS = {
         "Mexiko",
         "Spanisch"
       ],
-      "type": "mp3",
+      "type": "aac",
       "url": "https://stream.zeno.fm/bqner9z3gd0uv",
       "source": "https://www.radio-browser.info/",
       "verification": "Nicht aus Deutschland verifiziert"
@@ -2162,7 +2119,7 @@ window.STATIONS_GROUPS = {
         "Mexiko",
         "Spanisch"
       ],
-      "type": "mp3",
+      "type": "aac",
       "url": "https://stream.zeno.fm/uemgdeyam5zuv",
       "source": "https://www.radio-browser.info/",
       "verification": "Nicht aus Deutschland verifiziert"
@@ -2228,6 +2185,7 @@ window.STATIONS_GROUPS = {
       ],
       "type": "aac",
       "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/XEPHAMAAC_SC.aac",
+      "analysisUrl": "regional-stream.php?station=sabrosita",
       "source": "https://www.radio-browser.info/",
       "verification": "Nicht aus Deutschland verifiziert"
     },
@@ -2242,7 +2200,7 @@ window.STATIONS_GROUPS = {
         "Mexiko",
         "Spanisch"
       ],
-      "type": "mp3",
+      "type": "aac",
       "url": "https://panel.retrolandigital.com/listen/cumbias_inmortales_radio/listen",
       "source": "https://www.radio-browser.info/",
       "verification": "Nicht aus Deutschland verifiziert"
@@ -2258,8 +2216,8 @@ window.STATIONS_GROUPS = {
         "Mexiko",
         "Spanisch"
       ],
-      "type": "mp3",
-      "url": "https://fogonera.b-cdn.net/stream",
+      "type": "aac",
+      "url": "https://drmx.streamguys1.com/fogonera",
       "source": "https://www.radio-browser.info/",
       "verification": "Nicht aus Deutschland verifiziert"
     },
@@ -2354,8 +2312,9 @@ window.STATIONS_GROUPS = {
         "Mexiko",
         "Spanisch"
       ],
-      "type": "aac",
-      "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/XEJP_AMAAC.aac",
+      "type": "mp3",
+      "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/XEN_AM_SC",
+      "analysisUrl": "regional-stream.php?station=el-fonografo",
       "source": "https://www.radio-browser.info/",
       "verification": "Nicht aus Deutschland verifiziert"
     },
@@ -2372,38 +2331,7 @@ window.STATIONS_GROUPS = {
       ],
       "type": "aac",
       "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/ACIR40_S01AAC.aac",
-      "source": "https://www.radio-browser.info/",
-      "verification": "Nicht aus Deutschland verifiziert"
-    },
-    {
-      "id": "seed-lateinamerika-16",
-      "name": "Criollisima GT",
-      "country": "Guatemala",
-      "region": "Mittelamerika",
-      "language": "Spanisch",
-      "note": "Guatemaltekische Volks- und Traditionsmusik",
-      "tags": [
-        "Mittelamerika",
-        "Spanisch"
-      ],
-      "type": "mp3",
-      "url": "https://radio.forensedigital.gt:8060/stream",
-      "source": "https://www.radio-browser.info/",
-      "verification": "Nicht aus Deutschland verifiziert"
-    },
-    {
-      "id": "seed-lateinamerika-17",
-      "name": "Gaiteros de Guatemala",
-      "country": "Guatemala",
-      "region": "Mittelamerika",
-      "language": "Spanisch",
-      "note": "Folk und traditionelle Musik",
-      "tags": [
-        "Mittelamerika",
-        "Spanisch"
-      ],
-      "type": "mp3",
-      "url": "https://radio.forensedigital.gt:8030/stream",
+      "analysisUrl": "regional-stream.php?station=cumbia-total",
       "source": "https://www.radio-browser.info/",
       "verification": "Nicht aus Deutschland verifiziert"
     },
@@ -2450,7 +2378,7 @@ window.STATIONS_GROUPS = {
         "Mittelamerika",
         "Spanisch"
       ],
-      "type": "mp3",
+      "type": "aac",
       "url": "https://sh4.radioonlinehd.com:8547/stream",
       "source": "https://www.radio-browser.info/",
       "verification": "Nicht aus Deutschland verifiziert"
@@ -2500,6 +2428,7 @@ window.STATIONS_GROUPS = {
       ],
       "type": "aac",
       "url": "https://stream.playerlive.info:8037/live.aac",
+      "analysisUrl": "regional-stream.php?station=girasol",
       "source": "https://www.radio-browser.info/",
       "verification": "Nicht aus Deutschland verifiziert"
     },
@@ -2546,8 +2475,8 @@ window.STATIONS_GROUPS = {
         "Mittelamerika",
         "Spanisch"
       ],
-      "type": "hls",
-      "url": "https://5eac7b031d945.streamlock.net/canal3/canal3/playlist.m3u8",
+      "type": "aac",
+      "url": "https://stream.zeno.fm/pp8f79bu44zuv",
       "source": "https://www.radio-browser.info/",
       "verification": "Nicht aus Deutschland verifiziert"
     },
@@ -2564,6 +2493,7 @@ window.STATIONS_GROUPS = {
       ],
       "type": "aac",
       "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/ESTEREOAZULAAC.aac",
+      "analysisUrl": "regional-stream.php?station=estereo-azul",
       "source": "https://www.radio-browser.info/",
       "verification": "Nicht aus Deutschland verifiziert"
     },
@@ -2578,7 +2508,7 @@ window.STATIONS_GROUPS = {
         "Mittelamerika",
         "Spanisch"
       ],
-      "type": "mp3",
+      "type": "aac",
       "url": "https://www.streaming507.net:8130/stream",
       "source": "https://www.radio-browser.info/",
       "verification": "Nicht aus Deutschland verifiziert"
@@ -2594,8 +2524,9 @@ window.STATIONS_GROUPS = {
         "Südamerika",
         "Spanisch"
       ],
-      "type": "mp3",
+      "type": "aac",
       "url": "https://play10.tikast.com/proxy/zsalsalatina?mp=/stream",
+      "analysisUrl": "regional-stream.php?station=salsa-latina",
       "source": "https://www.radio-browser.info/",
       "verification": "Nicht aus Deutschland verifiziert"
     },
@@ -2610,8 +2541,9 @@ window.STATIONS_GROUPS = {
         "Südamerika",
         "Spanisch"
       ],
-      "type": "mp3",
+      "type": "aac",
       "url": "https://play10.tikast.com/proxy/colsalsadura?mp=/stream",
+      "analysisUrl": "regional-stream.php?station=salsa-dura",
       "source": "https://www.radio-browser.info/",
       "verification": "Nicht aus Deutschland verifiziert"
     },
@@ -2628,6 +2560,7 @@ window.STATIONS_GROUPS = {
       ],
       "type": "mp3",
       "url": "https://stream.integracionvirtual.com/proxy/capitalsalsa?mp=/stream",
+      "analysisUrl": "regional-stream.php?station=capital-salsa",
       "source": "https://www.radio-browser.info/",
       "verification": "Nicht aus Deutschland verifiziert"
     },
@@ -2705,7 +2638,7 @@ window.STATIONS_GROUPS = {
         "Südamerika",
         "Spanisch"
       ],
-      "type": "mp3",
+      "type": "aac",
       "url": "https://streaming01.shockmedia.com.ar:8034/stream",
       "source": "https://www.radio-browser.info/",
       "verification": "Nicht aus Deutschland verifiziert"
@@ -2737,7 +2670,7 @@ window.STATIONS_GROUPS = {
         "Südamerika",
         "Spanisch"
       ],
-      "type": "mp3",
+      "type": "aac",
       "url": "https://stream.zeno.fm/4fcavsowcdvvv",
       "source": "https://www.radio-browser.info/",
       "verification": "Nicht aus Deutschland verifiziert"
@@ -2788,6 +2721,7 @@ window.STATIONS_GROUPS = {
       ],
       "type": "mp3",
       "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/OLP_CALI.mp3",
+      "analysisUrl": "regional-stream.php?station=olimpica-cali",
       "source": "https://www.radio-browser.info/",
       "verification": "Nicht aus Deutschland verifiziert"
     },
@@ -2804,6 +2738,7 @@ window.STATIONS_GROUPS = {
       ],
       "type": "mp3",
       "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/TROPICANA_SC",
+      "analysisUrl": "regional-stream.php?station=tropicana-bogota",
       "source": "https://www.radio-browser.info/",
       "verification": "Nicht aus Deutschland verifiziert"
     },
@@ -2818,8 +2753,9 @@ window.STATIONS_GROUPS = {
         "Südamerika",
         "Spanisch"
       ],
-      "type": "playlist",
-      "url": "http://playerservices.streamtheworld.com/m3u/VIBRAAAC.m3u",
+      "type": "mp3",
+      "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/VIBRA.mp3",
+      "analysisUrl": "regional-stream.php?station=vibra",
       "source": "https://www.radio-browser.info/",
       "verification": "Nicht aus Deutschland verifiziert"
     },
@@ -2850,7 +2786,7 @@ window.STATIONS_GROUPS = {
         "Südamerika",
         "Spanisch"
       ],
-      "type": "mp3",
+      "type": "aac",
       "url": "https://canelaradio.makrodigital.com/stream/canelaradiotungurahua",
       "source": "https://www.radio-browser.info/",
       "verification": "Nicht aus Deutschland verifiziert"
@@ -2866,7 +2802,7 @@ window.STATIONS_GROUPS = {
         "Südamerika",
         "Spanisch"
       ],
-      "type": "mp3",
+      "type": "aac",
       "url": "https://canelaradio.makrodigital.com/stream/canelaradiocuenca",
       "source": "https://www.radio-browser.info/",
       "verification": "Nicht aus Deutschland verifiziert"
@@ -2914,7 +2850,7 @@ window.STATIONS_GROUPS = {
         "Südamerika",
         "Spanisch"
       ],
-      "type": "mp3",
+      "type": "aac",
       "url": "https://mdstrm.com/audio/6598b6ab95a235085823b24f/icecast.audio",
       "source": "https://www.radio-browser.info/",
       "verification": "Nicht aus Deutschland verifiziert"
@@ -2981,6 +2917,7 @@ window.STATIONS_GROUPS = {
       ],
       "type": "mp3",
       "url": "https://emiteradio.com/proxy/uyuni?mp=/stream",
+      "analysisUrl": "regional-stream.php?station=uyuni",
       "source": "https://www.radio-browser.info/",
       "verification": "Nicht aus Deutschland verifiziert"
     },
@@ -2997,6 +2934,7 @@ window.STATIONS_GROUPS = {
       ],
       "type": "mp3",
       "url": "https://emiteradio.com/proxy/cumbia90s?mp=/stream",
+      "analysisUrl": "regional-stream.php?station=cumbia-90s",
       "source": "https://www.radio-browser.info/",
       "verification": "Nicht aus Deutschland verifiziert"
     },
@@ -3011,7 +2949,7 @@ window.STATIONS_GROUPS = {
         "Südamerika",
         "Spanisch"
       ],
-      "type": "mp3",
+      "type": "aac",
       "url": "https://media.radios.ar:9270/",
       "source": "https://www.radio-browser.info/",
       "verification": "Nicht aus Deutschland verifiziert"
@@ -3043,7 +2981,7 @@ window.STATIONS_GROUPS = {
         "Südamerika",
         "Spanisch"
       ],
-      "type": "mp3",
+      "type": "aac",
       "url": "https://streaming1.locucionar.com/proxy/fmcumbiambera?mp=/stream",
       "source": "https://www.radio-browser.info/",
       "verification": "Nicht aus Deutschland verifiziert"
@@ -3061,6 +2999,7 @@ window.STATIONS_GROUPS = {
       ],
       "type": "mp3",
       "url": "http://iradio.utalca.cl:8000/am",
+      "analysisUrl": "regional-stream.php?station=utalca-folclore",
       "source": "https://www.radio-browser.info/",
       "verification": "Nicht aus Deutschland verifiziert"
     },
@@ -3107,7 +3046,7 @@ window.STATIONS_GROUPS = {
         "Südamerika",
         "Spanisch"
       ],
-      "type": "mp3",
+      "type": "aac",
       "url": "https://stream.zeno.fm/a0z8gjrlucluv",
       "source": "https://www.radio-browser.info/",
       "verification": "Nicht aus Deutschland verifiziert"
@@ -3155,7 +3094,7 @@ window.STATIONS_GROUPS = {
         "Südamerika",
         "Spanisch"
       ],
-      "type": "mp3",
+      "type": "aac",
       "url": "https://stream.zeno.fm/fq0c9ohszctuv",
       "source": "https://www.radio-browser.info/",
       "verification": "Nicht aus Deutschland verifiziert"
@@ -3171,7 +3110,7 @@ window.STATIONS_GROUPS = {
         "Südamerika",
         "Spanisch"
       ],
-      "type": "mp3",
+      "type": "aac",
       "url": "https://stream.zeno.fm/ftly191pojttv",
       "source": "https://www.radio-browser.info/",
       "verification": "Nicht aus Deutschland verifiziert"
@@ -3220,7 +3159,7 @@ window.STATIONS_GROUPS = {
         "Portugiesisch"
       ],
       "type": "mp3",
-      "url": "http://radioims.out.airtime.pro:8000/radioims_a",
+      "url": "https://radioims.out.airtime.pro:8000/radioims_a",
       "source": "https://www.radio-browser.info/",
       "verification": "Nicht aus Deutschland verifiziert"
     },
@@ -3235,8 +3174,9 @@ window.STATIONS_GROUPS = {
         "Südamerika",
         "Portugiesisch"
       ],
-      "type": "mp3",
-      "url": "https://stream.geracaoradios.com.br/listen/samba/radio",
+      "type": "aac",
+      "url": "https://stream.geracaoradios.com.br/listen/samba/stream",
+      "analysisUrl": "regional-stream.php?station=geracao-samba",
       "source": "https://www.radio-browser.info/",
       "verification": "Nicht aus Deutschland verifiziert"
     },
@@ -3252,7 +3192,7 @@ window.STATIONS_GROUPS = {
         "Portugiesisch"
       ],
       "type": "mp3",
-      "url": "https://stm8.voxhd.com.br:8342/",
+      "url": "https://stm8.voxhd.com.br:8342/stream",
       "source": "https://www.radio-browser.info/",
       "verification": "Nicht aus Deutschland verifiziert"
     },
@@ -3299,7 +3239,7 @@ window.STATIONS_GROUPS = {
         "Südamerika",
         "Portugiesisch"
       ],
-      "type": "mp3",
+      "type": "aac",
       "url": "https://wz7.servidoresbrasil.com:8274/stream",
       "source": "https://www.radio-browser.info/",
       "verification": "Nicht aus Deutschland verifiziert"
@@ -3317,6 +3257,7 @@ window.STATIONS_GROUPS = {
       ],
       "type": "aac",
       "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/ALPHAMPBAAC.aac",
+      "analysisUrl": "regional-stream.php?station=alpha-mpb",
       "source": "https://www.radio-browser.info/",
       "verification": "Nicht aus Deutschland verifiziert"
     },
@@ -3331,8 +3272,8 @@ window.STATIONS_GROUPS = {
         "Südamerika",
         "Portugiesisch"
       ],
-      "type": "mp3",
-      "url": "https://ice.fabricahost.com.br/metropolitanampb",
+      "type": "aac",
+      "url": "https://ice4.fabricahost.com.br/metropolitanampb",
       "source": "https://www.radio-browser.info/",
       "verification": "Nicht aus Deutschland verifiziert"
     },
@@ -3349,6 +3290,7 @@ window.STATIONS_GROUPS = {
       ],
       "type": "aac",
       "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/NOVABRASIL_FORAAC.aac",
+      "analysisUrl": "regional-stream.php?station=nova-brasil-fortaleza",
       "source": "https://www.radio-browser.info/",
       "verification": "Nicht aus Deutschland verifiziert"
     },
@@ -3379,8 +3321,8 @@ window.STATIONS_GROUPS = {
         "Südamerika",
         "Portugiesisch"
       ],
-      "type": "mp3",
-      "url": "http://stm1.pousadavirtual.com.br:7064/",
+      "type": "aac",
+      "url": "https://stm1.pousadavirtual.com.br:7064/stream",
       "source": "https://www.radio-browser.info/",
       "verification": "Nicht aus Deutschland verifiziert"
     },
@@ -3428,7 +3370,7 @@ window.STATIONS_GROUPS = {
         "Spanisch"
       ],
       "type": "mp3",
-      "url": "https://stream.laut.fm/radiocampesinacubana",
+      "url": "https://radiocampesinacubana.stream.laut.fm/radiocampesinacubana",
       "source": "https://www.radio-browser.info/",
       "verification": "Nicht aus Deutschland verifiziert"
     },
@@ -3901,7 +3843,8 @@ window.STATIONS_GROUPS = {
       "type": "aac",
       "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/SAM08AAC013.aac",
       "source": "https://radio.garden/visit/mangaluru/AZhYJs4F | https://de1.api.radio-browser.info/json/stations/byuuid/09199b74-0876-4eff-ac59-2218afdd3b03",
-      "verification": "Direktstream und RTA über HTTPS bestätigt am 17.12.2026"
+      "verification": "Direktstream und RTA über HTTPS bestätigt am 17.12.2026",
+      "analysisUrl": "regional-stream.php?station=daijiworld"
     },
     {
       "id": "seed-indien-27",
@@ -4091,21 +4034,6 @@ window.STATIONS_GROUPS = {
       "type": "mp3",
       "url": "https://whmsonic.radio.gov.pk:8050/stream",
       "source": "https://radio.gov.pk/ | https://de1.api.radio-browser.info/json/stations/byuuid/4ff924cf-f0a7-4983-b354-09eb32d75352",
-      "verification": "Browser-Wiedergabe über HTTPS bestätigt am 16.12.2026; Deutschland-Standort nicht gesondert verifiziert"
-    },
-    {
-      "id": "seed-indien-40",
-      "name": "FM 101 Mithi",
-      "country": "Mithi, Pakistan",
-      "region": "Pakistan",
-      "language": "Unklar",
-      "note": "Regionales Musik- und Unterhaltungsprogramm; auch Wortsendungen",
-      "tags": [
-        "Pakistan"
-      ],
-      "type": "mp3",
-      "url": "https://whmsonic.radio.gov.pk:8052/stream",
-      "source": "https://radio.gov.pk/ | https://de1.api.radio-browser.info/json/stations/byuuid/d41946b4-342a-4b9a-b0e5-f86f017980ea",
       "verification": "Browser-Wiedergabe über HTTPS bestätigt am 16.12.2026; Deutschland-Standort nicht gesondert verifiziert"
     },
     {
@@ -4499,7 +4427,8 @@ window.STATIONS_GROUPS = {
       "type": "mp3",
       "url": "https://webradio2.tda.dz:8001/Chaine2_64K.mp3",
       "source": "https://my.radioalgerie.dz/ar/chaine2 | https://de1.api.radio-browser.info/json/stations/byuuid/3a2be197-6831-4db2-9e4e-0208b714e738",
-      "verification": "HTTPS-Browserwiedergabe bestätigt am 16.12.2026; Deutschland-Standort nicht gesondert verifiziert"
+      "verification": "HTTPS-Browserwiedergabe bestätigt am 16.12.2026; Deutschland-Standort nicht gesondert verifiziert",
+      "analysisUrl": "regional-stream.php?station=chaine-2"
     },
     {
       "id": "seed-nahost-8",
@@ -4516,7 +4445,8 @@ window.STATIONS_GROUPS = {
       "type": "mp3",
       "url": "https://webradio1.tda.dz:8001/Jeunesse_64K.mp3",
       "source": "https://my.radioalgerie.dz/fr/jilfm | https://de1.api.radio-browser.info/json/stations/byuuid/ed186ea7-ac3e-47f5-bf33-99fbb15ffc86",
-      "verification": "HTTPS-Browserwiedergabe bestätigt am 16.12.2026; Deutschland-Standort nicht gesondert verifiziert"
+      "verification": "HTTPS-Browserwiedergabe bestätigt am 16.12.2026; Deutschland-Standort nicht gesondert verifiziert",
+      "analysisUrl": "regional-stream.php?station=jil-fm"
     },
     {
       "id": "seed-nahost-9",
@@ -4549,7 +4479,8 @@ window.STATIONS_GROUPS = {
       "type": "mp3",
       "url": "https://webradio3.tda.dz:8001/ElBahdja_64K.mp3",
       "source": "https://my.radioalgerie.dz/fr/bahdja | https://de1.api.radio-browser.info/json/stations/byuuid/05fb8b90-3826-4719-b309-0ea5112a4921",
-      "verification": "HTTPS-Browserwiedergabe bestätigt am 16.12.2026; Deutschland-Standort nicht gesondert verifiziert"
+      "verification": "HTTPS-Browserwiedergabe bestätigt am 16.12.2026; Deutschland-Standort nicht gesondert verifiziert",
+      "analysisUrl": "regional-stream.php?station=el-bahdja"
     },
     {
       "id": "seed-nahost-11",
@@ -4566,7 +4497,8 @@ window.STATIONS_GROUPS = {
       "type": "mp3",
       "url": "https://webradio2.tda.dz:8001/Oran_64K.mp3",
       "source": "https://my.radioalgerie.dz/ar/oran | https://de1.api.radio-browser.info/json/stations/byuuid/38ba2533-565e-4ebf-a76b-4498d6ce1203",
-      "verification": "HTTPS-Browserwiedergabe bestätigt am 16.12.2026; Deutschland-Standort nicht gesondert verifiziert"
+      "verification": "HTTPS-Browserwiedergabe bestätigt am 16.12.2026; Deutschland-Standort nicht gesondert verifiziert",
+      "analysisUrl": "regional-stream.php?station=radio-oran"
     },
     {
       "id": "seed-nahost-12",
@@ -4582,7 +4514,8 @@ window.STATIONS_GROUPS = {
       "type": "mp3",
       "url": "https://webradio2.tda.dz:8001/Zamen_64K.mp3",
       "source": "https://my.radioalgerie.dz/ar/zamanfm | https://de1.api.radio-browser.info/json/stations/byuuid/5f344328-0823-42fa-b2c5-39375543bbee",
-      "verification": "HTTPS-Browserwiedergabe bestätigt am 16.12.2026; Deutschland-Standort nicht gesondert verifiziert"
+      "verification": "HTTPS-Browserwiedergabe bestätigt am 16.12.2026; Deutschland-Standort nicht gesondert verifiziert",
+      "analysisUrl": "regional-stream.php?station=zaman-fm"
     },
     {
       "id": "seed-nahost-13",
@@ -4614,7 +4547,8 @@ window.STATIONS_GROUPS = {
       "type": "mp3",
       "url": "https://radio.mosaiquefm.net/mosagold",
       "source": "http://mosaiquefm.net/ | https://de1.api.radio-browser.info/json/stations/byuuid/2ca459a9-367a-4184-a14b-9a0f67f7ad5c",
-      "verification": "HTTPS-Browserwiedergabe bestätigt am 16.12.2026; Deutschland-Standort nicht gesondert verifiziert"
+      "verification": "HTTPS-Browserwiedergabe bestätigt am 16.12.2026; Deutschland-Standort nicht gesondert verifiziert",
+      "analysisUrl": "regional-stream.php?station=mosaique-gold"
     },
     {
       "id": "seed-nahost-15",
@@ -4630,7 +4564,8 @@ window.STATIONS_GROUPS = {
       "type": "mp3",
       "url": "https://radio.mosaiquefm.net/mosatarab",
       "source": "http://mosaiquefm.net/ | https://de1.api.radio-browser.info/json/stations/byuuid/064734c4-5ca8-4b17-b1ad-587e1c2896d6",
-      "verification": "HTTPS-Browserwiedergabe bestätigt am 16.12.2026; Deutschland-Standort nicht gesondert verifiziert"
+      "verification": "HTTPS-Browserwiedergabe bestätigt am 16.12.2026; Deutschland-Standort nicht gesondert verifiziert",
+      "analysisUrl": "regional-stream.php?station=mosaique-tarab"
     },
     {
       "id": "seed-nahost-16",
@@ -4646,7 +4581,8 @@ window.STATIONS_GROUPS = {
       "type": "mp3",
       "url": "https://radio.mosaiquefm.net/mosatounsi",
       "source": "http://mosaiquefm.net/ | https://de1.api.radio-browser.info/json/stations/byuuid/763cd182-7216-4830-b39a-3258e2422a78",
-      "verification": "HTTPS-Browserwiedergabe bestätigt am 16.12.2026; Deutschland-Standort nicht gesondert verifiziert"
+      "verification": "HTTPS-Browserwiedergabe bestätigt am 16.12.2026; Deutschland-Standort nicht gesondert verifiziert",
+      "analysisUrl": "regional-stream.php?station=mosaique-tounsi"
     },
     {
       "id": "seed-nahost-17",
@@ -4775,7 +4711,8 @@ window.STATIONS_GROUPS = {
       "type": "mp3",
       "url": "https://9090streaming.mobtada.com/9090FMEGYPT",
       "source": "http://www.9090.fm/ | https://de1.api.radio-browser.info/json/stations/byuuid/961a5858-0601-11e8-ae97-52543be04c81",
-      "verification": "HTTPS-Browserwiedergabe bestätigt am 16.12.2026; Deutschland-Standort nicht gesondert verifiziert"
+      "verification": "HTTPS-Browserwiedergabe bestätigt am 16.12.2026; Deutschland-Standort nicht gesondert verifiziert",
+      "analysisUrl": "regional-stream.php?station=radio-9090"
     },
     {
       "id": "seed-nahost-25",
@@ -5062,9 +4999,10 @@ window.STATIONS_GROUPS = {
         "Hebräisch"
       ],
       "type": "mp3",
-      "url": "https://27873.live.streamtheworld.com/KAN_GIMMEL.mp3",
+      "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/KAN_GIMMEL.mp3",
       "source": "https://www.kan.org.il/content/kan/kan-gimel/ | https://de1.api.radio-browser.info/json/stations/byuuid/e8c19fc3-7409-4999-a9dd-b3d81cf934ed",
-      "verification": "HTTPS-Browserwiedergabe bestätigt am 16.12.2026; Deutschland-Standort nicht gesondert verifiziert"
+      "verification": "HTTPS-Browserwiedergabe bestätigt am 16.12.2026; Deutschland-Standort nicht gesondert verifiziert",
+      "analysisUrl": "regional-stream.php?station=kan-gimel"
     },
     {
       "id": "seed-nahost-43",
@@ -5080,7 +5018,8 @@ window.STATIONS_GROUPS = {
       "type": "mp3",
       "url": "https://www.rs.mizrahit.fm:7777/",
       "source": "http://www.mizrahit.fm/ | https://de1.api.radio-browser.info/json/stations/byuuid/60f56ca4-3e39-45a6-ad94-cee362330fd5",
-      "verification": "HTTPS-Browserwiedergabe bestätigt am 16.12.2026; Deutschland-Standort nicht gesondert verifiziert"
+      "verification": "HTTPS-Browserwiedergabe bestätigt am 16.12.2026; Deutschland-Standort nicht gesondert verifiziert",
+      "analysisUrl": "regional-stream.php?station=noshmim-mizrahit"
     },
     {
       "id": "seed-nahost-44",
@@ -5177,7 +5116,8 @@ window.STATIONS_GROUPS = {
       "type": "mp3",
       "url": "https://alifalifjobs.com/radio/8000/AlifAlifLive.mp3",
       "source": "https://www.alifaliffm.com/ | https://de1.api.radio-browser.info/json/stations/byuuid/f483fc26-d6c7-4d16-8b81-03e4e8683643",
-      "verification": "HTTPS-Browserwiedergabe bestätigt am 16.12.2026; Deutschland-Standort nicht gesondert verifiziert"
+      "verification": "HTTPS-Browserwiedergabe bestätigt am 16.12.2026; Deutschland-Standort nicht gesondert verifiziert",
+      "analysisUrl": "regional-stream.php?station=alifalif-fm"
     },
     {
       "id": "seed-nahost-50",
@@ -5225,7 +5165,8 @@ window.STATIONS_GROUPS = {
       "type": "mp3",
       "url": "https://c30.radioboss.fm:18267/stream",
       "source": "https://www.facebook.com/HunaAdenFM | https://de1.api.radio-browser.info/json/stations/byuuid/c12d8e4d-8b61-41a3-9699-5fdba4554aad",
-      "verification": "HTTPS-Browserwiedergabe bestätigt am 16.12.2026; Deutschland-Standort nicht gesondert verifiziert"
+      "verification": "HTTPS-Browserwiedergabe bestätigt am 16.12.2026; Deutschland-Standort nicht gesondert verifiziert",
+      "analysisUrl": "regional-stream.php?station=huna-aden"
     },
     {
       "id": "seed-nahost-53",
@@ -5337,7 +5278,8 @@ window.STATIONS_GROUPS = {
       "type": "mp3",
       "url": "https://stream.radiojar.com/5wpf9e4erxquv",
       "source": "https://www.1009.ae/ | https://de1.api.radio-browser.info/json/stations/byuuid/f3b19087-2ab7-435d-b9f3-02b24d9e2f34",
-      "verification": "HTTPS-Browserwiedergabe bestätigt am 16.12.2026; Deutschland-Standort nicht gesondert verifiziert"
+      "verification": "HTTPS-Browserwiedergabe bestätigt am 16.12.2026; Deutschland-Standort nicht gesondert verifiziert",
+      "analysisUrl": "regional-stream.php?station=al-khaleejiya"
     },
     {
       "id": "seed-nahost-60",
@@ -5433,7 +5375,8 @@ window.STATIONS_GROUPS = {
       "type": "hls",
       "url": "https://ffs3.gulfsat.com/MARINA-FM-904/tracks-a1/mono.m3u8",
       "source": "https://ffs3.gulfsat.com/ | https://de1.api.radio-browser.info/json/stations/byuuid/7b58d03c-8640-4eea-b22a-17c051028f92",
-      "verification": "HTTPS-Browserwiedergabe bestätigt am 16.12.2026; Deutschland-Standort nicht gesondert verifiziert"
+      "verification": "HTTPS-Browserwiedergabe bestätigt am 16.12.2026; Deutschland-Standort nicht gesondert verifiziert",
+      "analysisUrl": "regional-stream.php?station=marina-fm"
     },
     {
       "id": "seed-nahost-66",
@@ -5564,4 +5507,123 @@ window.STATIONS_GROUPS = {
       "verification": "HTTPS-Browserwiedergabe bestätigt am 16.12.2026; Deutschland-Standort nicht gesondert verifiziert"
     }
   ]
+};
+
+window.STATION_STREAM_REVIEW = {
+  "updated": {
+    "seed-klassik-9": {
+      "url": "https://mediaserv73.live-streams.nl:18058/stream"
+    },
+    "seed-klassik-10": {
+      "url": "https://icecast.vrtcdn.be/klaracontinuo.aac"
+    },
+    "seed-klassik-11": {
+      "url": "https://icecast.vrtcdn.be/klara-high.mp3"
+    },
+    "seed-klassik-14": {
+      "url": "https://live.streams.klassikradio.de/klassikradio-deutschland/stream/mp3"
+    },
+    "seed-klassik-56": {
+      "url": "https://0n-klassik.radionetz.de/0n-klassik.mp3"
+    },
+    "seed-klassik-57": {
+      "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/KUSC.mp3"
+    },
+    "seed-klassik-63": {
+      "url": "https://kmfa-live-a.edge.audiocdn.com/11599_128k.mp3"
+    },
+    "seed-house-11": {
+      "url": "https://stream.slam.nl/WEB16_AAC"
+    },
+    "seed-house-wfmu": {
+      "url": "https://stream0.wfmu.org/freeform-128k"
+    },
+    "seed-salsa-4": {
+      "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/TR_CALI.mp3"
+    },
+    "seed-salsa-21": {
+      "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/OLP_MEDELLINAAC.aac"
+    },
+    "seed-salsa-22": {
+      "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/TR_MEDELLINAAC.aac"
+    },
+    "seed-jazz-2": {
+      "url": "https://jazzfm91.streamb.live/SB00009"
+    },
+    "seed-jazz-3": {
+      "url": "https://lyd.nrk.no/nrk_radio_jazz_mp3_h"
+    },
+    "seed-jazz-4": {
+      "url": "https://live-icy.dr.dk/A/A22H.mp3"
+    },
+    "seed-jazz-21": {
+      "url": "https://ksds-ice.streamguys1.com/ksds.mp3"
+    },
+    "seed-jazz-23": {
+      "url": "https://wdcb-ice.streamguys1.com/wdcb128"
+    },
+    "seed-jazz-24": {
+      "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/WCLKFM.mp3"
+    },
+    "seed-afrika-38": {
+      "url": "https://radio.themaestroradio.com/listen/maestro_africa/radio.mp3"
+    },
+    "seed-afrika-39": {
+      "url": "https://rnb.radionewband.ao:8445/rnb-lq"
+    },
+    "seed-afrika-41": {
+      "url": "https://backupradiostreaming.zbc.co.zw:8000/radio.mp3"
+    },
+    "seed-indien-26": {
+      "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/SAM08AAC013.aac"
+    },
+    "seed-nahost-7": {
+      "url": "https://webradio2.tda.dz:8001/Chaine2_64K.mp3"
+    },
+    "seed-nahost-8": {
+      "url": "https://webradio1.tda.dz:8001/Jeunesse_64K.mp3"
+    },
+    "seed-nahost-10": {
+      "url": "https://webradio3.tda.dz:8001/ElBahdja_64K.mp3"
+    },
+    "seed-nahost-11": {
+      "url": "https://webradio2.tda.dz:8001/Oran_64K.mp3"
+    },
+    "seed-nahost-12": {
+      "url": "https://webradio2.tda.dz:8001/Zamen_64K.mp3"
+    },
+    "seed-nahost-14": {
+      "url": "https://radio.mosaiquefm.net/mosagold"
+    },
+    "seed-nahost-15": {
+      "url": "https://radio.mosaiquefm.net/mosatarab"
+    },
+    "seed-nahost-16": {
+      "url": "https://radio.mosaiquefm.net/mosatounsi"
+    },
+    "seed-nahost-24": {
+      "url": "https://9090streaming.mobtada.com/9090FMEGYPT"
+    },
+    "seed-nahost-42": {
+      "url": "https://27873.live.streamtheworld.com/KAN_GIMMEL.mp3"
+    },
+    "seed-nahost-43": {
+      "url": "https://www.rs.mizrahit.fm:7777/"
+    },
+    "seed-nahost-49": {
+      "url": "https://alifalifjobs.com/radio/8000/AlifAlifLive.mp3"
+    },
+    "seed-nahost-52": {
+      "url": "https://c30.radioboss.fm:18267/stream"
+    },
+    "seed-nahost-59": {
+      "url": "https://stream.radiojar.com/5wpf9e4erxquv"
+    },
+    "seed-nahost-65": {
+      "url": "https://ffs3.gulfsat.com/MARINA-FM-904/tracks-a1/mono.m3u8"
+    }
+  },
+  "removed": {
+    "seed-indien-40": "https://whmsonic.radio.gov.pk:8052/stream"
+  }
 };

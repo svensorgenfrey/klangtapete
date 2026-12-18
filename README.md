@@ -5,6 +5,8 @@ House, Salsa, Jazz, Afrika, Lateinamerika, Indien und Marokko bis Türkei, eine 
 mit Frequenzanzeige und Equalizer. Die App funktioniert auf Desktop, Tablet
 und Smartphone, ohne Anmeldung und ohne Build-Schritt.
 
+[**Klangtapete öffnen**](https://sorgenfrey.de/klangtapete/)
+
 ![Klangtapete im Material Design mit regionalen Überschriften](docs/klangtapete.png)
 
 ## Sender finden und verwalten
@@ -16,14 +18,14 @@ und Smartphone, ohne Anmeldung und ohne Build-Schritt.
 - Der Stern links neben dem Würfel schaltet zwischen der normalen Senderauswahl
   und den Favoriten aus allen Kategorien um. In der Favoritenansicht verwenden
   Suche und Zufallswiedergabe nur die markierten Sender.
-- Im Afrika-Tab 45 Sender aus der CSV entdecken, gegliedert nach Westafrika,
+- Im Afrika-Tab 40 Sender aus der CSV entdecken, gegliedert nach Westafrika,
   Zentralafrika, Ostafrika und Südlichem Afrika. Herkunft und Musikprofil stehen
   auf den Karten; Regionen und Sprachen lassen sich ebenfalls durchsuchen.
-- Im Lateinamerika-Tab 84 Sender aus der CSV entdecken, gegliedert nach Mexiko,
+- Im Lateinamerika-Tab 82 Sender aus der CSV entdecken, gegliedert nach Mexiko,
   Mittelamerika, Südamerika und Karibik. Die Karten zeigen ebenfalls Herkunft
   und Kurzbeschreibung; Stadtangaben erscheinen, soweit die CSV sie enthält.
-- Im Indien-Tab 56 Sender aus der CSV entdecken, gegliedert nach Indien
-  (35 Sender), Pakistan (9) und Bangladesch (12). Die Karten zeigen Herkunft
+- Im Indien-Tab 55 Sender aus der CSV entdecken, gegliedert nach Indien
+  (35 Sender), Pakistan (8) und Bangladesch (12). Die Karten zeigen Herkunft
   und Kurzbeschreibung; auch nach Sprachen lässt sich suchen.
 - Im Bereich „Marokko bis Türkei“ 74 Sender aus der CSV entdecken, gegliedert
   nach Maghreb, Niltal, Levante, Irak, Arabischer Halbinsel und Golf sowie Türkei.
@@ -59,9 +61,11 @@ mit vier oder fünf Tabs behalten die aktuellen regionalen Listen, die sie noch
 nicht enthalten. Quellen- und Prüfstatusangaben aus der CSV bleiben im JSON-Export
 erhalten.
 
-Der [Prüfbericht der 84 neuen Adressen](docs/stream-check-lateinamerika-2026-12-16.md)
-dokumentiert auch die vier aktuell auffälligen Einträge. Alle CSV-Einträge
-bleiben in der Auswahl erhalten.
+Der [Prüfbericht vom 16. Dezember](docs/stream-check-lateinamerika-2026-12-16.md)
+dokumentiert die ursprünglichen 84 Adressen. Beim Nachtest wurden Audioformate
+und Stream-Adressen korrigiert. Criollisima GT und Gaiteros de Guatemala
+lieferten auch beim erneuten Abruf kein Audio und wurden aus den
+Voreinstellungen und den gespeicherten Standardlisten entfernt.
 
 Die Voreinstellungen des Indien-Tabs stammen aus
 [Indien-Pakistan-und-Bangladesch-Radiosender.csv](data/Indien-Pakistan-und-Bangladesch-Radiosender.csv).
@@ -119,10 +123,14 @@ stoppst oder einen anderen Sender auswählst.
   stellt die letzte EQ-Kurve wieder her. Reglerwerte und Neutralmodus werden
   im Browser gespeichert und beim nächsten Abspielen wieder geladen.
 
-RTA und Equalizer benötigen einen analysierbaren Stream. Verhindert ein
-Sender dies durch seine CORS-Einstellungen, verwendet Klangtapete die
-Ersatzwiedergabe und deaktiviert die Klangregler. Das betrifft derzeit zum
-Beispiel WFMU. Für WALM 2 HD, Dhaka FM 90.4 und Radio Bangla Net sind feste PHP-Stream-Proxys enthalten.
+RTA und Equalizer benötigen einen analysierbaren Stream. Für Sender wie
+WALM 2 HD, WFMU, Dhaka FM 90.4 und CamerHits stellt Klangtapete feste
+PHP-Stream-Proxys bereit. Die Analyse von Marina FM nutzt eine HLS-Playlist
+über denselben Webserver. Der Proxy für Radio Bangla Net korrigiert die
+Abtastrate im AAC-Header. In Lateinamerika verwendet die Analyse solche
+Proxys für Girasol Stereo, Estéreo Azul, Salsa Latina, Colombia Salsa Dura,
+Capital Salsa und Vibra Bogotá. Falls die Analyse trotzdem scheitert, verwendet
+Klangtapete die Ersatzwiedergabe und deaktiviert die Klangregler.
 Browser und Betriebssystem können die Wiedergabe im Hintergrund oder bei
 gesperrtem Gerät unterbrechen.
 

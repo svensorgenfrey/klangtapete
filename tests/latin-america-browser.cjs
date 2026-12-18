@@ -3,6 +3,38 @@ const fs = require('fs');
 const path = require('path');
 const { startTestServer, launchBrowser } = require('./test-server.cjs');
 
+const latinAudio = {
+  'seed-lateinamerika-8': {
+    oldType: 'mp3', type: 'aac', oldUrl: 'https://fogonera.b-cdn.net/stream',
+    url: 'https://drmx.streamguys1.com/fogonera'
+  },
+  'seed-lateinamerika-23': { oldType: 'aac', type: 'aac', proxy: 'girasol' },
+  'seed-lateinamerika-27': { oldType: 'aac', type: 'aac', proxy: 'estereo-azul' },
+  'seed-lateinamerika-29': { oldType: 'mp3', type: 'aac', proxy: 'salsa-latina' },
+  'seed-lateinamerika-30': { oldType: 'mp3', type: 'aac', proxy: 'salsa-dura' },
+  'seed-lateinamerika-31': { oldType: 'mp3', type: 'mp3', proxy: 'capital-salsa' },
+  'seed-lateinamerika-43': {
+    oldType: 'playlist', type: 'mp3', oldUrl: 'http://playerservices.streamtheworld.com/m3u/VIBRAAAC.m3u',
+    url: 'https://playerservices.streamtheworld.com/api/livestream-redirect/VIBRA.mp3', proxy: 'vibra'
+  },
+  'seed-salsa-1': { oldType: 'aac', type: 'aac', proxy: 'salsa-latina' },
+  'seed-salsa-14': { oldType: 'mp3', type: 'mp3', proxy: 'capital-salsa' },
+  'seed-salsa-15': { oldType: 'aac', type: 'aac', proxy: 'salsa-dura' }
+};
+const oldUnavailable = [
+  { id: 'seed-lateinamerika-16', name: 'Criollisima GT', url: 'https://radio.forensedigital.gt:8060/stream', type: 'mp3' },
+  { id: 'seed-lateinamerika-17', name: 'Gaiteros de Guatemala', url: 'https://radio.forensedigital.gt:8030/stream', type: 'mp3' }
+];
+
+function assertLatinAudio(stations) {
+  for (const [id, expected] of Object.entries(latinAudio)) {
+    const station = stations.find(item => item.id === id);
+    assert.equal(station.type, expected.type, id);
+    if (expected.url) assert.equal(station.url, expected.url, id);
+    if (expected.proxy) assert.equal(station.analysisUrl, 'regional-stream.php?station=' + expected.proxy, id);
+  }
+}
+
 function parseLine(line) {
   const cells = [];
   let cell = '', quoted = false;
@@ -30,7 +62,8 @@ async function run() {
     await page.goto(server.base + '/#lateinamerika');
     await page.waitForFunction(() => document.documentElement.dataset.stationsReady === 'true');
     const stations = await page.evaluate(() => StationStore.lists.lateinamerika);
-    assert.equal(stations.length, 84);
+    assertLatinAudio(await page.evaluate(() => Object.values(StationStore.lists).flat()));
+    assert.equal(stations.length, 82);
     assert.equal(await page.locator('#category-select').inputValue(), 'lateinamerika');
     const tab = await page.locator('#category-select').boundingBox();
     assert(tab.x >= 0 && tab.x + tab.width <= 320, 'Aktiver Tab muss auch bei direktem Aufruf mobil sichtbar sein');
@@ -41,8 +74,8 @@ async function run() {
       assert.equal(await card.locator('.card__country').textContent(), row[2]);
       assert.equal(await card.locator('.card__note').textContent(), row[4]);
     }
-    assert.deepEqual(await page.locator('#panel-lateinamerika .region-count').allTextContents(), ['16 Sender', '13 Sender', '52 Sender', '3 Sender']);
-    for (const [query, expected] of [['Mittelamerika', 13], ['Quechua', 1], ['Brasilien', 13]]) {
+    assert.deepEqual(await page.locator('#panel-lateinamerika .region-count').allTextContents(), ['16 Sender', '11 Sender', '52 Sender', '3 Sender']);
+    for (const [query, expected] of [['Mittelamerika', 11], ['Quechua', 1], ['Brasilien', 13]]) {
       await page.locator('#station-search').fill(query);
       assert.equal(await page.locator('#search-matches [data-station-category="lateinamerika"] .card').count(), expected, query);
       assert(await page.locator('#panel-lateinamerika').isHidden());
@@ -100,7 +133,25 @@ async function run() {
     const newUrl = 'https://radiolatina.info/8772/stream';
     await upgradePage.route('**/stations.js?*', route => route.fulfill({
       contentType: 'application/javascript',
-      body: rebased.replace(newUrl, oldUrl).replace(`      "previousUrl": "${oldUrl}",\n`, '')
+      body: rebased.replace(newUrl, oldUrl).replace(`      "previousUrl": "${oldUrl}",\n`, '') + `
+        const oldLatinAudio = ${JSON.stringify(latinAudio)};
+        Object.entries(window.STATIONS_GROUPS).forEach(([group, entries]) => {
+          entries.forEach((entry, index) => {
+            const old = oldLatinAudio[entry.id || 'seed-' + group + '-' + index];
+            if (!old) return;
+            entry.type = old.oldType;
+            if (old.oldUrl) entry.url = old.oldUrl;
+            delete entry.analysisUrl;
+          });
+        });
+        const regional = window.STATIONS_GROUPS.lateinamerika;
+        regional.find(entry => entry.id === 'seed-lateinamerika-0').type = 'mp3';
+        regional.find(entry => entry.id === 'seed-lateinamerika-69').url = 'https://stream.geracaoradios.com.br/listen/samba/radio';
+        for (const id of ['seed-lateinamerika-58', 'seed-lateinamerika-69']) {
+          delete regional.find(entry => entry.id === id).analysisUrl;
+        }
+        regional.push(...${JSON.stringify(oldUnavailable)});
+      `
     }));
     await upgradePage.goto(server.base);
     const oldBackup = await upgradePage.evaluate(async oldUrl => {
@@ -109,6 +160,10 @@ async function run() {
       if (station.url !== oldUrl) throw new Error('Legacy stream fixture did not load');
       await StationStore.save({ ...station, note: 'Individuelle Beschreibung' }, 'jazz', station.id);
       await StationStore.save({ ...station, name: 'Eigene Kopie' }, 'jazz');
+      await StationStore.setFavorite('seed-lateinamerika-29', true);
+      await StationStore.setFavorite('seed-lateinamerika-0', true);
+      const moved = lists.lateinamerika.find(item => item.id === 'seed-lateinamerika-16');
+      await StationStore.save(moved, 'jazz', moved.id);
       return StationStore.exportJSON();
     }, oldUrl);
     await upgradePage.unroute('**/stations.js?*');
@@ -118,21 +173,39 @@ async function run() {
       const imported = StationStore.parseImport(backup);
       const custom = JSON.parse(backup);
       custom.genres.jazz.find(item => item.id === 'seed-lateinamerika-39').url = 'https://example.com/my-stream.mp3';
+      custom.genres.lateinamerika.find(item => item.id === 'seed-lateinamerika-23').url = 'https://example.com/own-girasol.aac';
+      custom.genres.lateinamerika.find(item => item.id === 'seed-lateinamerika-69').url = 'https://example.com/own-samba.aac';
+      const importedCustom = StationStore.parseImport(JSON.stringify(custom));
       return {
-        persisted: persisted.jazz,
-        imported: imported.jazz,
-        customUrl: StationStore.parseImport(JSON.stringify(custom)).jazz.find(item => item.id === 'seed-lateinamerika-39').url
+        persisted,
+        imported,
+        customUrl: importedCustom.jazz.find(item => item.id === 'seed-lateinamerika-39').url,
+        customGirasol: importedCustom.lateinamerika.find(item => item.id === 'seed-lateinamerika-23'),
+        customSamba: importedCustom.lateinamerika.find(item => item.id === 'seed-lateinamerika-69')
       };
     }, oldBackup);
-    for (const list of [migrated.persisted, migrated.imported]) {
-      const station = list.find(item => item.id === 'seed-lateinamerika-39');
+    for (const lists of [migrated.persisted, migrated.imported]) {
+      const station = lists.jazz.find(item => item.id === 'seed-lateinamerika-39');
       assert.equal(station.url, newUrl);
       assert.equal(station.note, 'Individuelle Beschreibung');
-      assert.equal(list.find(item => item.name === 'Eigene Kopie').url, oldUrl);
+      assert.equal(lists.jazz.find(item => item.name === 'Eigene Kopie').url, oldUrl);
+      assertLatinAudio(Object.values(lists).flat());
+      assert.equal(lists.lateinamerika.find(item => item.id === 'seed-lateinamerika-29').favorite, true);
+      assert(!Object.values(lists).flat().some(item => oldUnavailable.some(removed => removed.id === item.id)));
+      const retyped = lists.lateinamerika.find(item => item.id === 'seed-lateinamerika-0');
+      assert.equal(retyped.type, 'aac');
+      assert.equal(retyped.favorite, true);
+      const samba = lists.lateinamerika.find(item => item.id === 'seed-lateinamerika-69');
+      assert.equal(samba.url, 'https://stream.geracaoradios.com.br/listen/samba/stream');
+      assert.equal(samba.analysisUrl, 'regional-stream.php?station=geracao-samba');
     }
     assert.equal(migrated.customUrl, 'https://example.com/my-stream.mp3');
+    assert.equal(migrated.customGirasol.url, 'https://example.com/own-girasol.aac');
+    assert.equal(migrated.customGirasol.analysisUrl, undefined);
+    assert.equal(migrated.customSamba.url, 'https://example.com/own-samba.aac');
+    assert.equal(migrated.customSamba.analysisUrl, undefined);
     await upgradePage.close();
-    console.log('Latin America passed: all 84 CSV rows, regions, search, mobile tab, editing, provenance, legacy imports, M3U, HLS, pause, tab switches and persistence');
+    console.log('Latin America passed: all 82 CSV rows, regions, search, mobile tab, editing, provenance, legacy imports, M3U, HLS, pause, tab switches and persistence');
   } finally {
     if (browser) await browser.close();
     await server.close();

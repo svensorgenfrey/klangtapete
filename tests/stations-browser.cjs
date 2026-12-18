@@ -1,6 +1,7 @@
 const assert = require('assert/strict');
 const fs = require('fs');
 const { startTestServer, launchBrowser } = require('./test-server.cjs');
+const defaultCount = 381;
 
 async function open(page, base) {
   await page.goto(base);
@@ -25,7 +26,7 @@ async function run() {
     await open(page, server.base);
     assert.equal(await page.title(), 'Klangtapete');
     assert.equal(await page.locator('h1').textContent(), 'Klangtapete');
-    assert.equal(await page.locator('.card').count(), 389);
+    assert.equal(await page.locator('.card').count(), defaultCount);
     assert.equal(await page.locator('#panel-house .card__name').last().textContent(), 'WFMU');
     assert.equal(await page.evaluate(() => StationStore.lists.house.find(station => station.name === 'Extreme Deep House Radio').id), 'seed-house-13');
     assert.equal(await page.evaluate(() => StationStore.lists.house.find(station => station.name === 'Music Radio Deep House').id), 'seed-house-14');
@@ -41,7 +42,7 @@ async function run() {
       };
     }));
     assert.equal(records.length, 8);
-    assert.equal(records.flatMap(record => record.stations).length, 389);
+    assert.equal(records.flatMap(record => record.stations).length, defaultCount);
 
     await page.evaluate(() => localStorage.setItem('music-equalizer-v1', JSON.stringify({ version: 1, gains: [1, 2, 3, 0, -1, -2, -3] })));
     const eqBefore = await page.evaluate(() => localStorage.getItem('music-equalizer-v1'));
@@ -60,7 +61,7 @@ async function run() {
     await page.locator('#station-note').fill('Meine Beschreibung');
     if (process.env.STATIONS_SCREENSHOT) await page.screenshot({ path: process.env.STATIONS_SCREENSHOT });
     await page.locator('#station-save').click();
-    await count(page, 390);
+    await count(page, defaultCount + 1);
     await page.waitForFunction(() => !document.querySelector('#station-editor').open);
     await page.setViewportSize({ width: 1280, height: 900 });
     const added = await page.evaluate(() => StationStore.lists.house.find(station => station.name === 'Mein Testsender'));
@@ -114,29 +115,29 @@ async function run() {
     await card(page, 'Umbenannter Testsender').locator('.card__edit').click();
     await page.locator('#station-delete').click();
     await page.locator('#station-confirm button[value="cancel"]').click();
-    assert.equal(await page.locator('.card').count(), 390);
+    assert.equal(await page.locator('.card').count(), defaultCount + 1);
     await page.locator('#station-delete').click();
     await confirm(page);
-    await count(page, 389);
+    await count(page, defaultCount);
     assert(await page.locator('#player').isHidden());
     await open(page, server.base);
-    assert.equal(await page.locator('.card').count(), 389);
+    assert.equal(await page.locator('.card').count(), defaultCount);
     assert.equal(await card(page, 'Umbenannter Testsender').count(), 0);
 
     await upload(page, '{broken');
     await page.waitForFunction(() => document.querySelector('#station-notice').classList.contains('is-error'));
-    assert.equal(await page.locator('.card').count(), 389);
+    assert.equal(await page.locator('.card').count(), defaultCount);
     const invalid = structuredClone(exported);
     invalid.genres.jazz[0].url = 'javascript:alert(1)';
     await upload(page, invalid);
     await page.waitForFunction(() => document.querySelector('#station-notice').textContent.includes('HTTP'));
-    assert.equal(await page.locator('.card').count(), 389);
+    assert.equal(await page.locator('.card').count(), defaultCount);
     await upload(page, exported);
     await page.locator('#station-confirm button[value="cancel"]').click();
-    assert.equal(await page.locator('.card').count(), 389);
+    assert.equal(await page.locator('.card').count(), defaultCount);
     await upload(page, exported);
     await confirm(page);
-    await count(page, 390);
+    await count(page, defaultCount + 1);
     await open(page, server.base);
     await page.locator('#favorites-toggle').click();
     assert.deepEqual(await page.locator('#search-results .card__name').allTextContents(), ['Umbenannter Testsender']);
@@ -161,11 +162,11 @@ async function run() {
     assert.equal(await page.locator('.card').count(), 0);
     await page.locator('#station-restore-defaults').click();
     await confirm(page);
-    await count(page, 389);
+    await count(page, defaultCount);
     await page.waitForFunction(() => !document.querySelector('#station-import-menu').open);
     assert.equal(await page.evaluate(() => localStorage.getItem('music-equalizer-v1')), eqBefore);
     await open(page, server.base);
-    assert.equal(await page.locator('.card').count(), 389);
+    assert.equal(await page.locator('.card').count(), defaultCount);
 
     // Gleichzeitige Änderungen in zwei Tabs dürfen keine Sender verlieren.
     const other = await context.newPage();
@@ -174,8 +175,8 @@ async function run() {
       page.evaluate(base => StationStore.save({ name: 'Tab A', country: '', note: '', tags: [], url: base + '/stream.mp3', type: 'mp3' }, 'jazz'), server.base),
       other.evaluate(base => StationStore.save({ name: 'Tab B', country: '', note: '', tags: [], url: base + '/stream.mp3', type: 'mp3' }, 'house'), server.base)
     ]);
-    await count(page, 391);
-    await count(other, 391);
+    await count(page, defaultCount + 2);
+    await count(other, defaultCount + 2);
     await other.close();
 
     // Fehlgeschlagene Speicherung darf weder UI noch vorherige Daten ersetzen.
@@ -189,7 +190,7 @@ async function run() {
     await page.locator('#station-url').fill(server.base + '/stream.mp3');
     await page.locator('#station-save').click();
     await page.waitForFunction(() => !document.querySelector('#station-form-error').hidden);
-    assert.equal(await page.locator('.card').count(), 391);
+    assert.equal(await page.locator('.card').count(), defaultCount + 2);
     await page.evaluate(() => { IDBObjectStore.prototype.put = window.__put; });
     await page.locator('#station-cancel').click();
     assert.deepEqual(errors, []);
@@ -204,9 +205,9 @@ async function run() {
     await open(blockedPage, server.base);
     assert(await blockedPage.locator('#station-storage-note').isVisible());
     await blockedPage.evaluate(base => StationStore.save({ name: 'Sitzung', url: base + '/stream.mp3', type: 'mp3' }, 'klassik'), server.base);
-    await count(blockedPage, 390);
+    await count(blockedPage, defaultCount + 1);
     await open(blockedPage, server.base);
-    assert.equal(await blockedPage.locator('.card').count(), 389);
+    assert.equal(await blockedPage.locator('.card').count(), defaultCount);
     assert.deepEqual(errors, []);
     await blocked.close();
 
@@ -226,10 +227,10 @@ async function run() {
       const restrictedPage = await restricted.newPage();
       restrictedPage.on('pageerror', error => errors.push(error.message));
       await open(restrictedPage, server.base);
-      assert.equal(await restrictedPage.locator('.card').count(), 389);
+      assert.equal(await restrictedPage.locator('.card').count(), defaultCount);
       assert.equal(await restrictedPage.evaluate(() => StationStore.persistent), !storageBlocked);
       await restrictedPage.evaluate(base => StationStore.save({ name: 'Ohne Tab-Synchronisation', url: base + '/stream.mp3', type: 'mp3' }, 'afrika'), server.base);
-      await count(restrictedPage, 390);
+      await count(restrictedPage, defaultCount + 1);
       await restricted.close();
     }
     assert.deepEqual(errors, []);
@@ -270,13 +271,13 @@ async function run() {
       assert.deepEqual(migrated.klassik, []);
       assert.deepEqual(migrated.salsa, []);
       assert(!Object.values(migrated).flat().some(station => ['Radio Balafon', 'Chillhouse Live', 'Radio Ava (IRIB)'].includes(station.name)));
-      assert.equal(migrated.afrika.length, 45, 'Afrika beim Upgrade ergänzen');
-      assert.equal(migrated.lateinamerika.length, 84, 'Lateinamerika beim Upgrade ergänzen');
-      assert.equal(migrated.indien.length, 56, 'Indien beim Upgrade ergänzen');
+      assert.equal(migrated.afrika.length, 40, 'Afrika beim Upgrade ergänzen');
+      assert.equal(migrated.lateinamerika.length, 82, 'Lateinamerika beim Upgrade ergänzen');
+      assert.equal(migrated.indien.length, 55, 'Indien beim Upgrade ergänzen');
       assert.equal(migrated.nahost.length, 74, 'Nahost beim Upgrade ergänzen');
       await legacyPage.evaluate(() => StationStore.remove('seed-afrika-0'));
       await open(legacyPage, server.base);
-      assert.equal(await legacyPage.evaluate(() => StationStore.lists.afrika.length), 44, 'Gelöschte Afrika-Sender bleiben gelöscht');
+      assert.equal(await legacyPage.evaluate(() => StationStore.lists.afrika.length), migrated.afrika.length - 1, 'Gelöschte Afrika-Sender bleiben gelöscht');
       if (existingWFMU) assert.equal(migrated.house[1].note, 'Meine Beschreibung');
       await legacyPage.evaluate(id => StationStore.remove(id), migrated.house[1].id);
       await open(legacyPage, server.base);
@@ -284,24 +285,47 @@ async function run() {
       await legacy.close();
     }
 
-    // Neuer Store mit alter stations.js: Ergänzung erst bei verfügbaren Daten quittieren.
+    // Neuer Store mit alter stations.js: Änderungen erst bei verfügbaren Daten quittieren.
     const delayed = await browser.newContext();
     const delayedPage = await delayed.newPage();
     const stationSource = fs.readFileSync(require('path').join(__dirname, '../stations.js'), 'utf8');
     await delayedPage.route('**/stations.js?*', route => route.fulfill({ contentType: 'application/javascript',
-      body: stationSource + '\nwindow.STATIONS_GROUPS.house = window.STATIONS_GROUPS.house.filter(station => station.id !== "seed-house-wfmu");' }));
+      body: stationSource + `
+        window.STATIONS_GROUPS.house = window.STATIONS_GROUPS.house.filter(station => station.id !== "seed-house-wfmu");
+        delete window.STATIONS_GROUPS.klassik[9].analysisUrl;
+        window.STATIONS_GROUPS.klassik[10].analysisUrl = "https://example.com/eigene-analyse.aac";
+        window.STATIONS_GROUPS.indien.push({ id: "seed-indien-40", name: "FM 101 Mithi", type: "mp3",
+          url: window.STATION_STREAM_REVIEW.removed["seed-indien-40"] });
+        delete window.STATION_STREAM_REVIEW;
+      ` }));
     await open(delayedPage, server.base);
-    assert.equal(await delayedPage.locator('.card').count(), 388);
+    assert.equal(await delayedPage.locator('.card').count(), defaultCount);
     assert(await delayedPage.evaluate(() => StationStore.persistent));
+    await delayedPage.evaluate(async () => {
+      const ancient = StationStore.lists.klassik.find(item => item.id === 'seed-klassik-9');
+      await StationStore.save({ ...ancient, note: 'Behalten' }, 'klassik', ancient.id);
+      await StationStore.setFavorite(ancient.id, true);
+    });
     await delayedPage.evaluate(base => StationStore.save({ name: 'Während Upload ergänzt', url: base + '/stream.mp3', type: 'mp3' }, 'house'), server.base);
+    const previousBackup = await delayedPage.evaluate(() => StationStore.exportJSON());
     await delayedPage.unroute('**/stations.js?*');
     await open(delayedPage, server.base);
-    assert.equal(await delayedPage.locator('.card').count(), 390);
+    assert.equal(await delayedPage.locator('.card').count(), defaultCount + 1);
     assert.equal(await delayedPage.locator('#panel-house .card__name').last().textContent(), 'WFMU');
     assert(await delayedPage.evaluate(() => StationStore.lists.house.some(station => station.name === 'Während Upload ergänzt')));
+    const imported = await delayedPage.evaluate(raw => StationStore.parseImport(raw), previousBackup);
+    const reopened = await delayedPage.evaluate(() => StationStore.lists);
+    for (const lists of [reopened, imported]) {
+      const ancient = lists.klassik.find(item => item.id === 'seed-klassik-9');
+      assert.equal(ancient.analysisUrl, 'regional-stream.php?station=ancient-fm');
+      assert.equal(ancient.note, 'Behalten');
+      assert.equal(ancient.favorite, true);
+      assert.equal(lists.klassik.find(item => item.id === 'seed-klassik-10').analysisUrl, 'https://example.com/eigene-analyse.aac');
+      assert(!lists.indien.some(item => item.id === 'seed-indien-40'));
+    }
     await delayedPage.evaluate(() => StationStore.remove('seed-house-wfmu'));
     await open(delayedPage, server.base);
-    assert.equal(await delayedPage.locator('.card').count(), 389);
+    assert.equal(await delayedPage.locator('.card').count(), defaultCount);
     assert.equal(await card(delayedPage, 'WFMU').count(), 0);
     await delayed.close();
     console.log('Station management passed: IndexedDB, CRUD, genre move, playback, JSON, validation, defaults, concurrency and write failures');

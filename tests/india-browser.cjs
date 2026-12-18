@@ -34,9 +34,9 @@ async function run() {
     page.on('pageerror', error => errors.push(error.message));
     await open(page, server.base);
     const stations = await page.evaluate(() => StationStore.lists.indien);
-    assert.equal(stations.length, 56);
+    assert.equal(stations.length, 55);
     assert.equal(await page.locator('#category-select').inputValue(), 'indien');
-    assert.equal(await page.locator('#panel-indien [data-count]').textContent(), '56 Sender');
+    assert.equal(await page.locator('#panel-indien [data-count]').textContent(), '55 Sender');
     const tab = await page.locator('#category-select').boundingBox();
     assert(tab.x >= 0 && tab.x + tab.width <= 320, 'Der aktive Indien-Tab muss auf schmalen Bildschirmen sichtbar sein');
     for (const [i, row] of rows.entries()) {
@@ -49,8 +49,8 @@ async function run() {
       if (row[5].includes('.m3u8')) assert.equal(station.type, 'hls');
     }
     assert.deepEqual(await page.locator('#panel-indien .region-heading > span:first-child').allTextContents(), ['Indien', 'Pakistan', 'Bangladesch']);
-    assert.deepEqual(await page.locator('#panel-indien .region-count').allTextContents(), ['35 Sender', '9 Sender', '12 Sender']);
-    for (const [query, expected] of [['Pakistan', 9], ['Bangladesch', 12], ['Raagam', 1], ['Sangasar', 1]]) {
+    assert.deepEqual(await page.locator('#panel-indien .region-count').allTextContents(), ['35 Sender', '8 Sender', '12 Sender']);
+    for (const [query, expected] of [['Pakistan', 8], ['Bangladesch', 12], ['Raagam', 1], ['Sangasar', 1]]) {
       await page.locator('#station-search').fill(query);
       assert.equal(await page.locator('#search-matches [data-station-category="indien"] .card').count(), expected, query);
       assert(await page.locator('#panel-indien').isHidden());
@@ -137,7 +137,7 @@ async function run() {
     assert(!await page.evaluate(() => StationStore.lists.indien.some(station => station.id === 'seed-indien-0')));
     assert.deepEqual(errors, []);
     await testHlsPcm(browser, server.base);
-    console.log('India passed: 56 CSV records, stream migration, regional headings, search, editing, persistence and HLS RTA');
+    console.log('India passed: 55 CSV records, stream migration, regional headings, search, editing, persistence and HLS RTA');
   } finally {
     if (browser) await browser.close();
     await server.close();

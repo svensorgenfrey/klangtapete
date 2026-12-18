@@ -64,7 +64,8 @@
       }).join(" | ");
     }
     if (value.analysisUrl) {
-      result.analysisUrl = ["walm-stream.php", "regional-stream.php?station=dhaka", "regional-stream.php?station=bangla-net"].indexOf(value.analysisUrl) !== -1
+      // Der PHP-Endpunkt löst ausschließlich fest konfigurierte Sendernamen auf.
+      result.analysisUrl = /^(?:walm-stream\.php|regional-stream\.php\?station=[a-z0-9]+(?:-[a-z0-9]+)*)$/.test(value.analysisUrl)
         ? value.analysisUrl : url(value.analysisUrl, "Analyse-Adresse", false);
     }
     return result;
@@ -218,6 +219,48 @@
   ]);
   var indiaReplacements;
   var directStreamChanges = new Map();
+  var africaRemoved = new Map([
+    ["seed-afrika-16", "http://stream.trace.tv/trace_fm_ci-midfi.aac"],
+    ["seed-afrika-22", "http://stream.zeno.fm/1y2c3qbgbchvv"],
+    ["seed-afrika-24", "http://45.79.181.148:8004/;"],
+    ["seed-afrika-37", "https://radio.southsidestereo.co.za/listen/southsidestereo/radio.mp3"],
+    ["seed-afrika-44", "http://s3.voscast.com:10076/;"]
+  ]);
+  var africaAnalysis = new Map();
+  var latinAudioPreviousUrls = new Map([
+    ["seed-lateinamerika-8", "https://fogonera.b-cdn.net/stream"],
+    ["seed-lateinamerika-23", "https://stream.playerlive.info:8037/live.aac"],
+    ["seed-lateinamerika-27", "https://playerservices.streamtheworld.com/api/livestream-redirect/ESTEREOAZULAAC.aac"],
+    ["seed-lateinamerika-29", "https://play10.tikast.com/proxy/zsalsalatina?mp=/stream"],
+    ["seed-lateinamerika-30", "https://play10.tikast.com/proxy/colsalsadura?mp=/stream"],
+    ["seed-lateinamerika-31", "https://stream.integracionvirtual.com/proxy/capitalsalsa?mp=/stream"],
+    ["seed-lateinamerika-43", "http://playerservices.streamtheworld.com/m3u/VIBRAAAC.m3u"],
+    ["seed-salsa-1", "https://play10.tikast.com/proxy/zsalsalatina?mp=/stream"],
+    ["seed-salsa-14", "https://stream.integracionvirtual.com/proxy/capitalsalsa?mp=/stream"],
+    ["seed-salsa-15", "https://play10.tikast.com/proxy/colsalsadura?mp=/stream"]
+  ]);
+  var latinAudioDefaults = new Map();
+  var latinReviewIds = new Set([
+    0, 2, 6, 7, 14, 15, 20, 26, 28, 36, 38, 41, 42, 45, 46, 49, 53, 54, 55, 57, 58, 61,
+    64, 65, 68, 69, 70, 73, 74, 75, 76, 78, 81
+  ].map(function (index) { return "seed-lateinamerika-" + index; }));
+  var latinReviewPreviousUrls = new Map([
+    ["seed-lateinamerika-14", "https://playerservices.streamtheworld.com/api/livestream-redirect/XEJP_AMAAC.aac"],
+    ["seed-lateinamerika-26", "https://5eac7b031d945.streamlock.net/canal3/canal3/playlist.m3u8"],
+    ["seed-lateinamerika-68", "http://radioims.out.airtime.pro:8000/radioims_a"],
+    ["seed-lateinamerika-69", "https://stream.geracaoradios.com.br/listen/samba/radio"],
+    ["seed-lateinamerika-70", "https://stm8.voxhd.com.br:8342/"],
+    ["seed-lateinamerika-75", "https://ice.fabricahost.com.br/metropolitanampb"],
+    ["seed-lateinamerika-78", "http://stm1.pousadavirtual.com.br:7064/"],
+    ["seed-lateinamerika-81", "https://stream.laut.fm/radiocampesinacubana"]
+  ]);
+  var latinReviewRemoved = new Map([
+    ["seed-lateinamerika-16", "https://radio.forensedigital.gt:8060/stream"],
+    ["seed-lateinamerika-17", "https://radio.forensedigital.gt:8030/stream"]
+  ]);
+  var latinReviewDefaults;
+  var streamReview = window.STATION_STREAM_REVIEW;
+  var reviewedDefaults = new Map();
 
   function refreshIndiaDefault(item) {
     if (!indiaReplacements) return item;
@@ -246,17 +289,76 @@
     return updated;
   }
 
+  function refreshAfricaDefault(item) {
+    // Bei zeitversetztem Upload erst migrieren, sobald beide neuen Analyse-Adressen vorliegen.
+    if (africaAnalysis.size !== 2) return item;
+    if (africaRemoved.get(item.id) === item.url) return null;
+    var replacement = africaAnalysis.get(item.id);
+    if (!replacement || replacement.url !== item.url || item.analysisUrl) return item;
+    return Object.assign({}, item, { analysisUrl: replacement.analysisUrl });
+  }
+
+  function refreshLatinAudioDefault(item) {
+    var replacement = latinAudioDefaults.get(item.id);
+    if (!replacement || item.url !== latinAudioPreviousUrls.get(item.id) || item.analysisUrl) return item;
+    return Object.assign({}, item, { url: replacement.url, type: replacement.type },
+      replacement.analysisUrl ? { analysisUrl: replacement.analysisUrl } : {});
+  }
+
+  function refreshLatinReviewDefault(item) {
+    if (!latinReviewDefaults) return item;
+    if (latinReviewRemoved.get(item.id) === item.url) return null;
+    var replacement = latinReviewDefaults.get(item.id);
+    if (!replacement || item.analysisUrl ||
+        item.url !== (latinReviewPreviousUrls.get(item.id) || replacement.url)) return item;
+    if (item.url === replacement.url && item.type === replacement.type && !replacement.analysisUrl) return item;
+    return Object.assign({}, item, { url: replacement.url, type: replacement.type },
+      replacement.analysisUrl ? { analysisUrl: replacement.analysisUrl } : {});
+  }
+
+  function refreshReviewedDefault(item) {
+    if (!streamReview) return item;
+    if (streamReview.removed[item.id] === item.url && !item.analysisUrl) return null;
+    var replacement = reviewedDefaults.get(item.id);
+    if (!replacement) return item;
+    var previous = streamReview.updated[item.id];
+    if (item.url !== previous.url || item.analysisUrl !== previous.analysisUrl) return item;
+    if (item.url === replacement.url && item.type === replacement.type && item.analysisUrl === replacement.analysisUrl) return item;
+    var updated = Object.assign({}, item, { url: replacement.url, type: replacement.type });
+    if (replacement.analysisUrl) updated.analysisUrl = replacement.analysisUrl;
+    else delete updated.analysisUrl;
+    return updated;
+  }
+
   async function initialize() {
     seededDefaults = validate(defaults, true);
     // Bei zeitversetztem Upload erst migrieren, sobald die neuen Seeds geladen sind.
     if (seededDefaults.indien.some(function (item) { return item.id === "seed-indien-25" && item.analysisUrl === "regional-stream.php?station=bangla-net"; })) {
       indiaReplacements = new Map(seededDefaults.indien.map(function (item) { return [item.id, item]; }));
     }
+    seededDefaults.afrika.forEach(function (item) {
+      if ((item.id === "seed-afrika-3" || item.id === "seed-afrika-25") && item.analysisUrl) {
+        africaAnalysis.set(item.id, item);
+      }
+    });
+    if (seededDefaults.lateinamerika.some(function (item) { return item.id === "seed-lateinamerika-58" && item.analysisUrl; }) &&
+        seededDefaults.lateinamerika.every(function (item) { return !latinReviewRemoved.has(item.id); })) {
+      latinReviewDefaults = new Map(seededDefaults.lateinamerika.filter(function (item) {
+        return latinReviewIds.has(item.id);
+      }).map(function (item) { return [item.id, item]; }));
+    }
     GENRES.forEach(function (genre) {
       defaults[genre].forEach(function (item, index) {
         var replacement = seededDefaults[genre][index];
         if (item.previousUrl && item.previousUrl !== replacement.url) {
           directStreamChanges.set(replacement.id, { previousUrl: item.previousUrl, replacement: replacement });
+        }
+        var oldLatinUrl = latinAudioPreviousUrls.get(replacement.id);
+        if (oldLatinUrl && (replacement.analysisUrl || oldLatinUrl !== replacement.url)) {
+          latinAudioDefaults.set(replacement.id, replacement);
+        }
+        if (streamReview && Object.prototype.hasOwnProperty.call(streamReview.updated, replacement.id)) {
+          reviewedDefaults.set(replacement.id, replacement);
         }
       });
     });
@@ -287,6 +389,12 @@
       await removeUnavailableOnce();
       if (indiaReplacements) await updateDefaultsOnce("indien-streams-20261217", refreshIndiaDefault);
       if (directStreamChanges.size) await updateDefaultsOnce("direktstreams-20261217", refreshDirectStream);
+      if (africaAnalysis.size === 2) await updateDefaultsOnce("afrika-streams-20261218", refreshAfricaDefault);
+      if (latinAudioDefaults.size === latinAudioPreviousUrls.size) {
+        await updateDefaultsOnce("lateinamerika-rta-20261218", refreshLatinAudioDefault);
+      }
+      if (latinReviewDefaults) await updateDefaultsOnce("lateinamerika-katalog-20261218", refreshLatinReviewDefault);
+      if (streamReview) await updateDefaultsOnce("restliche-sender-20261218", refreshReviewedDefault);
       lists = await transaction();
     } catch (err) {
       if (db) db.close();
@@ -363,7 +471,10 @@
       }
       var checked = validate(value.genres);
       GENRES.forEach(function (genre) {
-        checked[genre] = checked[genre].map(refreshIndiaDefault).filter(Boolean).map(refreshDirectStream);
+        checked[genre] = checked[genre].map(refreshIndiaDefault).filter(Boolean)
+          .map(refreshDirectStream).map(refreshAfricaDefault).filter(Boolean)
+          .map(refreshLatinAudioDefault).map(refreshLatinReviewDefault).filter(Boolean)
+          .map(refreshReviewedDefault).filter(Boolean);
       });
       return checked;
     },
