@@ -18,6 +18,11 @@ window.GROUPS_META = {
     label: "Jazz",
     counter: "single"
   },
+  funk: {
+    label: "Funk",
+    counter: "single",
+    count_label: "Sender"
+  },
   afrika: {
     label: "Afrika",
     counter: "single",

@@ -5506,6 +5506,168 @@ window.STATIONS_GROUPS = {
       "source": "https://www.canliradyodinle.fm/turkuvaz-musiki-dinle.html | https://de1.api.radio-browser.info/json/stations/byuuid/3cb7e617-ead1-4a88-9239-802050b33a13",
       "verification": "HTTPS-Browserwiedergabe bestätigt am 16.12.2026; Deutschland-Standort nicht gesondert verifiziert"
     }
+  ],
+  funk: [
+    {
+      "id": "seed-funk-0",
+      "name": "Costa Del Mar – Funky",
+      "country": "Ibiza, Spanien",
+      "url": "http://radio4.cdm-radio.com:8008/stream-mp3-Funk_autodj",
+      "type": "mp3",
+      "note": "AutoDJ, 100 % Funk",
+      "tags": [
+        "Funk"
+      ],
+      "analysisUrl": "regional-stream.php?station=costa-del-mar-funky"
+    },
+    {
+      "id": "seed-funk-1",
+      "name": "Funk the Planet",
+      "country": "Santa Barbara, Kalifornien, USA",
+      "url": "https://streaming.live365.com/a01484",
+      "type": "mp3",
+      "note": "",
+      "tags": [
+        "Funk"
+      ]
+    },
+    {
+      "id": "seed-funk-2",
+      "name": "Funky Ass Tunes",
+      "country": "Dublin, Irland",
+      "url": "https://ams1.reliastream.com/proxy/john12/stream",
+      "type": "mp3",
+      "note": "",
+      "tags": [
+        "Funk"
+      ],
+      "analysisUrl": "regional-stream.php?station=funky-ass-tunes"
+    },
+    {
+      "id": "seed-funk-3",
+      "name": "Funky Radio",
+      "country": "Italien",
+      "url": "https://funkyradio.streamingmedia.it/play.mp3",
+      "type": "mp3",
+      "note": "Funk von 1963–1982",
+      "tags": [
+        "Funk"
+      ],
+      "analysisUrl": "regional-stream.php?station=funky-radio"
+    },
+    {
+      "id": "seed-funk-4",
+      "name": "Mojo Radio",
+      "country": "Hamburg, Deutschland",
+      "url": "https://mojo.stream.laut.fm/mojo",
+      "type": "mp3",
+      "note": "Mojo Club, Deep Funk und Dancefloor-Jazz",
+      "tags": [
+        "Funk"
+      ]
+    },
+    {
+      "id": "seed-funk-5",
+      "name": "Swiss Groove",
+      "country": "Zürich, Schweiz",
+      "url": "https://relay1.swissgroove.ch/;",
+      "type": "mp3",
+      "note": "Jazz und Funk",
+      "tags": [
+        "Funk"
+      ]
+    },
+    {
+      "id": "seed-funk-6",
+      "name": "Traxx FM – Funk",
+      "country": "Genf, Schweiz",
+      "url": "https://traxx016.ice.infomaniak.ch/traxx016-low.mp3",
+      "type": "mp3",
+      "note": "Funk",
+      "tags": [
+        "Funk"
+      ],
+      "site": "https://www.traxx.fm/",
+      "source": "https://nichedb.dev/i/202086005"
+    },
+    {
+      "id": "seed-funk-7",
+      "name": "Disco Factory FM",
+      "country": "Amsterdam, Niederlande",
+      "url": "https://s5.radio.co/s253044a7a/listen",
+      "type": "mp3",
+      "note": "Nur Vinyl",
+      "tags": [
+        "Funk"
+      ]
+    },
+    {
+      "id": "seed-funk-8",
+      "name": "La Patate Douce",
+      "country": "Frankreich",
+      "url": "https://listen.radioking.com/radio/285742/stream/472984",
+      "type": "mp3",
+      "note": "",
+      "tags": [
+        "Funk"
+      ]
+    },
+    {
+      "id": "seed-funk-9",
+      "name": "Le Bon Mix",
+      "country": "Baskenküste, Frankreich",
+      "url": "https://stream10.xdevel.com/audio13s976748-2017/stream/icecast.audio",
+      "type": "aac",
+      "note": "",
+      "tags": [
+        "Funk"
+      ]
+    },
+    {
+      "id": "seed-funk-10",
+      "name": "Comala Radio",
+      "country": "Lille, Frankreich",
+      "url": "https://listen.radioking.com/radio/38120/stream/74519",
+      "type": "mp3",
+      "note": "",
+      "tags": [
+        "Funk"
+      ]
+    },
+    {
+      "id": "seed-funk-11",
+      "name": "International Rare Groove",
+      "country": "London, Großbritannien",
+      "url": "https://s131.radiolize.com/radio/8110/radio.mp3",
+      "type": "aac",
+      "note": "",
+      "tags": [
+        "Funk"
+      ]
+    },
+    {
+      "id": "seed-funk-12",
+      "name": "SomaFM – Seven Inch Soul",
+      "country": "San Francisco, Kalifornien, USA",
+      "url": "https://ice2.somafm.com/7soul-128-mp3",
+      "analysisUrl": "regional-stream.php?station=soma-seven-inch-soul",
+      "type": "mp3",
+      "note": "Vor allem Soul, kaum Moderation",
+      "tags": [
+        "Funk"
+      ]
+    },
+    {
+      "id": "seed-funk-13",
+      "name": "Funky Corner Radio",
+      "country": "Herkunft nicht verifiziert",
+      "url": "https://ais-edge148-pit01.cdnstream.com:443/2447_192.mp3",
+      "type": "mp3",
+      "note": "",
+      "tags": [
+        "Funk"
+      ]
+    }
   ]
 };
 

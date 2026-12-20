@@ -26,7 +26,7 @@ async function run() {
     assert.equal(await page.locator('html').getAttribute('data-group'), 'jazz');
     assert.equal(await page.locator('html').getAttribute('data-effective-theme'), 'dark');
     assert.equal(await page.locator('#theme-dark').getAttribute('aria-pressed'), 'true');
-    assert.equal(await page.locator('.card').count(), 381);
+    assert.equal(await page.locator('.card').count(), 395);
     assert.equal(await page.locator('#panel-jazz').isVisible(), true);
     assert.equal(await page.getByRole('contentinfo').getByRole('link', { name: 'Impressum und Datenschutz' }).getAttribute('href'), 'impressum.html');
 
@@ -211,7 +211,7 @@ async function run() {
         await visual.emulateMedia({ colorScheme: theme });
         let sharedSurfaces;
         const nameColors = new Set();
-        for (const group of ['klassik', 'house', 'salsa', 'jazz', 'afrika', 'lateinamerika', 'indien', 'nahost']) {
+        for (const group of ['klassik', 'house', 'salsa', 'jazz', 'funk', 'afrika', 'lateinamerika', 'indien', 'nahost']) {
           let baseline;
           if (process.env.BASELINE_HTML) {
             await visual.goto(server.base + '/before#' + group);
@@ -270,7 +270,7 @@ async function run() {
             }
           }
         }
-        assert.equal(nameColors.size, 8, 'Jede Kategorie braucht eine eigene Sendernamenfarbe');
+        assert.equal(nameColors.size, 9, 'Jede Kategorie braucht eine eigene Sendernamenfarbe');
       }
     }
     await visualContext.close();

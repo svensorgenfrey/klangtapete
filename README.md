@@ -1,7 +1,7 @@
 # Klangtapete
 
 Klangtapete bringt Internetradio direkt in den Browser: Sender für Klassik,
-House, Salsa, Jazz, Afrika, Lateinamerika, Indien und Marokko bis Türkei, eine durchsuchbare Auswahl und ein gemeinsamer Player
+House, Salsa, Jazz, Funk, Afrika, Lateinamerika, Indien und Marokko bis Türkei, eine durchsuchbare Auswahl und ein gemeinsamer Player
 mit Frequenzanzeige und Equalizer. Die App funktioniert auf Desktop, Tablet
 und Smartphone, ohne Anmeldung und ohne Build-Schritt.
 
@@ -11,7 +11,9 @@ und Smartphone, ohne Anmeldung und ohne Build-Schritt.
 
 ## Sender finden und verwalten
 
-- Das Suchfeld unter dem Seitentitel findet Sender nach Name, Herkunft oder Stichwort in allen Kategorien und zeigt die Treffer nach Kategorie gruppiert. Über das Pull-down-Menü darunter zwischen den acht Kategorien wechseln.
+- Das Suchfeld unter dem Seitentitel findet Sender nach Name, Herkunft oder Stichwort in allen Kategorien und zeigt die Treffer nach Kategorie gruppiert. Über das Pull-down-Menü darunter zwischen den neun Kategorien wechseln.
+- Im Pull-down-Menü steht **Funk** zwischen **Jazz** und **Afrika**. Der Tab
+  enthält 14 internationale Funk-, Soul- und Groove-Sender.
 - Mit dem Stern über dem Bearbeiten-Symbol einen Sender als Favoriten
   markieren oder die Markierung entfernen. Ein ausgefüllter Stern zeigt einen
   Favoriten an.
@@ -42,7 +44,7 @@ beim Tabwechsel sein Design.
 Afrika verwendet Rot, Lateinamerika ein auf hellen Flächen dunkleres Gelb
 und im dunklen Modus einen hellen Gelbton.
 Indien verwendet Safran, Marokko bis Türkei Türkis, Klassik Graphit,
-House Violett, Salsa Grün und Jazz Blau.
+House Violett, Salsa Grün, Jazz Blau und Funk Magenta.
 
 Die afrikanischen Voreinstellungen stammen aus
 [Afrikanische-Radiosender.csv](data/Afrikanische-Radiosender.csv). Stadtangaben
@@ -129,7 +131,9 @@ PHP-Stream-Proxys bereit. Die Analyse von Marina FM nutzt eine HLS-Playlist
 über denselben Webserver. Der Proxy für Radio Bangla Net korrigiert die
 Abtastrate im AAC-Header. In Lateinamerika verwendet die Analyse solche
 Proxys für Girasol Stereo, Estéreo Azul, Salsa Latina, Colombia Salsa Dura,
-Capital Salsa und Vibra Bogotá. Falls die Analyse trotzdem scheitert, verwendet
+Capital Salsa und Vibra Bogotá. Für Funk verwenden Costa Del Mar – Funky,
+Funky Ass Tunes, Funky Radio und SomaFM Seven Inch Soul einen Stream-Proxy.
+Falls die Analyse trotzdem scheitert, verwendet
 Klangtapete die Ersatzwiedergabe und deaktiviert die Klangregler.
 Browser und Betriebssystem können die Wiedergabe im Hintergrund oder bei
 gesperrtem Gerät unterbrechen.
@@ -186,7 +190,8 @@ ist kein geeigneter Startweg für alle Funktionen.
 2. Einen Ordner wie `/klangtapete/` anlegen und diese Dateien gemeinsam
    hochladen: `index.html`, `musik.css`, `favicon.svg`, `favicon.ico`, alle
    `.js`- und `.php`-Dateien aus dem Projektstamm sowie den gesamten Ordner
-   `vendor/` einschließlich seiner Lizenzdateien.
+   `vendor/` einschließlich seiner Lizenzdateien. Die eigene `impressum.html`
+   separat auf den Webspace hochladen.
 3. `https://deine-domain.de/klangtapete/` öffnen und die Wiedergabe starten.
    Für die Installation in einem anderen Ordner funktionieren die relativen
    Verweise innerhalb der App ebenfalls.
@@ -198,6 +203,10 @@ Bei Updates zusammengehörige HTML-, JavaScript- und PHP-Dateien gemeinsam
 ersetzen und die Seite anschließend neu laden. Sender- und EQ-Einstellungen
 bleiben im Browser gespeichert. Für eine Sicherung der eigenen Senderlisten
 vorher den JSON-Export verwenden.
+
+Wer den Funk-Tab zu einer bestehenden Installation hinzufügt, ersetzt
+`index.html`, `groups.js`, `stations.js`, `musik.css` und `regional-stream.php`
+gemeinsam.
 
 Der anonyme Zähler speichert Seitenaufrufe und Play-Klicks als zwei Summen in
 `statistik-daten/statistik.dat`. Die Datei entsteht beim ersten gezählten

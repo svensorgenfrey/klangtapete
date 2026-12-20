@@ -1,7 +1,7 @@
 const assert = require('assert/strict');
 const fs = require('fs');
 const { startTestServer, launchBrowser } = require('./test-server.cjs');
-const defaultCount = 381;
+const defaultCount = 395;
 
 async function open(page, base) {
   await page.goto(base);
@@ -28,6 +28,7 @@ async function run() {
     assert.equal(await page.locator('h1').textContent(), 'Klangtapete');
     assert.equal(await page.locator('.card').count(), defaultCount);
     assert.equal(await page.locator('#panel-house .card__name').last().textContent(), 'WFMU');
+    assert.equal(await page.locator('#panel-funk .card').count(), 14);
     assert.equal(await page.evaluate(() => StationStore.lists.house.find(station => station.name === 'Extreme Deep House Radio').id), 'seed-house-13');
     assert.equal(await page.evaluate(() => StationStore.lists.house.find(station => station.name === 'Music Radio Deep House').id), 'seed-house-14');
     assert(await page.evaluate(() => StationStore.persistent));
@@ -41,7 +42,7 @@ async function run() {
         tx.oncomplete = () => db.close();
       };
     }));
-    assert.equal(records.length, 8);
+    assert.equal(records.length, 9);
     assert.equal(records.flatMap(record => record.stations).length, defaultCount);
 
     await page.evaluate(() => localStorage.setItem('music-equalizer-v1', JSON.stringify({ version: 1, gains: [1, 2, 3, 0, -1, -2, -3] })));
@@ -106,6 +107,8 @@ async function run() {
     assert.equal(exported.genres.jazz.find(station => station.id === added.id).favorite, true);
     assert.equal(exported.genres.klassik[0].analysisUrl, 'walm-stream.php');
     const olderBackup = structuredClone(exported);
+    delete olderBackup.genres.funk;
+    assert.equal(await page.evaluate(raw => StationStore.parseImport(raw).funk.length, JSON.stringify(olderBackup)), 14);
     delete olderBackup.genres.jazz.find(station => station.id === added.id).favorite;
     assert.equal(await page.evaluate(({ backup, id }) =>
       StationStore.parseImport(JSON.stringify(backup)).jazz.find(station => station.id === id).favorite,
@@ -146,7 +149,7 @@ async function run() {
     assert.equal(await page.evaluate(() => localStorage.getItem('music-equalizer-v1')), eqBefore);
 
     // Auch absichtlich leere Listen bleiben nach einem Reload leer.
-    const empty = { format: exported.format, version: 1, genres: { klassik: [], house: [], salsa: [], jazz: [], afrika: [], lateinamerika: [], indien: [], nahost: [] } };
+    const empty = { format: exported.format, version: 1, genres: { klassik: [], house: [], salsa: [], jazz: [], funk: [], afrika: [], lateinamerika: [], indien: [], nahost: [] } };
     await upload(page, empty);
     await confirm(page);
     await count(page, 0);

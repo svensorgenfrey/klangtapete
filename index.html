@@ -8,11 +8,11 @@
   <link rel="icon" type="image/vnd.microsoft.icon" sizes="16x16 32x32 48x48" href="favicon.ico?v=20261217-material-blue" />
   <link rel="icon" type="image/svg+xml" sizes="any" href="favicon.svg?v=20261217-material-blue" />
   <!-- Theme und aktiven Tab vor dem ersten Paint anwenden. -->
-  <script src="groups.js?v=20261217-nahost-label"></script>
+  <script src="groups.js?v=20261220-funk"></script>
   <script src="theme.js?v=20261216-material-afrika2"></script>
-  <link rel="stylesheet" href="musik.css?v=20261217-favoriten" />
-  <script src="stations.js?v=20261218-senderpruefung" defer></script>
-  <script src="station-store.js?v=20261218-senderpruefung" defer></script>
+  <link rel="stylesheet" href="musik.css?v=20261220-funk" />
+  <script src="stations.js?v=20261220-funk" defer></script>
+  <script src="station-store.js?v=20261220-funk" defer></script>
   <script src="radio-stream.js?v=20261217-hls-pcm" defer></script>
   <script src="playlist-stream.js?v=20261217-hls-pcm" defer></script>
   <script src="equalizer.js?v=20261215-eq10" defer></script>
@@ -102,6 +102,7 @@
       <option value="house">House</option>
       <option value="salsa">Salsa</option>
       <option value="jazz">Jazz</option>
+      <option value="funk">Funk</option>
       <option value="afrika">Afrika</option>
       <option value="lateinamerika">Lateinamerika</option>
       <option value="indien">Indien</option>
@@ -153,6 +154,13 @@
 
     <section class="tabpanel" id="panel-jazz" aria-labelledby="heading-jazz" tabindex="0" hidden>
       <h2 class="panel-heading" id="heading-jazz">Jazz</h2>
+      <p class="panel-count" data-count></p>
+      <div class="stations" data-grid aria-live="polite"></div>
+      <p class="empty" data-empty-list hidden>Noch keine Sender in diesem Genre. Über „Sender hinzufügen“ kannst du deine Liste anlegen.</p>
+    </section>
+
+    <section class="tabpanel" id="panel-funk" aria-labelledby="heading-funk" tabindex="0" hidden>
+      <h2 class="panel-heading" id="heading-funk">Funk</h2>
       <p class="panel-count" data-count></p>
       <div class="stations" data-grid aria-live="polite"></div>
       <p class="empty" data-empty-list hidden>Noch keine Sender in diesem Genre. Über „Sender hinzufügen“ kannst du deine Liste anlegen.</p>
