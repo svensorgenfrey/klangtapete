@@ -39,6 +39,10 @@ $tritonMounts = [
     'wclk' => ['WCLKFM.mp3', ['audio/mpeg']],
 ];
 $streams = [
+    'soma-seven-inch-soul' => ['ice2.somafm.com', '/7soul-128-mp3', ['audio/mpeg']],
+    'costa-del-mar-funky' => ['radio4.cdm-radio.com', '/stream-mp3-Funk_autodj', ['audio/mpeg'], 'port' => 8008, 'tls' => false],
+    'funky-ass-tunes' => ['ams1.reliastream.com', '/proxy/john12/stream', ['audio/mpeg']],
+    'funky-radio' => ['funkyradio.streamingmedia.it', '/play.mp3', ['audio/mpeg']],
     'dhaka' => ['play.dhakafm904.com', '/;', ['audio/mpeg']],
     'camerhits' => ['camerhits.com', '/icecast/stream', ['audio/mpeg']],
     'girasol' => ['stream.playerlive.info', '/live.aac', ['audio/aac', 'audio/aacp'], 'port' => 8037],

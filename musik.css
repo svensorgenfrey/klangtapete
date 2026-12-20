@@ -40,6 +40,7 @@
 #panel-house, [data-station-category="house"], #category-select option[value="house"], :root[data-group="house"] .category-picker { --station-name: light-dark(#7745b5, #d4b8ff); }
 #panel-salsa, [data-station-category="salsa"], #category-select option[value="salsa"], :root[data-group="salsa"] .category-picker { --station-name: light-dark(#216e36, #8fd79b); }
 #panel-jazz, [data-station-category="jazz"], #category-select option[value="jazz"], :root[data-group="jazz"] .category-picker { --station-name: light-dark(#165fba, #93bdff); }
+#panel-funk, [data-station-category="funk"], #category-select option[value="funk"], :root[data-group="funk"] .category-picker { --station-name: light-dark(#a33b75, #ffa8d5); }
 #panel-afrika, [data-station-category="afrika"], #category-select option[value="afrika"], :root[data-group="afrika"] .category-picker { --station-name: light-dark(#b3261e, #ffb4ab); }
 #panel-lateinamerika, [data-station-category="lateinamerika"], #category-select option[value="lateinamerika"], :root[data-group="lateinamerika"] .category-picker { --station-name: light-dark(#806000, #f6d565); }
 #panel-indien, [data-station-category="indien"], #category-select option[value="indien"], :root[data-group="indien"] .category-picker { --station-name: light-dark(#9a4600, #ffb877); }

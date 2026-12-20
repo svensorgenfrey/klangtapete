@@ -46,7 +46,7 @@ Ein Test auf einem physischen iPad bleibt zusätzlich sinnvoll.
 mehreren Kategorien, laufende Wiedergabe beim Wechsel zwischen Liste und
 Suchergebnis, Bearbeiten aus der Suche,
 Theme-Wechsel samt Systemmodus, Speicherung, gesperrten localStorage und alle
-acht Kategorien in hell/dunkel bei 1280, 390 und 320 Pixel Breite. Es prüft dabei
+neun Kategorien in hell/dunkel bei 1280, 390 und 320 Pixel Breite. Es prüft dabei
 identische Oberflächen und übereinstimmende Farben für Sendernamen, Tab-Titel
 und Tab-Beschriftungen. Optional ermöglicht
 `BASELINE_HTML=/absoluter/pfad/vorher.html` einen Bildvergleich mit einer
@@ -74,7 +74,7 @@ samt Erneuerung sowie getrennten Bandstatus, Pause und Stop.
 `stations-browser.cjs` prüft die tatsächlichen IndexedDB-Datensätze, Anlegen,
 Bearbeiten, Genrewechsel und Löschen einschließlich Abbrechen. Es testet die
 Wiedergabe beim Bearbeiten, JSON-Download/-Import, ungültige Dateien, leere
-Listen nach Reload, Wiederherstellung der 381 Voreinstellungen, parallele
+Listen nach Reload, Wiederherstellung der 395 Voreinstellungen, parallele
 Änderungen in zwei Tabs, Schreibfehler und den Fall gesperrter IndexedDB.
 Die übrigen Tests warten auf `data-stations-ready="true"`, bevor sie Sender
 verwenden, da die Listen nun asynchron aus IndexedDB geladen werden.
